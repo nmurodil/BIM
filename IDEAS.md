@@ -21,7 +21,7 @@ Belgi: **[Oson]** — 1-2 kun, **[O'rta]** — 1 hafta, **[Qiyin]** — 2 hafta 
 - **[O'rta] Raqamlash** — tanlangan eshiklarni tartib bilan avtomatik raqamlash (D-01, D-02 ...).
 
 ## 4. Chizmalar va Sheet (Views / Sheets)
-- **[Oson] Batch PDF** — tanlangan sheetlarni bitta PDF faylga chiqarish.
+- **[Oson] Batch PDF** — tanlangan sheetlarni bitta PDF faylga chiqarish. *(bajarildi: `Sheets PDF` tugmasi)*
 - **[O'rta] Har qavatga plan yaratish** — Levels dan plan view va sheet avtomatik yaratish.
 - **[O'rta] Sheet nomlarini tartibga solish** — nomlash qoidasini (A-101 — Plan) bir amalda qo'llash.
 

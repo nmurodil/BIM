@@ -12,8 +12,19 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Model Info` | Modeldagi devor, eshik, deraza, xona, pol, shift, zinapoya sonini ko'rsatadi |
 | `Rooms CSV` | Xonalar ro'yxatini (raqam, nom, qavat, maydon m2) CSV faylga chiqaradi |
+| `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 
 CSV fayl `Hujjatlarim\ArchHelper_rooms.csv` ga yoziladi.
+
+PDF fayl `Hujjatlarim\ArchHelper PDF\<loyiha nomi>_<sana_vaqt>.pdf` ga yoziladi.
+Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
+
+### Sheets PDF qanday sozlanadi (`SheetsToPdfCommand.cs`)
+
+- `Combine = true` — hamma sheet bitta faylga tushadi.
+- `PaperFormat = Default` — har sheet o'z varaq o'lchamida chiqadi.
+- `HideCropBoundaries`, `HideScopeBoxes`, `HideReferencePlane`, `HideUnreferencedViewTags` — sheetda ko'rinmas chiziqlar PDF ga tushmaydi.
+- `ColorDepth = Color` — rangli chiqarish. Oq-qora kerak bo'lsa `GrayScale` qiling.
 
 ## Papka tuzilishi
 
@@ -28,6 +39,7 @@ Test/
     Commands/
       ModelInfoCommand.cs
       ExportRoomsCsvCommand.cs
+      SheetsToPdfCommand.cs
 ```
 
 ## Build qilish

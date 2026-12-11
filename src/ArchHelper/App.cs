@@ -65,6 +65,16 @@ namespace ArchHelper
                 ToolTip = "Barcha xonalarni raqami, nomi, qavati va maydoni bilan CSV faylga chiqaradi.",
             };
             panel.AddItem(roomsCsv);
+
+            PushButtonData sheetsPdf = new PushButtonData(
+                "ArchHelperSheetsPdf",
+                "Sheets\nPDF",
+                assemblyPath,
+                "ArchHelper.Commands.SheetsToPdfCommand")
+            {
+                ToolTip = "Barcha sheetlarni sheet raqami tartibida bitta PDF faylga chiqaradi.",
+            };
+            panel.AddItem(sheetsPdf);
         }
     }
 }
