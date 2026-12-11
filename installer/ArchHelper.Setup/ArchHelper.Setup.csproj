@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ArchHelperSetup</AssemblyName>
+    <RootNamespace>ArchHelper.Setup</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <PluginOutput>$(MSBuildThisFileDirectory)..\..\src\ArchHelper\bin\Debug\</PluginOutput>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(PluginOutput)ArchHelper.dll" LogicalName="ArchHelper.dll" />
+    <EmbeddedResource Include="..\..\src\ArchHelper\ArchHelper.addin" LogicalName="ArchHelper.addin" />
+  </ItemGroup>
+
+</Project>

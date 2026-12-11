@@ -42,6 +42,41 @@ Test/
       SheetsToPdfCommand.cs
 ```
 
+## O'rnatish (exe bilan)
+
+`dist` papkasida ikki fayl bor:
+
+| Fayl | Vazifasi |
+|---|---|
+| `ArchHelperSetup.exe` | Pluginni Revit ga o'rnatadi |
+| `ArchHelperUninstall.exe` | Pluginni Revit dan o'chiradi |
+
+1. Revit ni yoping.
+2. `ArchHelperSetup.exe` ni ikki marta bosing. "O'rnatildi" degan oyna chiqadi.
+3. Revit ni oching va **ArchHelper** tabini toping.
+
+O'chirish: `ArchHelperUninstall.exe` ni ikki marta bosing (yoki Windows
+"Ilovalar" ro'yxatidan "ArchHelper for Revit" ni o'chiring).
+
+### Oynasiz (silent) rejim
+
+```
+ArchHelperSetup.exe --silent
+ArchHelperUninstall.exe --silent
+```
+
+Natija `%TEMP%\ArchHelperSetup.log` fayliga yoziladi. Kod 0 — muvaffaqiyat.
+
+### O'rnatuvchi nima qiladi
+
+- `ArchHelper.dll` va `ArchHelper.addin` ni shu papkaga yozadi:
+  `%APPDATA%\Autodesk\Revit\Addins\2027`
+- O'chiruvchini shu papkaga nusxalaydi: `%LOCALAPPDATA%\ArchHelper`
+- Windows "Ilovalar" ro'yxatiga yozadi (registry: HKCU).
+
+Installer `ArchHelper.dll` ni o'z ichiga oladi, shuning uchun exe yakka o'zi ishlaydi.
+Revit ochiq bo'lsa, o'rnatuvchi ishlamaydi — avval Revit ni yoping.
+
 ## Build qilish
 
 ```powershell
