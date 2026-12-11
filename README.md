@@ -10,15 +10,15 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 
 | Tugma | Vazifasi |
 |---|---|
-| `Model Info` | Modeldagi devor, eshik, deraza, xona, pol, shift, zinapoya sonini ko'rsatadi |
-| `Rooms CSV` | Xonalar ro'yxatini (raqam, nom, qavat, maydon m2) CSV faylga chiqaradi |
-| `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
+| `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
+
+Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
+`Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
+(`RibbonIcons.cs`), alohida rasm fayli kerak emas.
 
 Tugmalar Revit lentasidagi **BIM** tabida turadi. Tab plugin o'rnatilgach Revit
 ishga tushganda o'zi paydo bo'ladi.
-
-CSV fayl `Hujjatlarim\ArchHelper_rooms.csv` ga yoziladi.
 
 PDF fayl `Hujjatlarim\ArchHelper PDF\<loyiha nomi>_<sana_vaqt>.pdf` ga yoziladi.
 Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
@@ -69,9 +69,8 @@ Test/
     ArchHelper.csproj           # loyiha fayli
     ArchHelper.addin            # Revit manifest
     App.cs                      # ribbon (tab va tugmalar)
+    RibbonIcons.cs              # tugma rasmlari (kodda chiziladi)
     Commands/
-      ModelInfoCommand.cs
-      ExportRoomsCsvCommand.cs
       SheetsToPdfCommand.cs
       FamilyLibraryCommand.cs      # Kutubxona tugmasi
     Library/
@@ -138,8 +137,8 @@ Build tugagach DLL va `.addin` fayl avtomatik shu papkaga ko'chiriladi:
 ## Revit da ko'rish
 
 1. Revit 2027 ni qayta ishga tushiring.
-2. Lentada (ribbon) **ArchHelper** tabini toping.
-3. `Model Info` tugmasini bosing.
+2. Lentada (ribbon) **BIM** tabini toping.
+3. `Kutubxona` yoki `Sheets PDF` tugmasini bosing.
 
 ## O'chirish
 

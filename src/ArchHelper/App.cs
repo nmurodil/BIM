@@ -55,28 +55,10 @@ namespace ArchHelper
                 ToolTip = "Papkadagi oilalarni (mebel, santexnika, eshik...) rasmi bilan ko'rsatadi va loyihaga yuklaydi.",
                 LongDescription = "Kutubxona oynasi: chapda papkalar, o'ngda katta rasmlar, qidiruv.\n" +
                     "Tanlangan oilani loyihaga yuklash yoki modelda joylashtirish mumkin.",
+                Image = RibbonIcons.Library(16),
+                LargeImage = RibbonIcons.Library(32),
             };
             panel.AddItem(library);
-
-            PushButtonData modelInfo = new PushButtonData(
-                "ArchHelperModelInfo",
-                "Model\nInfo",
-                assemblyPath,
-                "ArchHelper.Commands.ModelInfoCommand")
-            {
-                ToolTip = "Modeldagi devor, eshik, deraza va xonalar sonini ko'rsatadi.",
-            };
-            panel.AddItem(modelInfo);
-
-            PushButtonData roomsCsv = new PushButtonData(
-                "ArchHelperRoomsCsv",
-                "Rooms\nCSV",
-                assemblyPath,
-                "ArchHelper.Commands.ExportRoomsCsvCommand")
-            {
-                ToolTip = "Barcha xonalarni raqami, nomi, qavati va maydoni bilan CSV faylga chiqaradi.",
-            };
-            panel.AddItem(roomsCsv);
 
             PushButtonData sheetsPdf = new PushButtonData(
                 "ArchHelperSheetsPdf",
@@ -85,6 +67,8 @@ namespace ArchHelper
                 "ArchHelper.Commands.SheetsToPdfCommand")
             {
                 ToolTip = "Barcha sheetlarni sheet raqami tartibida bitta PDF faylga chiqaradi.",
+                Image = RibbonIcons.SheetsPdf(16),
+                LargeImage = RibbonIcons.SheetsPdf(32),
             };
             panel.AddItem(sheetsPdf);
         }
