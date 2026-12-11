@@ -20,13 +20,15 @@ Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 Tugmalar Revit lentasidagi **BIM** tabida turadi. Tab plugin o'rnatilgach Revit
 ishga tushganda o'zi paydo bo'ladi.
 
-Tugma bosilganda saqlash joyi so'raladi:
+Tugma bosilganda kichik oyna ochiladi va saqlash joyini tanlashni so'raydi:
 
-1. **Qo'lda tanlash** — papka oynasi ochiladi, joyni o'zingiz ko'rsatasiz.
-2. **Loyiha yoniga** — `.rvt` fayl turgan papkada `PDF` papkasi yaratiladi va PDF
-   shu yerga yoziladi. Loyiha hali saqlanmagan bo'lsa, bu tanlov chiqmaydi.
+1. **Loyiha yonidagi PDF papkasi** — `.rvt` fayl turgan papkada `PDF` papkasi
+   yaratiladi va PDF shu yerga yoziladi. Loyiha hali saqlanmagan bo'lsa, bu
+   tanlov o'chirilgan turadi.
+2. **Boshqa joyni tanlash** — tanlansa papka oynasi ochiladi, joyni o'zingiz
+   ko'rsatasiz.
 
-Fayl nomi: `<loyiha nomi>_<sana_vaqt>.pdf`.
+Keyin `PDF chiqarish` tugmasini bosing. Fayl nomi: `<loyiha nomi>_<sana_vaqt>.pdf`.
 Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 
 ### Sheets PDF qanday sozlanadi (`SheetsToPdfCommand.cs`)

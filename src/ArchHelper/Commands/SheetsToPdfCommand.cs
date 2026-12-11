@@ -8,7 +8,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using DialogResult = System.Windows.Forms.DialogResult;
-using FolderBrowserDialog = System.Windows.Forms.FolderBrowserDialog;
+using IWin32Window = System.Windows.Forms.IWin32Window;
 
 namespace ArchHelper.Commands
 {
@@ -43,38 +43,18 @@ namespace ArchHelper.Commands
 
             string nearFolder = GetProjectFolder(doc);
 
-            TaskDialog choice = new TaskDialog("ArchHelper - Sheets PDF");
-            choice.MainInstruction = sheets.Count + " ta sheet bitta PDF ga chiqariladi.";
-            choice.MainContent = "PDF qayerga saqlansin?";
-            choice.AddCommandLink(
-                TaskDialogCommandLinkId.CommandLink1,
-                "Qo'lda tanlash",
-                "Papka oynasi ochiladi va joyni o'zingiz ko'rsatasiz.");
-
-            if (nearFolder.Length > 0)
-            {
-                choice.AddCommandLink(
-                    TaskDialogCommandLinkId.CommandLink2,
-                    "Loyiha yoniga",
-                    Path.Combine(nearFolder, "PDF"));
-            }
-
-            choice.CommonButtons = TaskDialogCommonButtons.Cancel;
-
-            TaskDialogResult choiceResult = choice.Show();
-
             string? folder;
-            if (choiceResult == TaskDialogResult.CommandLink2 && nearFolder.Length > 0)
+            using (PdfExportForm form = new PdfExportForm(sheets.Count, nearFolder))
             {
-                folder = Path.Combine(nearFolder, "PDF");
-            }
-            else if (choiceResult == TaskDialogResult.CommandLink1)
-            {
-                folder = AskFolder(nearFolder.Length > 0 ? Path.Combine(nearFolder, "PDF") : nearFolder);
-            }
-            else
-            {
-                return Result.Cancelled;
+                IWin32Window? owner = form.OwnerWindow;
+                DialogResult result = owner is null ? form.ShowDialog() : form.ShowDialog(owner);
+
+                if (result != DialogResult.OK)
+                {
+                    return Result.Cancelled;
+                }
+
+                folder = form.SelectedFolder;
             }
 
             if (folder is null)
@@ -139,27 +119,6 @@ namespace ArchHelper.Commands
             catch (Exception)
             {
                 return string.Empty;
-            }
-        }
-
-        /// <summary>Papka tanlash oynasi. Bekor qilinsa null.</summary>
-        private static string? AskFolder(string suggested)
-        {
-            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
-            {
-                dialog.Description = "PDF saqlanadigan papkani tanlang";
-                dialog.UseDescriptionForTitle = true;
-
-                if (suggested.Length > 0 && Directory.Exists(suggested))
-                {
-                    dialog.SelectedPath = suggested;
-                }
-                else
-                {
-                    dialog.SelectedPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                }
-
-                return dialog.ShowDialog() == DialogResult.OK ? dialog.SelectedPath : null;
             }
         }
 
