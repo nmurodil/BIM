@@ -7,6 +7,8 @@ using System.Linq;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using DialogResult = System.Windows.Forms.DialogResult;
+using FolderBrowserDialog = System.Windows.Forms.FolderBrowserDialog;
 
 namespace ArchHelper.Commands
 {
@@ -39,9 +41,46 @@ namespace ArchHelper.Commands
                 return Result.Cancelled;
             }
 
-            string folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "ArchHelper PDF");
+            string nearFolder = GetProjectFolder(doc);
+
+            TaskDialog choice = new TaskDialog("ArchHelper - Sheets PDF");
+            choice.MainInstruction = sheets.Count + " ta sheet bitta PDF ga chiqariladi.";
+            choice.MainContent = "PDF qayerga saqlansin?";
+            choice.AddCommandLink(
+                TaskDialogCommandLinkId.CommandLink1,
+                "Qo'lda tanlash",
+                "Papka oynasi ochiladi va joyni o'zingiz ko'rsatasiz.");
+
+            if (nearFolder.Length > 0)
+            {
+                choice.AddCommandLink(
+                    TaskDialogCommandLinkId.CommandLink2,
+                    "Loyiha yoniga",
+                    Path.Combine(nearFolder, "PDF"));
+            }
+
+            choice.CommonButtons = TaskDialogCommonButtons.Cancel;
+
+            TaskDialogResult choiceResult = choice.Show();
+
+            string? folder;
+            if (choiceResult == TaskDialogResult.CommandLink2 && nearFolder.Length > 0)
+            {
+                folder = Path.Combine(nearFolder, "PDF");
+            }
+            else if (choiceResult == TaskDialogResult.CommandLink1)
+            {
+                folder = AskFolder(nearFolder.Length > 0 ? Path.Combine(nearFolder, "PDF") : nearFolder);
+            }
+            else
+            {
+                return Result.Cancelled;
+            }
+
+            if (folder is null)
+            {
+                return Result.Cancelled;
+            }
 
             Directory.CreateDirectory(folder);
 
@@ -83,6 +122,45 @@ namespace ArchHelper.Commands
             }
 
             return Result.Succeeded;
+        }
+
+        /// <summary>Loyiha (.rvt) turgan papka. Saqlanmagan loyihada bo'sh satr.</summary>
+        private static string GetProjectFolder(Document doc)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(doc.PathName))
+                {
+                    return string.Empty;
+                }
+
+                return Path.GetDirectoryName(doc.PathName) ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>Papka tanlash oynasi. Bekor qilinsa null.</summary>
+        private static string? AskFolder(string suggested)
+        {
+            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "PDF saqlanadigan papkani tanlang";
+                dialog.UseDescriptionForTitle = true;
+
+                if (suggested.Length > 0 && Directory.Exists(suggested))
+                {
+                    dialog.SelectedPath = suggested;
+                }
+                else
+                {
+                    dialog.SelectedPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                }
+
+                return dialog.ShowDialog() == DialogResult.OK ? dialog.SelectedPath : null;
+            }
         }
 
         private static string MakeFileName(string docTitle)
