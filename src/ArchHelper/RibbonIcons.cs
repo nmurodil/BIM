@@ -11,96 +11,139 @@ using ImageSource = System.Windows.Media.ImageSource;
 namespace ArchHelper
 {
     /// <summary>
-    /// Lenta (ribbon) tugmalari uchun rasmlar. Rasmlar kodda chiziladi,
-    /// shuning uchun alohida fayl kerak emas.
+    /// Ribbon tugmalari va papkalar daraxti uchun rasmlar.
+    /// Rasmlar kodda chiziladi, shuning uchun alohida fayl kerak emas.
     /// </summary>
     internal static class RibbonIcons
     {
         /// <summary>Kutubxona: tokchadagi kitoblar.</summary>
         public static ImageSource Library(int size)
         {
-            return Draw(size, (graphics, s) =>
-            {
-                float unit = s / 32F;
-
-                using (SolidBrush background = new SolidBrush(DColor.FromArgb(236, 240, 246)))
-                {
-                    graphics.FillRectangle(background, Round(10 * unit, 4 * unit, 20 * unit, 22 * unit));
-                }
-
-                using (SolidBrush blue = new SolidBrush(DColor.FromArgb(47, 111, 208)))
-                using (SolidBrush red = new SolidBrush(DColor.FromArgb(226, 87, 76)))
-                using (SolidBrush green = new SolidBrush(DColor.FromArgb(79, 164, 91)))
-                using (SolidBrush amber = new SolidBrush(DColor.FromArgb(240, 173, 78)))
-                {
-                    graphics.FillRectangle(blue, Round(7 * unit, 8 * unit, 5 * unit, 18 * unit));
-                    graphics.FillRectangle(red, Round(13 * unit, 11 * unit, 4 * unit, 15 * unit));
-                    graphics.FillRectangle(green, Round(18 * unit, 6 * unit, 4 * unit, 20 * unit));
-                    graphics.FillRectangle(amber, Round(23 * unit, 14 * unit, 4 * unit, 12 * unit));
-                }
-
-                using (SolidBrush shelf = new SolidBrush(DColor.FromArgb(120, 90, 60)))
-                {
-                    graphics.FillRectangle(shelf, Round(5 * unit, 26 * unit, 24 * unit, 3 * unit));
-                }
-            });
+            return ToSource(Paint(size, PaintBooks));
         }
 
         /// <summary>Sheets PDF: varaq va qizil "PDF" yozuvi.</summary>
         public static ImageSource SheetsPdf(int size)
         {
-            return Draw(size, (graphics, s) =>
-            {
-                float unit = s / 32F;
-
-                using (SolidBrush page = new SolidBrush(DColor.White))
-                using (Pen border = new Pen(DColor.FromArgb(150, 160, 175), Math.Max(1F, unit)))
-                {
-                    graphics.FillRectangle(page, Round(6 * unit, 3 * unit, 20 * unit, 25 * unit));
-                    graphics.DrawRectangle(border, Round(6 * unit, 3 * unit, 20 * unit, 25 * unit));
-                }
-
-                using (SolidBrush fold = new SolidBrush(DColor.FromArgb(205, 213, 224)))
-                {
-                    graphics.FillPolygon(fold, new[]
-                    {
-                        new PointF(19 * unit, 3 * unit),
-                        new PointF(26 * unit, 10 * unit),
-                        new PointF(19 * unit, 10 * unit),
-                    });
-                }
-
-                using (SolidBrush lines = new SolidBrush(DColor.FromArgb(160, 170, 185)))
-                {
-                    graphics.FillRectangle(lines, Round(9 * unit, 13 * unit, 11 * unit, unit * 1.6F));
-                    graphics.FillRectangle(lines, Round(9 * unit, 17 * unit, 13 * unit, unit * 1.6F));
-                    graphics.FillRectangle(lines, Round(9 * unit, 21 * unit, 8 * unit, unit * 1.6F));
-                }
-
-                using (SolidBrush band = new SolidBrush(DColor.FromArgb(200, 40, 40)))
-                {
-                    graphics.FillRectangle(band, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit));
-                }
-
-                if (size >= 24)
-                {
-                    using (Font font = new Font("Arial", 6.2F * unit, FontStyle.Bold, GraphicsUnit.Pixel))
-                    using (SolidBrush white = new SolidBrush(DColor.White))
-                    using (StringFormat format = new StringFormat
-                    {
-                        Alignment = StringAlignment.Center,
-                        LineAlignment = StringAlignment.Center,
-                    })
-                    {
-                        graphics.DrawString("PDF", font, white, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit), format);
-                    }
-                }
-            });
+            return ToSource(Paint(size, PaintPage));
         }
 
-        private static ImageSource Draw(int size, Action<Graphics, int> painter)
+        /// <summary>Papka belgisi. main = true — asosiy (yuqori) papka.</summary>
+        public static Bitmap Folder(int size, bool main)
         {
-            using Bitmap bitmap = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+            return Paint(size, (graphics, s) => PaintFolder(graphics, s, main));
+        }
+
+        /// <summary>"Hammasi" tuguni uchun belgi.</summary>
+        public static Bitmap Hammasi(int size)
+        {
+            return Paint(size, PaintBooks);
+        }
+
+        // ------------------------------------------------------------ chizish
+
+        private static void PaintBooks(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            using (SolidBrush background = new SolidBrush(DColor.FromArgb(236, 240, 246)))
+            {
+                graphics.FillRectangle(background, Round(10 * unit, 4 * unit, 20 * unit, 22 * unit));
+            }
+
+            using (SolidBrush blue = new SolidBrush(DColor.FromArgb(47, 111, 208)))
+            using (SolidBrush red = new SolidBrush(DColor.FromArgb(226, 87, 76)))
+            using (SolidBrush green = new SolidBrush(DColor.FromArgb(79, 164, 91)))
+            using (SolidBrush amber = new SolidBrush(DColor.FromArgb(240, 173, 78)))
+            {
+                graphics.FillRectangle(blue, Round(7 * unit, 8 * unit, 5 * unit, 18 * unit));
+                graphics.FillRectangle(red, Round(13 * unit, 11 * unit, 4 * unit, 15 * unit));
+                graphics.FillRectangle(green, Round(18 * unit, 6 * unit, 4 * unit, 20 * unit));
+                graphics.FillRectangle(amber, Round(23 * unit, 14 * unit, 4 * unit, 12 * unit));
+            }
+
+            using (SolidBrush shelf = new SolidBrush(DColor.FromArgb(120, 90, 60)))
+            {
+                graphics.FillRectangle(shelf, Round(5 * unit, 26 * unit, 24 * unit, 3 * unit));
+            }
+        }
+
+        private static void PaintPage(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            using (SolidBrush page = new SolidBrush(DColor.White))
+            using (Pen border = new Pen(DColor.FromArgb(150, 160, 175), Math.Max(1F, unit)))
+            {
+                graphics.FillRectangle(page, Round(6 * unit, 3 * unit, 20 * unit, 25 * unit));
+                graphics.DrawRectangle(border, Round(6 * unit, 3 * unit, 20 * unit, 25 * unit));
+            }
+
+            using (SolidBrush fold = new SolidBrush(DColor.FromArgb(205, 213, 224)))
+            {
+                graphics.FillPolygon(fold, new[]
+                {
+                    new PointF(19 * unit, 3 * unit),
+                    new PointF(26 * unit, 10 * unit),
+                    new PointF(19 * unit, 10 * unit),
+                });
+            }
+
+            using (SolidBrush lines = new SolidBrush(DColor.FromArgb(160, 170, 185)))
+            {
+                graphics.FillRectangle(lines, Round(9 * unit, 13 * unit, 11 * unit, unit * 1.6F));
+                graphics.FillRectangle(lines, Round(9 * unit, 17 * unit, 13 * unit, unit * 1.6F));
+                graphics.FillRectangle(lines, Round(9 * unit, 21 * unit, 8 * unit, unit * 1.6F));
+            }
+
+            using (SolidBrush band = new SolidBrush(DColor.FromArgb(200, 40, 40)))
+            {
+                graphics.FillRectangle(band, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit));
+            }
+
+            if (size >= 24)
+            {
+                using (Font font = new Font("Arial", 6.2F * unit, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (SolidBrush white = new SolidBrush(DColor.White))
+                using (StringFormat format = new StringFormat
+                {
+                    Alignment = StringAlignment.Center,
+                    LineAlignment = StringAlignment.Center,
+                })
+                {
+                    graphics.DrawString("PDF", font, white, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit), format);
+                }
+            }
+        }
+
+        private static void PaintFolder(Graphics graphics, int size, bool main)
+        {
+            float unit = size / 16F;
+
+            DColor fill = main ? DColor.FromArgb(59, 125, 216) : DColor.FromArgb(232, 238, 246);
+            DColor outline = main ? DColor.FromArgb(40, 88, 160) : DColor.FromArgb(150, 168, 190);
+            DColor tab = main ? DColor.FromArgb(88, 148, 226) : DColor.FromArgb(214, 224, 236);
+
+            using (SolidBrush fillBrush = new SolidBrush(fill))
+            using (SolidBrush tabBrush = new SolidBrush(tab))
+            using (Pen outlinePen = new Pen(outline, Math.Max(1F, size / 16F)))
+            {
+                RectangleF tabRect = Round(1 * unit, 3 * unit, 6 * unit, 3 * unit);
+                RectangleF bodyRect = Round(1 * unit, 5 * unit, 14 * unit, 9 * unit);
+
+                graphics.FillRectangle(tabBrush, tabRect);
+                graphics.DrawRectangle(outlinePen, tabRect.X, tabRect.Y, tabRect.Width, tabRect.Height);
+
+                graphics.FillRectangle(fillBrush, bodyRect);
+                graphics.DrawRectangle(outlinePen, bodyRect.X, bodyRect.Y, bodyRect.Width, bodyRect.Height);
+            }
+        }
+
+        // ------------------------------------------------------------- usullar
+
+        private static Bitmap Paint(int size, Action<Graphics, int> painter)
+        {
+            Bitmap bitmap = new Bitmap(size, size, PixelFormat.Format32bppArgb);
 
             using (Graphics graphics = Graphics.FromImage(bitmap))
             {
@@ -111,17 +154,25 @@ namespace ArchHelper
                 painter(graphics, size);
             }
 
-            using MemoryStream stream = new MemoryStream();
-            bitmap.Save(stream, ImageFormat.Png);
-            stream.Position = 0;
+            return bitmap;
+        }
 
-            BitmapImage image = new BitmapImage();
-            image.BeginInit();
-            image.StreamSource = stream;
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.EndInit();
-            image.Freeze();
-            return image;
+        private static ImageSource ToSource(Bitmap bitmap)
+        {
+            using (bitmap)
+            using (MemoryStream stream = new MemoryStream())
+            {
+                bitmap.Save(stream, ImageFormat.Png);
+                stream.Position = 0;
+
+                BitmapImage image = new BitmapImage();
+                image.BeginInit();
+                image.StreamSource = stream;
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
         }
 
         private static RectangleF Round(float x, float y, float width, float height)

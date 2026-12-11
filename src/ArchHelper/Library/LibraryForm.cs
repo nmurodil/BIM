@@ -30,6 +30,7 @@ namespace ArchHelper.Library
 
         private readonly TextBox _folderBox = new TextBox();
         private readonly TreeView _folderTree = new TreeView();
+        private readonly ImageList _treeImages = new ImageList();
         private readonly TextBox _searchBox = new TextBox();
         private readonly Label _countLabel = new Label();
         private readonly Label _statusLabel = new Label();
@@ -40,6 +41,7 @@ namespace ArchHelper.Library
         private readonly List<LibraryItem> _all = new List<LibraryItem>();
         private readonly List<Image> _images = new List<Image>();
 
+        private Font? _topFont;
         private LibraryItem? _selectedItem;
         private Panel? _selectedTile;
         private bool _placing;
@@ -160,6 +162,8 @@ namespace ArchHelper.Library
                 _images.Clear();
                 _nameFont.Dispose();
                 _sectionFont.Dispose();
+                _treeImages.Dispose();
+                _topFont?.Dispose();
             }
 
             base.Dispose(disposing);
@@ -283,15 +287,27 @@ namespace ArchHelper.Library
             _folderTree.ShowLines = true;
             _folderTree.ShowRootLines = true;
             _folderTree.ShowPlusMinus = true;
-            _folderTree.ItemHeight = 22;
-            _folderTree.Indent = 16;
-            _folderTree.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+            _folderTree.ItemHeight = 24;
+            _folderTree.Indent = 18;
+            _folderTree.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             _folderTree.BackColor = Color.White;
             _folderTree.Margin = new Padding(0);
+            _folderTree.ShowRootLines = true;
+
+            // Belgilar: 0 - Hammasi, 1 - ichki papka, 2 - asosiy papka.
+            _treeImages.ImageSize = new Size(16, 16);
+            _treeImages.ColorDepth = ColorDepth.Depth32Bit;
+            _treeImages.TransparentColor = Color.Transparent;
+            _treeImages.Images.Add(RibbonIcons.Hammasi(16));
+            _treeImages.Images.Add(RibbonIcons.Folder(16, false));
+            _treeImages.Images.Add(RibbonIcons.Folder(16, true));
+            _folderTree.ImageList = _treeImages;
+
             _folderTree.AfterSelect += (sender, args) =>
             {
-                if (!_fillingTree)
+                if (args.Node is not null && !_fillingTree)
                 {
+                    ShowBranch(args.Node);
                     ApplyFilter();
                 }
             };
@@ -539,7 +555,15 @@ namespace ArchHelper.Library
                 string? previous = _folderTree.SelectedNode?.Tag as string;
                 _folderTree.Nodes.Clear();
 
-                _folderTree.Nodes.Add(new TreeNode(AllSections) { Tag = AllSections });
+                _topFont?.Dispose();
+                _topFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+
+                _folderTree.Nodes.Add(new TreeNode(AllSections)
+                {
+                    Tag = AllSections,
+                    ImageIndex = 0,
+                    SelectedImageIndex = 0,
+                });
 
                 Dictionary<string, TreeNode> map =
                     new Dictionary<string, TreeNode>(StringComparer.CurrentCultureIgnoreCase);
@@ -563,7 +587,16 @@ namespace ArchHelper.Library
 
                         if (!map.TryGetValue(path, out TreeNode? node))
                         {
-                            node = new TreeNode(part) { Tag = path };
+                            bool isMain = path.IndexOf('\\') < 0;
+
+                            node = new TreeNode(part)
+                            {
+                                Tag = path,
+                                ImageIndex = isMain ? 2 : 1,
+                                SelectedImageIndex = isMain ? 2 : 1,
+                                NodeFont = isMain ? _topFont : null,
+                            };
+
                             parents.Add(node);
                             map[path] = node;
                         }
@@ -574,10 +607,15 @@ namespace ArchHelper.Library
 
                 if (_all.Any(item => string.Equals(item.Section, NoSection, StringComparison.CurrentCultureIgnoreCase)))
                 {
-                    _folderTree.Nodes.Add(new TreeNode(NoSection) { Tag = NoSection });
+                    _folderTree.Nodes.Add(new TreeNode(NoSection)
+                    {
+                        Tag = NoSection,
+                        ImageIndex = 1,
+                        SelectedImageIndex = 1,
+                    });
                 }
 
-                _folderTree.ExpandAll();
+                _folderTree.CollapseAll();
 
                 TreeNode? target = null;
                 if (previous is not null)
@@ -590,6 +628,7 @@ namespace ArchHelper.Library
                 if (target is not null)
                 {
                     _folderTree.SelectedNode = target;
+                    ShowBranch(target);
                 }
             }
             finally
@@ -599,6 +638,52 @@ namespace ArchHelper.Library
             }
 
             ApplyFilter();
+        }
+
+        /// <summary>
+        /// Tanlangan papkaning ichki papkalarini ochadi.
+        /// Boshqa barcha papkalar yopiladi, shuning uchun ro'yxat qisqa qoladi.
+        /// </summary>
+        private void ShowBranch(TreeNode node)
+        {
+            _folderTree.BeginUpdate();
+
+            try
+            {
+                List<TreeNode> branch = new List<TreeNode>();
+                for (TreeNode? current = node; current is not null; current = current.Parent)
+                {
+                    branch.Add(current);
+                }
+
+                CollapseOthers(_folderTree.Nodes, branch);
+
+                foreach (TreeNode current in branch)
+                {
+                    current.Expand();
+                }
+
+                node.EnsureVisible();
+            }
+            finally
+            {
+                _folderTree.EndUpdate();
+            }
+        }
+
+        private static void CollapseOthers(TreeNodeCollection nodes, List<TreeNode> branch)
+        {
+            foreach (TreeNode node in nodes)
+            {
+                if (branch.Contains(node))
+                {
+                    CollapseOthers(node.Nodes, branch);
+                }
+                else
+                {
+                    node.Collapse();
+                }
+            }
         }
 
         private static TreeNode? FindNode(TreeNodeCollection nodes, string path)

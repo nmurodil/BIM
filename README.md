@@ -40,8 +40,11 @@ chapda papkalar daraxti, o'ngda tanlangan papkadagi oilalar rasmi bilan
 bilan boshqa papka tanlash mumkin. Tanlangan papka eslab qolinadi:
 `%LOCALAPPDATA%\BIM\library.txt`.
 - **Papkalar (chap tomon):** daraxt papka ichidagi tartibni takrorlaydi:
-Мебель, Окна\Для России\ГОСТ ... kabi. Papka tanlansa, shu papka va uning
-ichidagi barcha oilalar o'ngda chiqadi. `Hammasi` — butun kutubxona.
+Мебель, Окна\Для России\ГОСТ ... kabi. Asosiy papkalar **qalin** yozuv va ko'k
+papka belgisi bilan turadi, ichki papkalar oddiy yozuvda. Papka tanlansa,
+faqat shu papka ochiladi va ichki papkalari ko'rinadi; boshqa papkalar yopiladi.
+Shu papka va uning ichidagi barcha oilalar o'ngda chiqadi.
+`Hammasi` — butun kutubxona.
 - **Qidiruv:** tanlangan papka ichida oila nomi bo'yicha filtrlaydi.
 - **Loyihaga yuklash:** oila ochiq loyihaga qo'shiladi (modelga qo'yilmaydi).
 - **Modelda joylashtirish:** oila yuklanadi va Revit joylashtirish rejimiga
