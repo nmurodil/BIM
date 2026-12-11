@@ -137,7 +137,8 @@ namespace ArchHelper.Setup
                 "BIM o'rnatildi.\n\n" +
                 "Fayllar: " + AddinsFolder + "\n\n" +
                 "Endi Revit ni oching. Yuqori lentada (ribbon) \"BIM\" tabi o'zi chiqadi.\n" +
-                "\"Sheets PDF\" tugmasi barcha sheetlarni bitta PDF qiladi.");
+                "\"Sheets PDF\" tugmasi barcha sheetlarni bitta PDF qiladi.\n" +
+                "\"Kutubxona\" tugmasi papkadagi oilalarni rasmi bilan ko'rsatadi.");
 
             return 0;
         }

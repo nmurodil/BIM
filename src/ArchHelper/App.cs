@@ -46,6 +46,18 @@ namespace ArchHelper
             RibbonPanel panel = application.CreateRibbonPanel(TabName, PanelName);
             string assemblyPath = Assembly.GetExecutingAssembly().Location;
 
+            PushButtonData library = new PushButtonData(
+                "ArchHelperLibrary",
+                "Kutubxona",
+                assemblyPath,
+                "ArchHelper.Commands.FamilyLibraryCommand")
+            {
+                ToolTip = "Papkadagi oilalarni (mebel, santexnika, eshik...) rasmi bilan ko'rsatadi va loyihaga yuklaydi.",
+                LongDescription = "Kutubxona oynasi: katta rasmlar, qidiruv, bo'lim bo'yicha tanlash.\n" +
+                    "Tanlangan oilani loyihaga yuklash yoki modelda joylashtirish mumkin.",
+            };
+            panel.AddItem(library);
+
             PushButtonData modelInfo = new PushButtonData(
                 "ArchHelperModelInfo",
                 "Model\nInfo",

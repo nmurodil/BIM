@@ -13,6 +13,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Model Info` | Modeldagi devor, eshik, deraza, xona, pol, shift, zinapoya sonini ko'rsatadi |
 | `Rooms CSV` | Xonalar ro'yxatini (raqam, nom, qavat, maydon m2) CSV faylga chiqaradi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
+| `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 
 Tugmalar Revit lentasidagi **BIM** tabida turadi. Tab plugin o'rnatilgach Revit
 ishga tushganda o'zi paydo bo'ladi.
@@ -29,6 +30,33 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 - `HideCropBoundaries`, `HideScopeBoxes`, `HideReferencePlane`, `HideUnreferencedViewTags` — sheetda ko'rinmas chiziqlar PDF ga tushmaydi.
 - `ColorDepth = Color` — rangli chiqarish. Oq-qora kerak bo'lsa `GrayScale` qiling.
 
+## Kutubxona
+
+`Kutubxona` tugmasi yangi oyna ochadi. Oyna papkadagi hamma `.rfa` oilalarni
+katta rasm bilan ko'rsatadi: 240x296 katak, rasm 220x220.
+
+- **Papka:** standart papka `Hujjatlarim\SSRevit_Library`. `Papka tanlash...`
+bilan boshqa papka tanlash mumkin. Tanlangan papka eslab qolinadi:
+`%LOCALAPPDATA%\BIM\library.txt`.
+- **Bo'lim:** papka ichidagi ichki papkalar (Мебель, Окна, Сантехника...) — shu
+ro'yxatdan tanlanadi.
+- **Qidiruv:** oila nomi bo'yicha filtrlaydi.
+- **Loyihaga yuklash:** oila ochiq loyihaga qo'shiladi (modelga qo'yilmaydi).
+- **Modelda joylashtirish:** oila yuklanadi va Revit joylashtirish rejimiga
+o'tadi. Sichqoncha bilan joylashtiring, tugatish uchun `Esc` bosing.
+- Rasmni ikki marta bosish — darrov loyihaga yuklaydi.
+
+Rasm qayerdan olinadi: Revit har `.rfa` faylni saqlaganda ichiga 128x128 PNG
+preview yozadi. Plugin shu rasmni fayldan o'qiydi va 220x220 ga kattalashtiradi.
+Revit ni ochish shart emas, shuning uchun ro'yxat tez chiqadi. O'qilgan rasmlar
+`%LOCALAPPDATA%\BIM\Thumbs` papkasida keshlanadi.
+
+Bir vaqtda 250 tagacha katak ko'rsatiladi. Ko'proq oila bo'lsa, bo'lim yoki
+qidiruv bilan toraytiring.
+
+> Eslatma: kutubxona `.rfa` oilalar bilan ishlaydi. Materiallar (`.adsklib`)
+> hozircha qo'shilmagan.
+
 ## Papka tuzilishi
 
 ```
@@ -43,6 +71,13 @@ Test/
       ModelInfoCommand.cs
       ExportRoomsCsvCommand.cs
       SheetsToPdfCommand.cs
+      FamilyLibraryCommand.cs      # Kutubxona tugmasi
+    Library/
+      LibraryForm.cs               # kutubxona oynasi (WinForms)
+      LibraryRequestHandler.cs     # yuklash/joylashtirish (Revit oqimi)
+      FamilyThumbnail.cs           # .rfa ichidagi rasmni o'qish
+      LibraryItem.cs
+      LibrarySettings.cs           # tanlangan papkani eslab qolish
 ```
 
 ## O'rnatish (exe bilan)

@@ -30,6 +30,11 @@ Belgi: **[Oson]** — 1-2 kun, **[O'rta]** — 1 hafta, **[Qiyin]** — 2 hafta 
 - **[O'rta] Model Health** — juft (dublikat) elementlar, bir-biriga juda yaqin devorlar, uzunligi 0 bo'lgan devorlar.
 - **[Qiyin] To'liq loyiha nazorati** — o'z qoidalaringiz bo'yicha checklist va hisobot (HTML/PDF).
 
+## 5.1 Kutubxona (Families)
+- **[Oson] Oila kutubxonasi** — papkadagi `.rfa` oilalarni rasm bilan ko'rsatib, loyihaga yuklash. *(bajarildi: `Kutubxona` tugmasi)*
+- **[O'rta] Materiallar kutubxonasi** — `.adsklib` materiallarini ko'rsatib, loyihaga qo'shish.
+- **[O'rta] Sevimlilar** — tez-tez ishlatiladigan oilalarni yulduzcha bilan belgilash.
+
 ## 6. AI va avtomatlashtirish (kelajak uchun)
 - **[Qiyin] AI yordamchi** — "3-qavatdagi barcha xonalar maydonini yig'" kabi savolga javob beruvchi panel.
 - **[O'rta] Family parameter manager** — oilalar parametrlarini jadval ko'rinishida ommaviy tahrirlash.
