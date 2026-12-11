@@ -1,6 +1,12 @@
+# Build
 bin/
 obj/
+publish/
 dist/
-*.user
-*.suo
-.vs/
+installer/ArchHelper.Setup/bin/
+
+# Test harnesses (vaqtinchalik)
+.scratch/
+.test/
+*.png
+*.webp
