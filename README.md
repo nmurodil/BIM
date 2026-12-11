@@ -32,15 +32,17 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 
 ## Kutubxona
 
-`Kutubxona` tugmasi yangi oyna ochadi. Oyna papkadagi hamma `.rfa` oilalarni
-katta rasm bilan ko'rsatadi: 240x296 katak, rasm 220x220.
+`Kutubxona` tugmasi yangi oyna ochadi. Oyna ikki qismga bo'lingan:
+chapda papkalar daraxti, o'ngda tanlangan papkadagi oilalar rasmi bilan
+(240x296 katak, rasm 220x220).
 
 - **Papka:** standart papka `Hujjatlarim\SSRevit_Library`. `Papka tanlash...`
 bilan boshqa papka tanlash mumkin. Tanlangan papka eslab qolinadi:
 `%LOCALAPPDATA%\BIM\library.txt`.
-- **Bo'lim:** papka ichidagi ichki papkalar (Мебель, Окна, Сантехника...) — shu
-ro'yxatdan tanlanadi.
-- **Qidiruv:** oila nomi bo'yicha filtrlaydi.
+- **Papkalar (chap tomon):** daraxt papka ichidagi tartibni takrorlaydi:
+Мебель, Окна\Для России\ГОСТ ... kabi. Papka tanlansa, shu papka va uning
+ichidagi barcha oilalar o'ngda chiqadi. `Hammasi` — butun kutubxona.
+- **Qidiruv:** tanlangan papka ichida oila nomi bo'yicha filtrlaydi.
 - **Loyihaga yuklash:** oila ochiq loyihaga qo'shiladi (modelga qo'yilmaydi).
 - **Modelda joylashtirish:** oila yuklanadi va Revit joylashtirish rejimiga
 o'tadi. Sichqoncha bilan joylashtiring, tugatish uchun `Esc` bosing.
@@ -51,8 +53,8 @@ preview yozadi. Plugin shu rasmni fayldan o'qiydi va 220x220 ga kattalashtiradi.
 Revit ni ochish shart emas, shuning uchun ro'yxat tez chiqadi. O'qilgan rasmlar
 `%LOCALAPPDATA%\BIM\Thumbs` papkasida keshlanadi.
 
-Bir vaqtda 250 tagacha katak ko'rsatiladi. Ko'proq oila bo'lsa, bo'lim yoki
-qidiruv bilan toraytiring.
+Bir vaqtda 250 tagacha katak ko'rsatiladi. Ko'proq oila bo'lsa, chapdan papka
+tanlang yoki qidiruvni ishlating.
 
 > Eslatma: kutubxona `.rfa` oilalar bilan ishlaydi. Materiallar (`.adsklib`)
 > hozircha qo'shilmagan.

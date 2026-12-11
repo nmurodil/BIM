@@ -53,7 +53,7 @@ namespace ArchHelper
                 "ArchHelper.Commands.FamilyLibraryCommand")
             {
                 ToolTip = "Papkadagi oilalarni (mebel, santexnika, eshik...) rasmi bilan ko'rsatadi va loyihaga yuklaydi.",
-                LongDescription = "Kutubxona oynasi: katta rasmlar, qidiruv, bo'lim bo'yicha tanlash.\n" +
+                LongDescription = "Kutubxona oynasi: chapda papkalar, o'ngda katta rasmlar, qidiruv.\n" +
                     "Tanlangan oilani loyihaga yuklash yoki modelda joylashtirish mumkin.",
             };
             panel.AddItem(library);

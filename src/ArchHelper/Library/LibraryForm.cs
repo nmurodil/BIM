@@ -29,7 +29,7 @@ namespace ArchHelper.Library
         private readonly Font _sectionFont = new Font("Segoe UI", 7.5F, FontStyle.Regular);
 
         private readonly TextBox _folderBox = new TextBox();
-        private readonly ComboBox _sectionBox = new ComboBox();
+        private readonly TreeView _folderTree = new TreeView();
         private readonly TextBox _searchBox = new TextBox();
         private readonly Label _countLabel = new Label();
         private readonly Label _statusLabel = new Label();
@@ -43,7 +43,7 @@ namespace ArchHelper.Library
         private LibraryItem? _selectedItem;
         private Panel? _selectedTile;
         private bool _placing;
-        private bool _fillingSections;
+        private bool _fillingTree;
 
         internal LibraryForm(UIApplication application, LibraryRequestHandler handler, ExternalEvent externalEvent)
         {
@@ -176,8 +176,36 @@ namespace ArchHelper.Library
             _tiles.BackColor = Color.FromArgb(250, 250, 250);
             _tiles.Padding = new Padding(6);
 
-            Controls.Add(_tiles);
-            Controls.Add(BuildFilterRow());
+            Panel right = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(250, 250, 250),
+            };
+            right.Controls.Add(_tiles);
+            right.Controls.Add(BuildSearchRow());
+
+            SplitContainer split = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                FixedPanel = FixedPanel.Panel1,
+                SplitterWidth = 6,
+                BorderStyle = BorderStyle.None,
+                BackColor = Color.FromArgb(232, 232, 232),
+            };
+            split.Panel1.BackColor = Color.White;
+            split.Panel1.Controls.Add(BuildTree());
+            split.Panel2.Controls.Add(right);
+
+            // Bo'linish o'lchami faqat oyna o'z o'lchamini olgandan keyin qo'yiladi.
+            Load += (sender, args) =>
+            {
+                split.Panel1MinSize = 170;
+                split.Panel2MinSize = 420;
+                split.SplitterDistance = 290;
+            };
+
+            Controls.Add(split);
             Controls.Add(BuildFolderRow());
             Controls.Add(BuildBottomBar());
 
@@ -245,41 +273,60 @@ namespace ArchHelper.Library
             return row;
         }
 
-        private Control BuildFilterRow()
+        /// <summary>Chap tomon: papkalar daraxti (rasmdagi tartibda).</summary>
+        private Control BuildTree()
+        {
+            _folderTree.Dock = DockStyle.Fill;
+            _folderTree.BorderStyle = BorderStyle.None;
+            _folderTree.HideSelection = false;
+            _folderTree.FullRowSelect = true;
+            _folderTree.ShowLines = true;
+            _folderTree.ShowRootLines = true;
+            _folderTree.ShowPlusMinus = true;
+            _folderTree.ItemHeight = 22;
+            _folderTree.Indent = 16;
+            _folderTree.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+            _folderTree.BackColor = Color.White;
+            _folderTree.Margin = new Padding(0);
+            _folderTree.AfterSelect += (sender, args) =>
+            {
+                if (!_fillingTree)
+                {
+                    ApplyFilter();
+                }
+            };
+
+            Label caption = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 30,
+                Text = "  Papkalar",
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = _nameFont,
+                BackColor = Color.FromArgb(245, 245, 245),
+                ForeColor = Color.FromArgb(60, 60, 60),
+            };
+
+            Panel host = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            host.Controls.Add(_folderTree);
+            host.Controls.Add(caption);
+            return host;
+        }
+
+        /// <summary>O'ng tomon: qidiruv va oilalar soni.</summary>
+        private Control BuildSearchRow()
         {
             TableLayoutPanel row = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
                 Height = 42,
-                ColumnCount = 5,
+                ColumnCount = 3,
                 RowCount = 1,
                 Padding = new Padding(10, 4, 10, 6),
             };
             row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240F));
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-
-            Label sectionCaption = new Label
-            {
-                Text = "Bo'lim:",
-                AutoSize = true,
-                Anchor = AnchorStyles.Left,
-                Margin = new Padding(0, 6, 10, 0),
-                Font = _nameFont,
-            };
-
-            _sectionBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            _sectionBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            _sectionBox.Margin = new Padding(0, 3, 16, 0);
-            _sectionBox.SelectedIndexChanged += (sender, args) =>
-            {
-                if (!_fillingSections)
-                {
-                    ApplyFilter();
-                }
-            };
 
             Label searchCaption = new Label
             {
@@ -299,11 +346,9 @@ namespace ArchHelper.Library
             _countLabel.Margin = new Padding(0, 8, 0, 0);
             _countLabel.ForeColor = Color.DimGray;
 
-            row.Controls.Add(sectionCaption, 0, 0);
-            row.Controls.Add(_sectionBox, 1, 0);
-            row.Controls.Add(searchCaption, 2, 0);
-            row.Controls.Add(_searchBox, 3, 0);
-            row.Controls.Add(_countLabel, 4, 0);
+            row.Controls.Add(searchCaption, 0, 0);
+            row.Controls.Add(_searchBox, 1, 0);
+            row.Controls.Add(_countLabel, 2, 0);
             return row;
         }
 
@@ -425,7 +470,7 @@ namespace ArchHelper.Library
             if (!Directory.Exists(folder))
             {
                 SetStatus("Papka topilmadi: " + folder, true);
-                FillSections();
+                FillTree();
                 return;
             }
 
@@ -456,7 +501,7 @@ namespace ArchHelper.Library
                 right.Name,
                 StringComparison.CurrentCultureIgnoreCase));
 
-            FillSections();
+            FillTree();
 
             SetStatus(_all.Count + " ta oila topildi: " + folder, false);
         }
@@ -480,46 +525,110 @@ namespace ArchHelper.Library
             }
         }
 
-        private void FillSections()
+        /// <summary>
+        /// Papkalar daraxtini quradi. Har bir tugun — bitta papka.
+        /// Tugun ichida shu papka va uning ichki papkalaridagi oilalar chiqadi.
+        /// </summary>
+        private void FillTree()
         {
-            _fillingSections = true;
+            _fillingTree = true;
+            _folderTree.BeginUpdate();
 
             try
             {
-                string? previous = _sectionBox.SelectedItem as string;
+                string? previous = _folderTree.SelectedNode?.Tag as string;
+                _folderTree.Nodes.Clear();
 
-                List<string> sections = _all
-                    .Select(item => item.Section)
-                    .Distinct(StringComparer.CurrentCultureIgnoreCase)
-                    .OrderBy(section => section, StringComparer.CurrentCultureIgnoreCase)
-                    .ToList();
+                _folderTree.Nodes.Add(new TreeNode(AllSections) { Tag = AllSections });
 
-                _sectionBox.Items.Clear();
-                _sectionBox.Items.Add(AllSections);
-                foreach (string section in sections)
+                Dictionary<string, TreeNode> map =
+                    new Dictionary<string, TreeNode>(StringComparer.CurrentCultureIgnoreCase);
+
+                foreach (string section in _all
+                             .Select(item => item.Section)
+                             .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                             .OrderBy(section => section, StringComparer.CurrentCultureIgnoreCase))
                 {
-                    _sectionBox.Items.Add(section);
+                    if (string.Equals(section, NoSection, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    string path = string.Empty;
+                    TreeNodeCollection parents = _folderTree.Nodes;
+
+                    foreach (string part in section.Split('\\'))
+                    {
+                        path = path.Length == 0 ? part : path + "\\" + part;
+
+                        if (!map.TryGetValue(path, out TreeNode? node))
+                        {
+                            node = new TreeNode(part) { Tag = path };
+                            parents.Add(node);
+                            map[path] = node;
+                        }
+
+                        parents = node.Nodes;
+                    }
                 }
 
-                int index = previous is null ? 0 : _sectionBox.Items.IndexOf(previous);
-                _sectionBox.SelectedIndex = index < 0 ? 0 : index;
+                if (_all.Any(item => string.Equals(item.Section, NoSection, StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    _folderTree.Nodes.Add(new TreeNode(NoSection) { Tag = NoSection });
+                }
+
+                _folderTree.ExpandAll();
+
+                TreeNode? target = null;
+                if (previous is not null)
+                {
+                    target = FindNode(_folderTree.Nodes, previous);
+                }
+
+                target ??= _folderTree.Nodes.Count > 0 ? _folderTree.Nodes[0] : null;
+
+                if (target is not null)
+                {
+                    _folderTree.SelectedNode = target;
+                }
             }
             finally
             {
-                _fillingSections = false;
+                _folderTree.EndUpdate();
+                _fillingTree = false;
             }
 
             ApplyFilter();
         }
 
+        private static TreeNode? FindNode(TreeNodeCollection nodes, string path)
+        {
+            foreach (TreeNode node in nodes)
+            {
+                if (string.Equals(node.Tag as string, path, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return node;
+                }
+
+                TreeNode? found = FindNode(node.Nodes, path);
+                if (found is not null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
         private void ApplyFilter()
         {
-            string section = _sectionBox.SelectedItem as string ?? AllSections;
+            string section = _folderTree.SelectedNode?.Tag as string ?? AllSections;
             string search = _searchBox.Text.Trim();
 
             List<LibraryItem> filtered = _all
                 .Where(item => section == AllSections ||
-                               string.Equals(item.Section, section, StringComparison.CurrentCultureIgnoreCase))
+                               string.Equals(item.Section, section, StringComparison.CurrentCultureIgnoreCase) ||
+                               item.Section.StartsWith(section + "\\", StringComparison.CurrentCultureIgnoreCase))
                 .Where(item => search.Length == 0 ||
                                item.Name.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0)
                 .ToList();
@@ -531,7 +640,7 @@ namespace ArchHelper.Library
             if (filtered.Count > MaxTiles)
             {
                 SetStatus(
-                    "Birinchi " + MaxTiles + " ta ko'rsatildi. Qidiruv yoki bo'lim bilan toraytiring.",
+                    "Birinchi " + MaxTiles + " ta ko'rsatildi. Chapdan papka tanlang yoki qidiruvni ishlating.",
                     false);
             }
         }
@@ -617,7 +726,7 @@ namespace ArchHelper.Library
                 Top = ImageSize + 52,
                 Width = ImageSize,
                 Height = 18,
-                Text = item.Section,
+                Text = item.Folder,
                 TextAlign = ContentAlignment.TopCenter,
                 AutoEllipsis = true,
                 Font = _sectionFont,
