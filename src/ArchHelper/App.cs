@@ -80,7 +80,7 @@ namespace ArchHelper
                 assemblyPath,
                 "ArchHelper.Commands.MarkDoorsWindowsCommand")
             {
-                ToolTip = "Eshik va derazalarni tiporazmeri bo'yicha markalaydi (D-1, D-2 ... / O-1, O-2 ...).",
+                ToolTip = "Eshik va derazalarni o'lchami bo'yicha markalaydi (D1, D2 ... / Ok1, Ok2 ...). Faol planda teglar qo'yiladi va jadval ko'rsatiladi.",
                 LongDescription = "Bir xil tiporazmerdagi eshiklar bir xil marka oladi.\n" +
                     "Marka \"Mark\" (Марка) parametriga yoziladi.",
                 Image = RibbonIcons.Mark(16),

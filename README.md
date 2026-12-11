@@ -12,7 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
-| `Eshik va deraza` | Eshik va derazalarni **tiporazmeri bo'yicha markalaydi**: bir xil tiporazmerdagi elementlar bir xil marka oladi (`D-1`, `D-2` ... / `O-1`, `O-2` ...) |
+| `Eshik va deraza` | Eshik va derazalarni **o'lchami bo'yicha markalaydi**: bir xil o'lchamdagi elementlar bir xil marka oladi (`D1`, `D2` ... / `Ok1`, `Ok2` ...). Faol planda teglar qo'yiladi va jadval ko'rsatiladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
