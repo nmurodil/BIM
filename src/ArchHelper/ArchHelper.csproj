@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseWPF>false</UseWPF>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>ArchHelper</AssemblyName>
+    <RootNamespace>ArchHelper</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2027</RevitVersion>
+    <RevitApiFolder>C:\Program Files\Autodesk\Revit $(RevitVersion)</RevitApiFolder>
+    <RevitAddinsFolder>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)</RevitAddinsFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitApiFolder)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitApiFolder)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ArchHelper.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Har safar build bo'lganda DLL va manifest Revit Addins papkasiga ko'chiriladi -->
+  <Target Name="InstallToRevit" AfterTargets="Build">
+    <MakeDir Directories="$(RevitAddinsFolder)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(RevitAddinsFolder)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\ArchHelper.addin" DestinationFolder="$(RevitAddinsFolder)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,87 @@
+# ArchHelper
+
+Autodesk Revit uchun arxitektura yordamchi plugini.
+
+- Revit: **2027**
+- .NET: **10.0 (net10.0-windows)**
+- Til: **C#**
+
+## Hozir nima bor
+
+| Tugma | Vazifasi |
+|---|---|
+| `Model Info` | Modeldagi devor, eshik, deraza, xona, pol, shift, zinapoya sonini ko'rsatadi |
+| `Rooms CSV` | Xonalar ro'yxatini (raqam, nom, qavat, maydon m2) CSV faylga chiqaradi |
+
+CSV fayl `Hujjatlarim\ArchHelper_rooms.csv` ga yoziladi.
+
+## Papka tuzilishi
+
+```
+Test/
+  build.ps1                     # build skripti
+  IDEAS.md                      # g'oyalar ro'yxati
+  src/ArchHelper/
+    ArchHelper.csproj           # loyiha fayli
+    ArchHelper.addin            # Revit manifest
+    App.cs                      # ribbon (tab va tugmalar)
+    Commands/
+      ModelInfoCommand.cs
+      ExportRoomsCsvCommand.cs
+```
+
+## Build qilish
+
+```powershell
+.\build.ps1
+```
+
+Yoki to'g'ridan-to'g'ri:
+
+```powershell
+dotnet build src/ArchHelper/ArchHelper.csproj
+```
+
+Build tugagach DLL va `.addin` fayl avtomatik shu papkaga ko'chiriladi:
+
+```
+%APPDATA%\Autodesk\Revit\Addins\2027
+```
+
+## Revit da ko'rish
+
+1. Revit 2027 ni qayta ishga tushiring.
+2. Lentada (ribbon) **ArchHelper** tabini toping.
+3. `Model Info` tugmasini bosing.
+
+## O'chirish
+
+`%APPDATA%\Autodesk\Revit\Addins\2027` papkasidan `ArchHelper.dll` va `ArchHelper.addin` fayllarini o'chiring.
+
+## Yangi buyruq qo'shish
+
+1. `src/ArchHelper/Commands/` papkasiga yangi `.cs` fayl yozing:
+
+```csharp
+[Transaction(TransactionMode.ReadOnly)]
+public class MeningCommandim : IExternalCommand
+{
+    public Result Execute(ExternalCommandData data, ref string message, ElementSet elements)
+    {
+        // kod
+        return Result.Succeeded;
+    }
+}
+```
+
+2. `App.cs` dagi `CreateRibbon` ichida tugma qo'shing:
+
+```csharp
+panel.AddItem(new PushButtonData(
+    "MeningTugmam",
+    "Mening\nTugmam",
+    assemblyPath,
+    "ArchHelper.Commands.MeningCommandim"));
+```
+
+3. `.\build.ps1` ni ishlating va Revit ni qayta oching.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>ArchHelper</Name>
+    <Assembly>ArchHelper.dll</Assembly>
+    <AddInId>A4E1C7F2-9B3D-4C58-8E1A-7F2B6D9C0A11</AddInId>
+    <FullClassName>ArchHelper.App</FullClassName>
+    <VendorId>ARCHHELPER</VendorId>
+    <VendorDescription>Architecture helper tools for Autodesk Revit</VendorDescription>
+  </AddIn>
+</RevitAddIns>
