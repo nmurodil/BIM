@@ -12,6 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
+| `Eshik va deraza` | Eshik va derazalarni **tiporazmeri bo'yicha markalaydi**: bir xil tiporazmerdagi elementlar bir xil marka oladi (`D-1`, `D-2` ... / `O-1`, `O-2` ...) |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -149,7 +150,7 @@ Build tugagach DLL va `.addin` fayl avtomatik shu papkaga ko'chiriladi:
 
 1. Revit 2027 ni qayta ishga tushiring.
 2. Lentada (ribbon) **BIM** tabini toping.
-3. `Kutubxona` yoki `Sheets PDF` tugmasini bosing.
+3. `Kutubxona`, `Sheets PDF` yoki `Eshik va deraza` tugmasini bosing.
 
 ## O'chirish
 

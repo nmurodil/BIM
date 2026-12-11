@@ -28,6 +28,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintPage));
         }
 
+        /// <summary>Markirovka: ko'k belgi va raqam.</summary>
+        public static ImageSource Mark(int size)
+        {
+            return ToSource(Paint(size, PaintMark));
+        }
+
         /// <summary>Papka belgisi. main = true — asosiy (yuqori) papka.</summary>
         public static Bitmap Folder(int size, bool main)
         {
@@ -136,6 +142,33 @@ namespace ArchHelper
 
                 graphics.FillRectangle(fillBrush, bodyRect);
                 graphics.DrawRectangle(outlinePen, bodyRect.X, bodyRect.Y, bodyRect.Width, bodyRect.Height);
+            }
+        }
+
+        private static void PaintMark(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            using (SolidBrush fill = new SolidBrush(DColor.FromArgb(47, 111, 208)))
+            using (Pen border = new Pen(DColor.FromArgb(30, 70, 140), Math.Max(1F, unit)))
+            {
+                RectangleF body = Round(6 * unit, 7 * unit, 20 * unit, 18 * unit);
+                graphics.FillRectangle(fill, body);
+                graphics.DrawRectangle(border, body.X, body.Y, body.Width, body.Height);
+            }
+
+            if (size >= 16)
+            {
+                using (Font font = new Font("Arial", 11F * unit, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (SolidBrush white = new SolidBrush(DColor.White))
+                using (StringFormat format = new StringFormat
+                {
+                    Alignment = StringAlignment.Center,
+                    LineAlignment = StringAlignment.Center,
+                })
+                {
+                    graphics.DrawString("1", font, white, Round(6 * unit, 7 * unit, 20 * unit, 18 * unit), format);
+                }
             }
         }
 

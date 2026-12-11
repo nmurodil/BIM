@@ -71,6 +71,22 @@ namespace ArchHelper
                 LargeImage = RibbonIcons.SheetsPdf(32),
             };
             panel.AddItem(sheetsPdf);
+
+            RibbonPanel markPanel = application.CreateRibbonPanel(TabName, "Markirovka");
+
+            PushButtonData markDoorsWindows = new PushButtonData(
+                "ArchHelperMarkDoorsWindows",
+                "Eshik va\nderaza",
+                assemblyPath,
+                "ArchHelper.Commands.MarkDoorsWindowsCommand")
+            {
+                ToolTip = "Eshik va derazalarni tiporazmeri bo'yicha markalaydi (D-1, D-2 ... / O-1, O-2 ...).",
+                LongDescription = "Bir xil tiporazmerdagi eshiklar bir xil marka oladi.\n" +
+                    "Marka \"Mark\" (Марка) parametriga yoziladi.",
+                Image = RibbonIcons.Mark(16),
+                LargeImage = RibbonIcons.Mark(32),
+            };
+            markPanel.AddItem(markDoorsWindows);
         }
     }
 }
