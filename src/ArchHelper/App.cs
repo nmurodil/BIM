@@ -5,11 +5,11 @@ using Autodesk.Revit.UI;
 namespace ArchHelper
 {
     /// <summary>
-    /// Plugin ishga tushganda Revit lentasiga (ribbon) "ArchHelper" tabini qo'shadi.
+            /// Plugin ishga tushganda Revit lentasiga (ribbon) "BIM" tabini qo'shadi.
     /// </summary>
     public class App : IExternalApplication
     {
-        public const string TabName = "ArchHelper";
+        public const string TabName = "BIM";
         private const string PanelName = "Loyiha";
 
         public Result OnStartup(UIControlledApplication application)

@@ -14,6 +14,9 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Rooms CSV` | Xonalar ro'yxatini (raqam, nom, qavat, maydon m2) CSV faylga chiqaradi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 
+Tugmalar Revit lentasidagi **BIM** tabida turadi. Tab plugin o'rnatilgach Revit
+ishga tushganda o'zi paydo bo'ladi.
+
 CSV fayl `Hujjatlarim\ArchHelper_rooms.csv` ga yoziladi.
 
 PDF fayl `Hujjatlarim\ArchHelper PDF\<loyiha nomi>_<sana_vaqt>.pdf` ga yoziladi.
@@ -48,21 +51,21 @@ Test/
 
 | Fayl | Vazifasi |
 |---|---|
-| `ArchHelperSetup.exe` | Pluginni Revit ga o'rnatadi |
-| `ArchHelperUninstall.exe` | Pluginni Revit dan o'chiradi |
+| `BIM.exe` | Pluginni Revit ga o'rnatadi |
+| `BIM-uninstall.exe` | Pluginni Revit dan o'chiradi |
 
 1. Revit ni yoping.
-2. `ArchHelperSetup.exe` ni ikki marta bosing. "O'rnatildi" degan oyna chiqadi.
-3. Revit ni oching va **ArchHelper** tabini toping.
+2. `BIM.exe` ni ikki marta bosing. "O'rnatildi" degan oyna chiqadi.
+3. Revit ni oching. Yuqori lentada (ribbon) **BIM** tabi o'zi chiqadi.
 
-O'chirish: `ArchHelperUninstall.exe` ni ikki marta bosing (yoki Windows
-"Ilovalar" ro'yxatidan "ArchHelper for Revit" ni o'chiring).
+O'chirish: `BIM-uninstall.exe` ni ikki marta bosing (yoki Windows
+"Ilovalar" ro'yxatidan "BIM for Revit" ni o'chiring).
 
 ### Oynasiz (silent) rejim
 
 ```
-ArchHelperSetup.exe --silent
-ArchHelperUninstall.exe --silent
+BIM.exe --silent
+BIM-uninstall.exe --silent
 ```
 
 Natija `%TEMP%\ArchHelperSetup.log` fayliga yoziladi. Kod 0 — muvaffaqiyat.
@@ -71,7 +74,7 @@ Natija `%TEMP%\ArchHelperSetup.log` fayliga yoziladi. Kod 0 — muvaffaqiyat.
 
 - `ArchHelper.dll` va `ArchHelper.addin` ni shu papkaga yozadi:
   `%APPDATA%\Autodesk\Revit\Addins\2027`
-- O'chiruvchini shu papkaga nusxalaydi: `%LOCALAPPDATA%\ArchHelper`
+- O'chiruvchini shu papkaga nusxalaydi: `%LOCALAPPDATA%\BIM`
 - Windows "Ilovalar" ro'yxatiga yozadi (registry: HKCU).
 
 Installer `ArchHelper.dll` ni o'z ichiga oladi, shuning uchun exe yakka o'zi ishlaydi.

@@ -16,8 +16,8 @@ namespace ArchHelper.Setup
     /// </summary>
     internal static class Program
     {
-        private const string PluginName = "ArchHelper";
-        private const string DisplayName = "ArchHelper for Revit";
+        private const string PluginName = "BIM";
+        private const string DisplayName = "BIM for Revit";
         private const string Version = "1.0.0";
         private const string Publisher = "Murod1l";
         private const string RevitVersion = "2027";
@@ -30,10 +30,10 @@ namespace ArchHelper.Setup
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             PluginName);
 
-        private static string UninstallerPath => Path.Combine(InstallFolder, "ArchHelperUninstall.exe");
+        private static string UninstallerPath => Path.Combine(InstallFolder, "BIM-uninstall.exe");
 
         private const string UninstallKeyPath =
-            @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ArchHelper_Revit2027";
+            @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BIM_Revit2027";
 
         private static bool _silent;
 
@@ -134,9 +134,9 @@ namespace ArchHelper.Setup
             WriteUninstallKey();
 
             ShowInfo(
-                "ArchHelper o'rnatildi.\n\n" +
+                "BIM o'rnatildi.\n\n" +
                 "Fayllar: " + AddinsFolder + "\n\n" +
-                "Endi Revit ni oching va lentadan (ribbon) \"ArchHelper\" tabini toping.\n" +
+                "Endi Revit ni oching. Yuqori lentada (ribbon) \"BIM\" tabi o'zi chiqadi.\n" +
                 "\"Sheets PDF\" tugmasi barcha sheetlarni bitta PDF qiladi.");
 
             return 0;
@@ -150,7 +150,7 @@ namespace ArchHelper.Setup
                 return 1;
             }
 
-            if (!Confirm("ArchHelper Revit dan o'chirilsinmi?"))
+            if (!Confirm("BIM Revit dan o'chirilsinmi?"))
             {
                 return 0;
             }
@@ -165,7 +165,7 @@ namespace ArchHelper.Setup
 
             Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, false);
 
-            ShowInfo("ArchHelper o'chirildi.");
+            ShowInfo("BIM o'chirildi.");
 
             ScheduleFolderDelete(InstallFolder);
             return 0;

@@ -22,8 +22,9 @@ New-Item -ItemType Directory -Path $dist | Out-Null
 $setupExe = Join-Path $publish "ArchHelperSetup.exe"
 if (-not (Test-Path $setupExe)) { throw "ArchHelperSetup.exe topilmadi." }
 
-Copy-Item $setupExe (Join-Path $dist "ArchHelperSetup.exe")
-Copy-Item $setupExe (Join-Path $dist "ArchHelperUninstall.exe")
+# Bitta dastur, ikki nom: BIM.exe o'rnatadi, BIM-uninstall.exe o'chiradi.
+Copy-Item $setupExe (Join-Path $dist "BIM.exe")
+Copy-Item $setupExe (Join-Path $dist "BIM-uninstall.exe")
 
 Write-Host "3/3 Tayyor:" -ForegroundColor Green
 Get-ChildItem $dist | Format-Table Name, Length
