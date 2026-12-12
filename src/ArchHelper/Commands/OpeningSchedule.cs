@@ -300,28 +300,93 @@ namespace ArchHelper.Commands
             return 0;
         }
 
-        /// <summary>Tur materialining nomi.</summary>
+        /// <summary>Tur materialining nomi: avval turdan, keyin geometriyadan.
+        /// Eshik va derazada material ko'pincha qatlamda turadi.</summary>
         private static string MaterialName(Document doc, Element element)
         {
             try
             {
-                if (doc.GetElement(element.GetTypeId()) is not ElementType type)
+                if (doc.GetElement(element.GetTypeId()) is ElementType type)
                 {
-                    return string.Empty;
-                }
-
-                foreach (ElementId id in type.GetMaterialIds(false))
-                {
-                    Element? material = doc.GetElement(id);
-                    if (material is not null && material.Name.Length > 0)
+                    string name = FirstMaterial(doc, type.GetMaterialIds(false));
+                    if (name.Length > 0)
                     {
-                        return material.Name;
+                        return name;
+                    }
+
+                    Parameter? structural = type.get_Parameter(BuiltInParameter.STRUCTURAL_MATERIAL_PARAM);
+                    if (structural is not null && structural.StorageType == StorageType.ElementId)
+                    {
+                        name = MaterialById(doc, structural.AsElementId());
+                        if (name.Length > 0)
+                        {
+                            return name;
+                        }
                     }
                 }
+
+                return GeometryMaterial(doc, element.get_Geometry(new Options()));
             }
             catch (Exception)
             {
-                // Material o'qilmadi.
+                return string.Empty;
+            }
+        }
+
+        private static string FirstMaterial(Document doc, ICollection<ElementId> ids)
+        {
+            foreach (ElementId id in ids)
+            {
+                string name = MaterialById(doc, id);
+                if (name.Length > 0)
+                {
+                    return name;
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private static string MaterialById(Document doc, ElementId id)
+        {
+            if (id is null || id == ElementId.InvalidElementId)
+            {
+                return string.Empty;
+            }
+
+            Element? material = doc.GetElement(id);
+            return material is null ? string.Empty : material.Name;
+        }
+
+        private static string GeometryMaterial(Document doc, GeometryElement? geometry)
+        {
+            if (geometry is null)
+            {
+                return string.Empty;
+            }
+
+            foreach (GeometryObject item in geometry)
+            {
+                if (item is Solid solid)
+                {
+                    foreach (Face face in solid.Faces)
+                    {
+                        string name = MaterialById(doc, face.MaterialElementId);
+                        if (name.Length > 0)
+                        {
+                            return name;
+                        }
+                    }
+                }
+
+                if (item is GeometryInstance instance)
+                {
+                    string name = GeometryMaterial(doc, instance.GetInstanceGeometry());
+                    if (name.Length > 0)
+                    {
+                        return name;
+                    }
+                }
             }
 
             return string.Empty;
@@ -530,11 +595,12 @@ namespace ArchHelper.Commands
                 // Har bir element alohida satrda qoladi.
             }
 
-            if (material is not null)
+            // Faqat eshik va derazalar qolsin. "BIM Turi" har doim to'ldiriladi.
+            if (kind is not null)
             {
                 try
                 {
-                    definition.AddFilter(new ScheduleFilter(material.FieldId, ScheduleFilterType.HasValue));
+                    definition.AddFilter(new ScheduleFilter(kind.FieldId, ScheduleFilterType.HasValue));
                 }
                 catch (Exception)
                 {
