@@ -78,6 +78,10 @@ Jadval ustunlari: `№`, `Xona`, `Devor`, `Devor yuzasi, m²`, `Pol`, `Pol yuzas
 `Plintus, m`, `Otkos, m`. Jadval xona parametrlaridan o'qiydi, shuning uchun model
 o'zgarsa jadval o'zi yangilanadi.
 
+Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Потолок`,
+`Стены` va `Пол` kataklariga qo'lda yozasiz. Yozilgan matn `BIM Devor` va
+`BIM Pol` parametrlariga saqlanadi va keyingi ochilishda ham ko'rinadi.
+
 ## Eshik va derazalar jadvali
 
 `Jadvallar` > `Eshik va derazalar jadvali` avval jadvalni **oynada** ko'rsatadi.
@@ -91,10 +95,14 @@ tur alohida satrda turadi. Oynaning pastida jami dona va jami maydon ko'rinadi.
 
 - `№` — modeldagi `Маркировка типоразмера` (tur markirovkasi) parametri. Uni
   o'zingiz qo'yasiz.
-- `Material` — eshik/deraza **turi**ning materiali (`BIM Material` parametri).
-- `Nomlanishi` — `Семейство и типоразмер` maydoni.
+- `Material` — eshik/deraza **turi**ning materiali (`BIM Material` tur parametri).
+  Katakni oynada qo'lda tahrirlash mumkin; yozilgan matn tiporazmerga saqlanadi
+  va keyingi ishga tushirishda o'chirilmaydi.
+- `Nomlanishi` — qisqa nom: `Eshik 960x2080` yoki `Deraza 1470x1760`
+  (`BIM Nomi` tur parametri). O'lcham millimetrda.
 - `Soni` — shu qatordagi elementlar soni (`Количество`).
 - `m² 1 dona` — bir dona maydoni: kenglik x balandlik (`BIM m² 1 dona` tur parametri).
+  Kenglik/balandlik parametri bo'lmasa, o'lcham oila geometriyasidan olinadi.
 - `Eslatma, m²` — shu qatordagi elementlarning umumiy maydoni (`BIM Jami, m²` nusxa parametri).
 - `BIM Turi` — bo'lim nomi (`Eshik bloklari` yoki `Deraza bloklari`). Ustun
   yashiringan, u faqat bo'lim sarlavhasi uchun ishlatiladi.

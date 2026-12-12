@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Autodesk.Revit.ApplicationServices;
@@ -24,6 +25,15 @@ namespace ArchHelper.Commands
 
         /// <summary>Jadval bo'limi: "Eshik bloklari" yoki "Deraza bloklari".</summary>
         public const string Kind = "BIM Turi";
+
+        /// <summary>Qisqa nom: "Eshik 960x2080" yoki "Deraza 1470x1760" (tur parametri).</summary>
+        public const string Name = "BIM Nomi";
+
+        /// <summary>Qisqa nom boshi: eshik.</summary>
+        public const string DoorWord = "Eshik";
+
+        /// <summary>Qisqa nom boshi: deraza.</summary>
+        public const string WindowWord = "Deraza";
 
         /// <summary>Eshik bo'limi sarlavhasi.</summary>
         public const string DoorSection = "Eshik bloklari";
@@ -64,6 +74,7 @@ namespace ArchHelper.Commands
             new Item(UnitArea, "6f2c1d0a-9b31-4a51-8d11-000000000012", SpecTypeId.Area, true),
             new Item(TotalArea, "6f2c1d0a-9b31-4a51-8d11-000000000013", SpecTypeId.Area, false),
             new Item(Kind, "6f2c1d0a-9b31-4a51-8d11-000000000014", SpecTypeId.String.Text, false),
+            new Item(Name, "6f2c1d0a-9b31-4a51-8d11-000000000015", SpecTypeId.String.Text, true),
         };
 
         /// <summary>Loyihadagi barcha eshik va derazalar.</summary>
@@ -209,81 +220,229 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Har bir eshik va derazaga material va maydon qiymatlarini yozadi.</summary>
+        /// <summary>Har bir eshik va derazaga nom, material va maydon qiymatlarini yozadi.</summary>
         public static void Write(Document doc)
         {
             foreach (Element element in All(doc))
             {
-                double width = Length(element, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
-                double height = Length(element, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
-
-                // Eshik va derazada o'lcham ko'pincha tur parametrida turadi.
                 ElementType? type = doc.GetElement(element.GetTypeId()) as ElementType;
+                Element target = type ?? element;
 
-                if (type is not null)
+                (double width, double height) = Measure(element, type);
+
+                if (width > 0 && height > 0)
                 {
-                    if (width <= 0)
-                    {
-                        width = Length(type, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
-                    }
-
-                    if (height <= 0)
-                    {
-                        height = Length(type, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
-                    }
+                    double area = width * height;
+                    SetNumber(element, UnitArea, area);
+                    SetNumber(element, TotalArea, area);
                 }
 
-                if (width <= 0 || height <= 0)
+                // Material faqat bo'sh bo'lsa yoziladi: qo'lda yozilgan matn qoladi.
+                if (ReadText(target, Material).Length == 0)
                 {
-                    continue;
+                    SetText(target, Material, MaterialName(doc, element));
                 }
 
-                double area = width * height;
-
-                SetNumber(element, UnitArea, area);
-                SetNumber(element, TotalArea, area);
-                SetText(element, Material, MaterialName(doc, element));
+                SetText(target, Name, ShortName(element, width, height));
                 SetText(element, Kind, KindName(element));
+            }
+        }
+
+        /// <summary>Qisqa nom: "Eshik 960x2080". O'lcham millimetrda.</summary>
+        public static string ShortName(Element element, double width, double height)
+        {
+            string word = IsWindow(element) ? WindowWord : DoorWord;
+
+            if (width <= 0 || height <= 0)
+            {
+                return word;
+            }
+
+            return word + " " + Millimeters(width) + "x" + Millimeters(height);
+        }
+
+        /// <summary>Element derazami.</summary>
+        public static bool IsWindow(Element element)
+        {
+            try
+            {
+                return element.Category is not null &&
+                       element.Category.BuiltInCategory == BuiltInCategory.OST_Windows;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Parametr matni. Bo'sh bo'lsa bo'sh satr.</summary>
+        public static string ReadText(Element element, string name)
+        {
+            try
+            {
+                Parameter? parameter = element.LookupParameter(name);
+                if (parameter is null || parameter.StorageType != StorageType.String)
+                {
+                    return string.Empty;
+                }
+
+                return (parameter.AsString() ?? string.Empty).Trim();
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>Kenglik va balandlik (fut): parametr, keyin geometriya, keyin chegara qutisi.</summary>
+        public static (double Width, double Height) Measure(Element element, ElementType? type)
+        {
+            double width = Length(element, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH, BuiltInParameter.WINDOW_WIDTH);
+            double height = Length(element, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT, BuiltInParameter.WINDOW_HEIGHT);
+
+            if (type is not null)
+            {
+                if (width <= 0)
+                {
+                    width = Length(type, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH, BuiltInParameter.WINDOW_WIDTH);
+                }
+
+                if (height <= 0)
+                {
+                    height = Length(type, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT, BuiltInParameter.WINDOW_HEIGHT);
+                }
+            }
+
+            if (width > 0 && height > 0)
+            {
+                return (width, height);
+            }
+
+            // O'lcham parametri yo'q: oila geometriyasidan o'lchanadi.
+            (double geometryWidth, double geometryHeight) = GeometrySize(type ?? element);
+            if (geometryWidth <= 0 || geometryHeight <= 0)
+            {
+                (geometryWidth, geometryHeight) = BoundarySize(element);
+            }
+
+            return (width > 0 ? width : geometryWidth, height > 0 ? height : geometryHeight);
+        }
+
+        private static string Millimeters(double feet)
+        {
+            return Math.Round(feet * 304.8, MidpointRounding.AwayFromZero)
+                .ToString("0", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Oila geometriyasining o'lchami: kenglik X, balandlik Z.</summary>
+        private static (double Width, double Height) GeometrySize(Element element)
+        {
+            try
+            {
+                List<Solid> solids = new List<Solid>();
+                GeometryElement? geometry = element.get_Geometry(new Options());
+                if (geometry is null)
+                {
+                    return (0, 0);
+                }
+
+                foreach (GeometryObject item in geometry)
+                {
+                    Collect(item, solids);
+                }
+
+                double minX = double.MaxValue;
+                double maxX = double.MinValue;
+                double minZ = double.MaxValue;
+                double maxZ = double.MinValue;
+
+                foreach (Solid solid in solids)
+                {
+                    BoundingBoxXYZ? box = solid.GetBoundingBox();
+                    if (box is null)
+                    {
+                        continue;
+                    }
+
+                    minX = Math.Min(minX, box.Min.X);
+                    maxX = Math.Max(maxX, box.Max.X);
+                    minZ = Math.Min(minZ, box.Min.Z);
+                    maxZ = Math.Max(maxZ, box.Max.Z);
+                }
+
+                if (minX > maxX || minZ > maxZ)
+                {
+                    return (0, 0);
+                }
+
+                return (maxX - minX, maxZ - minZ);
+            }
+            catch (Exception)
+            {
+                return (0, 0);
+            }
+        }
+
+        private static void Collect(GeometryObject item, List<Solid> solids)
+        {
+            switch (item)
+            {
+                case Solid solid:
+                    solids.Add(solid);
+                    break;
+                case GeometryInstance instance:
+                    GeometryElement? symbol = instance.GetSymbolGeometry();
+                    if (symbol is not null)
+                    {
+                        foreach (GeometryObject child in symbol)
+                        {
+                            Collect(child, solids);
+                        }
+                    }
+                    break;
+                case GeometryElement element:
+                    foreach (GeometryObject child in element)
+                    {
+                        Collect(child, solids);
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>Modeldagi chegara qutisi: kenglik X/Y kichigi, balandlik Z.</summary>
+        private static (double Width, double Height) BoundarySize(Element element)
+        {
+            try
+            {
+                BoundingBoxXYZ? box = element.get_BoundingBox(null);
+                if (box is null)
+                {
+                    return (0, 0);
+                }
+
+                double x = box.Max.X - box.Min.X;
+                double y = box.Max.Y - box.Min.Y;
+                double z = box.Max.Z - box.Min.Z;
+
+                return (Math.Min(x, y), z);
+            }
+            catch (Exception)
+            {
+                return (0, 0);
             }
         }
 
         /// <summary>Jadval bo'limining nomi: eshik yoki deraza.</summary>
         public static string KindName(Element element)
         {
-            try
-            {
-                if (element.Category is not null &&
-                    element.Category.BuiltInCategory == BuiltInCategory.OST_Windows)
-                {
-                    return WindowSection;
-                }
-            }
-            catch (Exception)
-            {
-                // Kategoriya o'qilmadi.
-            }
-
-            return DoorSection;
+            return IsWindow(element) ? WindowSection : DoorSection;
         }
 
         /// <summary>Element ma'lumoti: material, kenglik, balandlik (tur bo'yicha).</summary>
         public static (string Material, double Width, double Height) Describe(Document doc, Element element)
         {
-            double width = Length(element, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
-            double height = Length(element, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
-
-            if (doc.GetElement(element.GetTypeId()) is ElementType type)
-            {
-                if (width <= 0)
-                {
-                    width = Length(type, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
-                }
-
-                if (height <= 0)
-                {
-                    height = Length(type, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
-                }
-            }
+            ElementType? type = doc.GetElement(element.GetTypeId()) as ElementType;
+            (double width, double height) = Measure(element, type);
 
             return (MaterialName(doc, element), width, height);
         }
@@ -509,7 +668,7 @@ namespace ArchHelper.Commands
         };
 
         /// <summary>Qiymatlarni yozadi va bitta Revit jadvalini yaratadi.</summary>
-        public static string Create(Document doc)
+        public static string Create(Document doc, IEnumerable<OpeningRow>? rows = null)
         {
             using Transaction transaction = new Transaction(doc, "BIM eshik va deraza jadvali");
 
@@ -519,6 +678,7 @@ namespace ArchHelper.Commands
 
                 string note;
                 OpeningParams.Ensure(doc, out note);
+                ApplyMaterial(doc, rows);
                 OpeningParams.Write(doc);
 
                 ViewSchedule schedule = Prepare(doc);
@@ -546,6 +706,48 @@ namespace ArchHelper.Commands
                 }
 
                 return "Jadval yaratilmadi: " + ex.Message;
+            }
+        }
+
+        /// <summary>Oynada qo'lda yozilgan materialni tiporazmerga yozadi.</summary>
+        private static void ApplyMaterial(Document doc, IEnumerable<OpeningRow>? rows)
+        {
+            if (rows is null)
+            {
+                return;
+            }
+
+            foreach (OpeningRow row in rows)
+            {
+                string material = row.Material.Trim();
+                if (material.Length == 0 || row.TypeIdValue <= 0)
+                {
+                    continue;
+                }
+
+                Element? type = doc.GetElement(new ElementId(row.TypeIdValue));
+                if (type is null)
+                {
+                    continue;
+                }
+
+                if (OpeningParams.ReadText(type, OpeningParams.Material) == material)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Parameter? parameter = type.LookupParameter(OpeningParams.Material);
+                    if (parameter is not null && !parameter.IsReadOnly && parameter.StorageType == StorageType.String)
+                    {
+                        parameter.Set(material);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Qiymat yozilmadi.
+                }
             }
         }
 
@@ -583,7 +785,9 @@ namespace ArchHelper.Commands
 
             ScheduleField? material = AddNamed(doc, definition, OpeningParams.Material, "Material");
 
-            ScheduleField? title = AddParameter(doc, definition, BuiltInParameter.ELEM_FAMILY_AND_TYPE_PARAM, "Nomlanishi")
+            // Qisqa nom: "Eshik 960x2080". Parametr yo'q bo'lsa oila nomi qoladi.
+            ScheduleField? title = AddNamed(doc, definition, OpeningParams.Name, "Nomlanishi")
+                                   ?? AddParameter(doc, definition, BuiltInParameter.ELEM_FAMILY_AND_TYPE_PARAM, "Nomlanishi")
                                    ?? AddParameter(doc, definition, BuiltInParameter.ELEM_TYPE_PARAM, "Nomlanishi");
 
             AddCount(doc, definition);

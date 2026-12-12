@@ -14,6 +14,9 @@ namespace ArchHelper.Commands
     /// <summary>Eshik va deraza jadvalining bitta satri.</summary>
     public class OpeningRow
     {
+        /// <summary>Tiporazmer elementi id raqami: material shu yerga yoziladi.</summary>
+        public long TypeIdValue { get; set; }
+
         /// <summary>Bo'lim: "Eshik bloklari" yoki "Deraza bloklari".</summary>
         public string Section { get; set; } = string.Empty;
 
@@ -60,10 +63,11 @@ namespace ArchHelper.Commands
 
                     row = new OpeningRow
                     {
+                        TypeIdValue = typeId.Value,
                         Section = OpeningParams.KindName(element),
                         Mark = Text(TypeMark(doc, typeId)),
-                        Material = Text(material),
-                        Name = TypeName(doc, typeId),
+                        Material = Text(ManualMaterial(doc, typeId, material)),
+                        Name = OpeningParams.ShortName(element, width, height),
                         UnitArea = width * height,
                     };
 
@@ -79,6 +83,15 @@ namespace ArchHelper.Commands
                 .ThenBy(item => item.Mark, StringComparer.CurrentCulture)
                 .ThenBy(item => item.Name, StringComparer.CurrentCulture)
                 .ToList();
+        }
+
+        /// <summary>Material: avval qo'lda yozilgan qiymat, keyin modeldan olingan.</summary>
+        private static string ManualMaterial(Document doc, ElementId typeId, string computed)
+        {
+            Element? type = doc.GetElement(typeId);
+            string manual = type is null ? string.Empty : OpeningParams.ReadText(type, OpeningParams.Material);
+
+            return manual.Length > 0 ? manual : computed;
         }
 
         private static string TypeMark(Document doc, ElementId typeId)
@@ -180,7 +193,7 @@ namespace ArchHelper.Commands
 
             Label subtitle = new Label
             {
-                Text = _rows.Count + " ta tur. Bir markirovka tiporazmer — bitta satr.",
+                Text = _rows.Count + " ta tur. Bir markirovka tiporazmer — bitta satr. Materialni qo'lda yozish mumkin.",
                 Font = new Font("Segoe UI", 9F),
                 ForeColor = Color.FromArgb(107, 119, 133),
                 AutoSize = true,
@@ -202,7 +215,8 @@ namespace ArchHelper.Commands
             _grid.Dock = DockStyle.Fill;
             _grid.AllowUserToAddRows = false;
             _grid.AllowUserToDeleteRows = false;
-            _grid.ReadOnly = true;
+            // Faqat Material ustuni tahrirlanadi.
+            _grid.ReadOnly = false;
             _grid.RowHeadersVisible = false;
             _grid.BackgroundColor = Color.White;
             _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -220,20 +234,27 @@ namespace ArchHelper.Commands
 
             AddColumn(_grid, "Section", "", 130);
             AddColumn(_grid, "Mark", "№", 70, true);
-            AddColumn(_grid, "Material", "Material", 200, false);
-            AddColumn(_grid, "Name", "Nomlanishi", 220, false);
+            AddColumn(_grid, "Material", "Material", 200, false, true);
+            AddColumn(_grid, "Name", "Nomlanishi", 200, false, true);
             AddColumn(_grid, "Count", "Soni", 70, true);
             AddColumn(_grid, "UnitArea", "m² 1 dona", 90, true);
             AddColumn(_grid, "TotalArea", "Eslatma, m²", 100, true);
 
             _grid.RowsAdded += (sender, args) => StyleSectionRows();
+            _grid.CellEndEdit += (sender, args) => CollectFromGrid();
 
             Controls.Add(_grid);
             Controls.Add(BuildBottom());
             Controls.Add(header);
         }
 
-        private static void AddColumn(DataGridView grid, string name, string header, int width, bool number = false)
+        private static void AddColumn(
+            DataGridView grid,
+            string name,
+            string header,
+            int width,
+            bool number = false,
+            bool editable = false)
         {
             DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn
             {
@@ -241,7 +262,7 @@ namespace ArchHelper.Commands
                 HeaderText = header,
                 Width = width,
                 MinimumWidth = width,
-                ReadOnly = true,
+                ReadOnly = !editable,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
             };
 
@@ -298,6 +319,7 @@ namespace ArchHelper.Commands
             create.FlatAppearance.BorderSize = 0;
             create.Click += (sender, args) =>
             {
+                CollectFromGrid();
                 CreateSchedule = true;
                 DialogResult = DialogResult.OK;
                 Close();
@@ -342,7 +364,7 @@ namespace ArchHelper.Commands
                 string label = row.Section == section ? string.Empty : row.Section;
                 section = row.Section;
 
-                _grid.Rows.Add(
+                int index = _grid.Rows.Add(
                     label,
                     row.Mark,
                     row.Material,
@@ -350,7 +372,26 @@ namespace ArchHelper.Commands
                     row.Count.ToString(CultureInfo.CurrentCulture),
                     Number(row.UnitArea),
                     Number(row.TotalArea));
+
+                _grid.Rows[index].Tag = row;
             }
+        }
+
+        /// <summary>Qo'lda yozilgan materialni satrlarga ko'chiradi.</summary>
+        private void CollectFromGrid()
+        {
+            foreach (DataGridViewRow gridRow in _grid.Rows)
+            {
+                if (gridRow.Tag is OpeningRow row)
+                {
+                    row.Material = CellText(gridRow.Cells["Material"].Value);
+                }
+            }
+        }
+
+        private static string CellText(object? value)
+        {
+            return value?.ToString()?.Trim() ?? string.Empty;
         }
 
         /// <summary>Bo'lim sarlavhasi turadigan satrni ajratib ko'rsatadi.</summary>

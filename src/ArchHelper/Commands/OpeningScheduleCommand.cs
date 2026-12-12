@@ -38,7 +38,7 @@ namespace ArchHelper.Commands
 
             if (create)
             {
-                TaskDialog.Show("BIM - Eshik va derazalar", OpeningScheduleWriter.Create(doc));
+                TaskDialog.Show("BIM - Eshik va derazalar", OpeningScheduleWriter.Create(doc, rows));
             }
 
             return Result.Succeeded;

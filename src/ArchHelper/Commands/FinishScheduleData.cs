@@ -19,8 +19,10 @@ namespace ArchHelper.Commands
         private const double FallbackHeightFeet = 3.0 * 3.280839895;
 
         private static readonly string[] CeilingNames = { "Отделка потолка", "Ceiling Finish", "Отделка потолка (код)", "Потолок" };
-        private static readonly string[] WallNames = { "Отделка стен", "Wall Finish", "Отделка стен (код)", "Стены" };
-        private static readonly string[] FloorNames = { "Отделка пола", "Floor Finish", "Отделка пола (код)", "Пол" };
+
+        // "BIM Devor" va "BIM Pol" birinchi turadi: oynada qo'lda yozilgan pardoz keyingi safar ham ko'rinadi.
+        private static readonly string[] WallNames = { "BIM Devor", "Отделка стен", "Wall Finish", "Отделка стен (код)", "Стены" };
+        private static readonly string[] FloorNames = { "BIM Pol", "Отделка пола", "Floor Finish", "Отделка пола (код)", "Пол" };
 
         /// <summary>Loyihadagi barcha xonalarni o'qiydi. Xona yo'q bo'lsa bo'sh ro'yxat.</summary>
         public static List<FinishRow> Collect(Document doc)
