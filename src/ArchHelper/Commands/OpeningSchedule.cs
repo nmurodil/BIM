@@ -22,6 +22,15 @@ namespace ArchHelper.Commands
         /// <summary>Material nomi (matn), tur parametri.</summary>
         public const string Material = "BIM Material";
 
+        /// <summary>Jadval bo'limi: "Eshik bloklari" yoki "Deraza bloklari".</summary>
+        public const string Kind = "BIM Turi";
+
+        /// <summary>Eshik bo'limi sarlavhasi.</summary>
+        public const string DoorSection = "Eshik bloklari";
+
+        /// <summary>Deraza bo'limi sarlavhasi.</summary>
+        public const string WindowSection = "Deraza bloklari";
+
         private const string GroupName = "BIM";
 
         private sealed class Item
@@ -48,6 +57,7 @@ namespace ArchHelper.Commands
             new Item(Material, "6f2c1d0a-9b31-4a51-8d11-000000000011", SpecTypeId.String.Text, true),
             new Item(UnitArea, "6f2c1d0a-9b31-4a51-8d11-000000000012", SpecTypeId.Area, true),
             new Item(TotalArea, "6f2c1d0a-9b31-4a51-8d11-000000000013", SpecTypeId.Area, false),
+            new Item(Kind, "6f2c1d0a-9b31-4a51-8d11-000000000014", SpecTypeId.String.Text, false),
         };
 
         /// <summary>Loyihadagi barcha eshik va derazalar.</summary>
@@ -211,7 +221,27 @@ namespace ArchHelper.Commands
                 SetNumber(element, UnitArea, area);
                 SetNumber(element, TotalArea, area);
                 SetText(element, Material, MaterialName(doc, element));
+                SetText(element, Kind, KindName(element));
             }
+        }
+
+        /// <summary>Jadval bo'limining nomi: eshik yoki deraza.</summary>
+        public static string KindName(Element element)
+        {
+            try
+            {
+                if (element.Category is not null &&
+                    element.Category.BuiltInCategory == BuiltInCategory.OST_Windows)
+                {
+                    return WindowSection;
+                }
+            }
+            catch (Exception)
+            {
+                // Kategoriya o'qilmadi.
+            }
+
+            return DoorSection;
         }
 
         private static double Length(Element element, string[] names, params BuiltInParameter[] fallbacks)
@@ -351,20 +381,24 @@ namespace ArchHelper.Commands
             "*GROUP\tID\tNAME\n" +
             "*PARAM\tGUID\tNAME\tDATATYPE\tDATACATEGORY\tGROUP\tVISIBLE\tDESCRIPTION\tUSERMODIFIABLE\tHIDEWHENNOVALUE\n";
     }
-
     /// <summary>
-    /// Eshik va deraza jadvallarini Revit jadvali (schedule) qilib yaratadi.
-    /// Ustunlar: №, Material, Nomlanishi, Kenglik, Balandlik, Soni, m² 1 dona, Eslatma (jami).
+    /// Eshik va deraza jadvali: bitta multi-kategoriya jadval.
+    /// Tepada "Eshik bloklari", pastda "Deraza bloklari".
+    /// Bir xil "Маркировка типоразмера" bitta qatorga yig'iladi.
     /// </summary>
     internal static class OpeningScheduleWriter
     {
-        /// <summary>Eshik jadvali nomi.</summary>
-        public const string DoorName = "BIM jadvallari - Eshik bloklari";
+        /// <summary>Jadval nomi.</summary>
+        public const string ScheduleName = "BIM jadvallari - Eshik va derazalar";
 
-        /// <summary>Deraza jadvali nomi.</summary>
-        public const string WindowName = "BIM jadvallari - Deraza bloklari";
+        /// <summary>Eski ikki jadvalning nomlari.</summary>
+        private static readonly string[] OldNames =
+        {
+            "BIM jadvallari - Eshik bloklari",
+            "BIM jadvallari - Deraza bloklari",
+        };
 
-        /// <summary>Ikki jadval yasaydi: eshiklar va derazalar.</summary>
+        /// <summary>Qiymatlarni yozadi va bitta Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc)
         {
             using Transaction transaction = new Transaction(doc, "BIM eshik va deraza jadvali");
@@ -377,13 +411,14 @@ namespace ArchHelper.Commands
                 OpeningParams.Ensure(doc, out note);
                 OpeningParams.Write(doc);
 
-                ViewSchedule doors = Make(doc, BuiltInCategory.OST_Doors, DoorName);
-                ViewSchedule windows = Make(doc, BuiltInCategory.OST_Windows, WindowName);
+                ViewSchedule schedule = Prepare(doc);
 
                 transaction.Commit();
 
-                string text = "Revit jadvallari tayyor:\n• " + doors.Name + "\n• " + windows.Name +
-                              "\n\nProject Browser > Schedules/Quantities (Jadvallar) ichida \"BIM jadvallari\" nomi bilan turadi.";
+                string text = "Revit jadvali tayyor: \"" + schedule.Name + "\"\n" +
+                              "Tepada \"Eshik bloklari\", pastda \"Deraza bloklari\".\n" +
+                              "Bir xil \"Маркировка типоразмера\" bitta qatorga yig'ildi.\n\n" +
+                              "Project Browser > Schedules/Quantities (Jadvallar) ichida turadi.";
 
                 if (note.Length > 0)
                 {
@@ -403,44 +438,44 @@ namespace ArchHelper.Commands
             }
         }
 
-        private static ViewSchedule Make(Document doc, BuiltInCategory category, string name)
+        private static ViewSchedule Prepare(Document doc)
         {
-            ViewSchedule? existing = new FilteredElementCollector(doc)
-                .OfClass(typeof(ViewSchedule))
-                .Cast<ViewSchedule>()
-                .FirstOrDefault(item => item.Name == name);
+            Delete(doc, ScheduleName);
 
-            if (existing is not null)
+            foreach (string name in OldNames)
             {
-                try
-                {
-                    doc.Delete(existing.Id);
-                }
-                catch (Exception)
-                {
-                    // Eski jadval o'chmasa, yangisi boshqa nom bilan yasaladi.
-                }
+                Delete(doc, name);
             }
 
-            ViewSchedule schedule = ViewSchedule.CreateSchedule(doc, new ElementId(category));
-            schedule.Name = name;
+            // Multi-kategoriya jadval: eshik va deraza bir jadvalda turadi.
+            ViewSchedule schedule = ViewSchedule.CreateSchedule(doc, ElementId.InvalidElementId);
+            schedule.Name = ScheduleName;
+
+            try
+            {
+                doc.Regenerate();
+            }
+            catch (Exception)
+            {
+                // Regenerate o'tmasa ham davom etamiz.
+            }
 
             ScheduleDefinition definition = schedule.Definition;
             definition.ShowTitle = true;
             definition.ShowHeaders = true;
             definition.ShowGrandTotal = false;
 
-            Element? sample = new FilteredElementCollector(doc)
-                .OfCategory(category)
-                .WhereElementIsNotElementType()
-                .FirstElement();
+            Element? sample = OpeningParams.All(doc).FirstOrDefault();
 
-            ScheduleField? mark = Add(definition, sample, BuiltInParameter.ALL_MODEL_MARK, "№");
-            Add(definition, sample, BuiltInParameter.ELEM_FAMILY_AND_TYPE_PARAM, "Nomlanishi");
-            AddName(definition, sample, OpeningParams.Material, "Material");
+            ScheduleField? kind = AddText(definition, sample, OpeningParams.Kind, "Turi");
 
-            AddWidth(definition, sample, new[] { "Ширина", "Width" }, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH, "Kenglik");
-            AddWidth(definition, sample, new[] { "Высота", "Height" }, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT, "Balandlik");
+            ScheduleField? mark = AddType(definition, sample, BuiltInParameter.ALL_MODEL_TYPE_MARK, "№")
+                                  ?? AddType(definition, sample, BuiltInParameter.ELEM_TYPE_PARAM, "№");
+
+            ScheduleField? material = AddText(definition, sample, OpeningParams.Material, "Material");
+
+            ScheduleField? title = AddType(definition, sample, BuiltInParameter.ELEM_FAMILY_AND_TYPE_PARAM, "Nomlanishi")
+                                   ?? AddType(definition, sample, BuiltInParameter.ELEM_TYPE_PARAM, "Nomlanishi");
 
             try
             {
@@ -452,35 +487,28 @@ namespace ArchHelper.Commands
                 // Soni ustuni qo'shilmadi.
             }
 
-            AddName(definition, sample, OpeningParams.UnitArea, "m² 1 dona");
+            Display(AddText(definition, sample, OpeningParams.UnitArea, "m² 1 dona"), ScheduleFieldDisplayType.Min);
+            Display(AddText(definition, sample, OpeningParams.TotalArea, "Eslatma, m²"), ScheduleFieldDisplayType.Totals);
 
-            ScheduleField? total = AddName(definition, sample, OpeningParams.TotalArea, "Eslatma, m²");
-            if (total is not null)
+            // Guruhlash: avval bo'lim (eshik/deraza), keyin markirovka tiporazmer.
+            Sort(definition, kind, ScheduleSortOrder.Descending, showHeader: true);
+            Sort(definition, mark, ScheduleSortOrder.Ascending, showHeader: false);
+
+            if (kind is not null)
             {
                 try
                 {
-                    total.DisplayType = ScheduleFieldDisplayType.Totals;
+                    kind.IsHidden = true;
                 }
                 catch (Exception)
                 {
-                    // Jami ko'rinishi qo'yilmadi.
-                }
-            }
-
-            if (mark is not null)
-            {
-                try
-                {
-                    definition.AddSortGroupField(new ScheduleSortGroupField(mark.FieldId, ScheduleSortOrder.Ascending));
-                }
-                catch (Exception)
-                {
-                    // Tartib qo'yilmadi.
+                    // Ustun ko'rinib qolsa ham mayli.
                 }
             }
 
             try
             {
+                // Bir xil markirovka tiporazmer bitta qatorga yozilsin.
                 definition.IsItemized = false;
             }
             catch (Exception)
@@ -488,52 +516,58 @@ namespace ArchHelper.Commands
                 // Har bir element alohida satrda qoladi.
             }
 
-            return schedule;
-        }
-
-        private static ScheduleField? Add(ScheduleDefinition definition, Element? sample, BuiltInParameter builtIn, string heading)
-        {
-            Parameter? parameter = sample?.get_Parameter(builtIn);
-            return parameter is null ? null : Add(definition, parameter.Id, heading);
-        }
-
-        private static ScheduleField? AddName(ScheduleDefinition definition, Element? sample, string name, string heading)
-        {
-            Parameter? parameter = sample?.LookupParameter(name);
-            return parameter is null ? null : Add(definition, parameter.Id, heading);
-        }
-
-        private static ScheduleField? AddWidth(
-            ScheduleDefinition definition,
-            Element? sample,
-            string[] names,
-            BuiltInParameter firstBuiltIn,
-            BuiltInParameter secondBuiltIn,
-            string heading)
-        {
-            if (sample is not null)
+            if (material is not null)
             {
-                foreach (Parameter parameter in sample.Parameters)
+                try
                 {
-                    if (parameter.StorageType != StorageType.Double || parameter.Definition is null)
-                    {
-                        continue;
-                    }
-
-                    foreach (string name in names)
-                    {
-                        if (string.Equals(parameter.Definition.Name, name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return Add(definition, parameter.Id, heading);
-                        }
-                    }
+                    definition.AddFilter(new ScheduleFilter(material.FieldId, ScheduleFilterType.HasValue));
+                }
+                catch (Exception)
+                {
+                    // Filtr qo'yilmadi, jadval baribir chiqadi.
                 }
             }
 
-            return Add(definition, sample, firstBuiltIn, heading) ?? Add(definition, sample, secondBuiltIn, heading);
+            return schedule;
         }
 
-        private static ScheduleField? Add(ScheduleDefinition definition, ElementId parameterId, string heading)
+        private static void Delete(Document doc, string name)
+        {
+            ViewSchedule? existing = new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewSchedule))
+                .Cast<ViewSchedule>()
+                .FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+
+            if (existing is null)
+            {
+                return;
+            }
+
+            try
+            {
+                doc.Delete(existing.Id);
+            }
+            catch (Exception)
+            {
+                // Eski jadval o'chmasa, yangisi boshqa nom bilan yasaladi.
+            }
+        }
+
+        /// <summary>Umumiy parametr ustuni (ular har doim nusxa parametri bo'ladi).</summary>
+        private static ScheduleField? AddText(ScheduleDefinition definition, Element? sample, string name, string heading)
+        {
+            Parameter? parameter = sample?.LookupParameter(name);
+            return parameter is null ? null : Add(definition, parameter.Id, heading, flexible: false);
+        }
+
+        /// <summary>Tur parametri ustuni (markirovka tiporazmer, nomlanishi).</summary>
+        private static ScheduleField? AddType(ScheduleDefinition definition, Element? sample, BuiltInParameter builtIn, string heading)
+        {
+            Parameter? parameter = sample?.get_Parameter(builtIn);
+            return parameter is null ? null : Add(definition, parameter.Id, heading, flexible: true);
+        }
+
+        private static ScheduleField? Add(ScheduleDefinition definition, ElementId parameterId, string heading, bool flexible)
         {
             try
             {
@@ -543,7 +577,74 @@ namespace ArchHelper.Commands
             }
             catch (Exception)
             {
+                // Ba'zi parametrlar tur parametri bo'ladi.
+            }
+
+            if (!flexible)
+            {
                 return null;
+            }
+
+            try
+            {
+                ScheduleField field = definition.AddField(ScheduleFieldType.ElementType, parameterId);
+                field.ColumnHeading = heading;
+                return field;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private static void Display(ScheduleField? field, ScheduleFieldDisplayType display)
+        {
+            if (field is null)
+            {
+                return;
+            }
+
+            try
+            {
+                field.DisplayType = display;
+            }
+            catch (Exception)
+            {
+                // Ko'rinish qo'yilmadi.
+            }
+        }
+
+        private static void Sort(
+            ScheduleDefinition definition,
+            ScheduleField? field,
+            ScheduleSortOrder order,
+            bool showHeader)
+        {
+            if (field is null)
+            {
+                return;
+            }
+
+            try
+            {
+                ScheduleSortGroupField sort = new ScheduleSortGroupField(field.FieldId, order)
+                {
+                    ShowHeader = showHeader,
+                    ShowBlankLine = false,
+                };
+
+                definition.AddSortGroupField(sort);
+            }
+            catch (Exception)
+            {
+                try
+                {
+                    definition.AddSortGroupField(new ScheduleSortGroupField(field.FieldId, order));
+                }
+                catch (Exception)
+                {
+                    // Tartib qo'yilmadi.
+                }
             }
         }
     }

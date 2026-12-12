@@ -6,7 +6,8 @@ using Autodesk.Revit.UI;
 namespace ArchHelper.Commands
 {
     /// <summary>
-    /// Eshik va derazalar jadvali: markalar modeldagi "Марка" parametridan o'qiladi.
+    /// Eshik va derazalar jadvali: "№" ustuni modeldagi "Маркировка типоразмера"
+    /// parametridan o'qiladi. Bitta jadval: tepada eshiklar, pastda derazalar.
     /// Natija Revit jadvali (schedule) bo'lib Project Browser ga tushadi.
     /// </summary>
     [Transaction(TransactionMode.Manual)]

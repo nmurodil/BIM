@@ -84,21 +84,24 @@ parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
 
 ## Eshik va derazalar jadvali
 
-`Jadvallar` > `Eshik va derazalar jadvali` ikkita Revit jadvalini yasaydi:
+`Jadvallar` > `Eshik va derazalar jadvali` **bitta** Revit jadvalini yasaydi:
+`BIM jadvallari - Eshik va derazalar`. Bu multi-kategoriya jadvali: tepada
+`Eshik bloklari`, pastda `Deraza bloklari` bo'limi turadi.
 
-- `BIM jadvallari - Eshik bloklari`
-- `BIM jadvallari - Deraza bloklari`
+Ustunlar: `№`, `Material`, `Nomlanishi`, `Soni`, `m² 1 dona`, `Eslatma, m²`.
+Bir xil `№` (markirovka tiporazmer) bitta qatorga yig'iladi.
 
-Ustunlar: `№`, `Nomlanishi`, `Material`, `Kenglik`, `Balandlik`, `Soni`,
-`m² 1 dona`, `Eslatma, m²` (jami). Satrlar `№` (marka) bo'yicha tartiblanadi
-va bir xil elementlar bitta satrga yig'iladi (`Soni` ustunida soni turadi).
-
-- `№` — modeldagi `Марка` (`Mark`) parametri. Markani o'zingiz qo'yasiz.
+- `№` — modeldagi `Маркировка типоразмера` (tur markirovkasi) parametri. Uni
+  o'zingiz qo'yasiz.
 - `Material` — eshik/deraza **turi**ning materiali (`BIM Material` parametri).
-- `m² 1 dona` — kenglik x balandlik (`BIM m² 1 dona` tur parametri).
-- `Eslatma, m²` — element maydoni yig'indisi (`BIM Jami, m²` nusxa parametri).
+- `Nomlanishi` — `Семейство и типоразмер` maydoni.
+- `Soni` — shu qatordagi elementlar soni (`Количество`).
+- `m² 1 dona` — bir dona maydoni: kenglik x balandlik (`BIM m² 1 dona` tur parametri).
+- `Eslatma, m²` — shu qatordagi elementlarning umumiy maydoni (`BIM Jami, m²` nusxa parametri).
+- `BIM Turi` — bo'lim nomi (`Eshik bloklari` yoki `Deraza bloklari`). Ustun
+  yashiringan, u faqat bo'lim sarlavhasi uchun ishlatiladi.
 
-Jadval yasalganda shu uch parametr qiymatlari avtomatik yoziladi. Revit API
+Jadval yasalganda shu to'rt parametr qiymatlari avtomatik yoziladi. Revit API
 ojali bilan hisoblanadigan ustun (formula) yarata olmaydi, shuning uchun maydon
 qiymatlari parametrga yoziladi. Model o'zgarsa, buyruqni yana bosing: qiymatlar
 qayta yoziladi.
