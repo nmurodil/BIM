@@ -110,8 +110,12 @@ tur alohida satrda turadi. Oynaning pastida jami dona va jami maydon ko'rinadi.
 
 Jadval yasalganda shu to'rt parametr qiymatlari avtomatik yoziladi. Revit API
 ojali bilan hisoblanadigan ustun (formula) yarata olmaydi, shuning uchun maydon
-qiymatlari parametrga yoziladi. Model o'zgarsa, buyruqni yana bosing: qiymatlar
-qayta yoziladi.
+qiymatlari parametrga yoziladi.
+
+Model o'zgarsa, qiymatlar o'zi yangilanadi: plugin ichida `BimUpdater`
+(`IUpdater`) turadi. U eshik/deraza qo'shilganda yoki o'zgarganda, xona va devor
+o'zgarganda ishlaydi. Shu sababli jadvalni qayta yasash kerak emas. Xona 200 tadan
+ko'p bo'lsa, xona qiymatlari faqat buyruq bilan yangilanadi.
 
 `Xulosa` varaqida har pardoz turi bo'yicha maydon yig'iladi:
 `Отделка`, `Элемент` (Потолок, Стены, Пол), `Помещений`, `Площадь, м²`.

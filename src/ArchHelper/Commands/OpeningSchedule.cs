@@ -685,7 +685,16 @@ namespace ArchHelper.Commands
                     return;
                 }
 
-                parameter.Set(value ?? string.Empty);
+                string text = value ?? string.Empty;
+                string current = parameter.AsString() ?? string.Empty;
+
+                // Bir xil qiymat qayta yozilmaydi: updater cheksiz chaqirilmaydi.
+                if (string.Equals(current, text, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                parameter.Set(text);
             }
             catch (Exception)
             {
@@ -699,6 +708,12 @@ namespace ArchHelper.Commands
             {
                 Parameter? parameter = element.LookupParameter(name);
                 if (parameter is null || parameter.IsReadOnly || parameter.StorageType != StorageType.Double)
+                {
+                    return;
+                }
+
+                // Bir xil qiymat qayta yozilmaydi: updater cheksiz chaqirilmaydi.
+                if (Math.Abs(parameter.AsDouble() - value) < 1e-6)
                 {
                     return;
                 }

@@ -1,5 +1,7 @@
 using System;
 using System.Reflection;
+using ArchHelper.Commands;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 
 namespace ArchHelper
@@ -20,6 +22,10 @@ namespace ArchHelper
             try
             {
                 CreateRibbon(application);
+
+                // Model o'zgarganda jadval qiymatlari o'zi yangilanadi.
+                BimUpdater.Register(application.ActiveAddInId);
+
                 return Result.Succeeded;
             }
             catch (Exception ex)
@@ -31,6 +37,7 @@ namespace ArchHelper
 
         public Result OnShutdown(UIControlledApplication application)
         {
+            BimUpdater.Unregister(application.ActiveAddInId);
             return Result.Succeeded;
         }
 
