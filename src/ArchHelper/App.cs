@@ -109,6 +109,21 @@ namespace ArchHelper
                 LargeImage = RibbonIcons.Finish(32),
             });
 
+            PushButtonData refresh = new PushButtonData(
+                "ArchHelperRefresh",
+                "Yangilash",
+                assemblyPath,
+                "ArchHelper.Commands.RefreshCommand")
+            {
+                ToolTip = "Pluginning hamma jadval qiymatlarini (eshik, deraza, ichki pardozlash) qayta hisoblaydi.",
+                LongDescription = "Yangi eshik yoki deraza qo'shilgan bo'lsa, soni o'zgargan bo'lsa shu tugmani bosing.\n" +
+                    "Eshik va deraza jadvali, ichki pardozlash jadvali joyida bo'lsa faqat qiymatlar yangilanadi.\n" +
+                    "Jadval yo'q bo'lsa, qayta yasaladi.",
+                Image = RibbonIcons.Refresh(16),
+                LargeImage = RibbonIcons.Refresh(32),
+            };
+            tables.AddItem(refresh);
+
             tablesButton.AddPushButton(new PushButtonData(
                 "ArchHelperOpeningSchedule",
                 "Eshik va derazalar jadvali",

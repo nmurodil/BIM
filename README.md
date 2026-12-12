@@ -117,6 +117,11 @@ Model o'zgarsa, qiymatlar o'zi yangilanadi: plugin ichida `BimUpdater`
 o'zgarganda ishlaydi. Shu sababli jadvalni qayta yasash kerak emas. Xona 200 tadan
 ko'p bo'lsa, xona qiymatlari faqat buyruq bilan yangilanadi.
 
+`BIM` > `Jadvallar` > `Yangilash` tugmasi hamma qiymatni bir bosishda qayta
+hisoblaydi: eshik/deraza o'lchami, maydoni, turi, xona pardozlashi. Jadval
+joyida bo'lsa, u qayta yasalmaydi (sheetdan siljimaydi), faqat qiymatlar
+yangilanadi. Jadval yo'q bo'lsa yoki eski turda bo'lsa, qayta yasaladi.
+
 `Xulosa` varaqida har pardoz turi bo'yicha maydon yig'iladi:
 `Отделка`, `Элемент` (Потолок, Стены, Пол), `Помещений`, `Площадь, м²`.
 Pastda pol, devor va shift umumiy maydoni ko'rinadi.

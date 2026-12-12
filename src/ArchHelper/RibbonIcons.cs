@@ -40,6 +40,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintFinish));
         }
 
+        /// <summary>Yangilash: aylana strelka.</summary>
+        public static ImageSource Refresh(int size)
+        {
+            return ToSource(Paint(size, PaintRefresh));
+        }
+
         /// <summary>Papka belgisi. main = true — asosiy (yuqori) papka.</summary>
         public static Bitmap Folder(int size, bool main)
         {
@@ -157,6 +163,28 @@ namespace ArchHelper
                 graphics.FillRectangle(stripe, Round(9 * unit, 12 * unit, 14 * unit, unit * 1.6F));
                 graphics.FillRectangle(stripe, Round(9 * unit, 16 * unit, 14 * unit, unit * 1.6F));
                 graphics.FillRectangle(stripe, Round(9 * unit, 20 * unit, 14 * unit, unit * 1.6F));
+            }
+        }
+
+        private static void PaintRefresh(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            using (Pen arc = new Pen(DColor.FromArgb(47, 111, 208), Math.Max(2F, 3.4F * unit)))
+            {
+                arc.StartCap = LineCap.Round;
+                arc.EndCap = LineCap.Round;
+                graphics.DrawArc(arc, Round(5 * unit, 6 * unit, 22 * unit, 22 * unit), 30, 280);
+            }
+
+            using (SolidBrush head = new SolidBrush(DColor.FromArgb(47, 111, 208)))
+            {
+                graphics.FillPolygon(head, new[]
+                {
+                    new PointF(16 * unit, 1 * unit),
+                    new PointF(27 * unit, 8 * unit),
+                    new PointF(16 * unit, 13 * unit),
+                });
             }
         }
 

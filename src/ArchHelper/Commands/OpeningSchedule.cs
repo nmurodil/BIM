@@ -785,6 +785,34 @@ namespace ArchHelper.Commands
             "BIM jadvallari - Deraza bloklari",
         };
 
+        /// <summary>Jadval qayta yasalishi kerakmi: yo'q, eski turdagi yoki eski nomli.</summary>
+        public static bool NeedsRebuild(Document doc)
+        {
+            ViewSchedule? schedule = Find(doc, ScheduleName);
+            if (schedule is null)
+            {
+                return true;
+            }
+
+            foreach (string name in OldNames)
+            {
+                if (Find(doc, name) is not null)
+                {
+                    return true;
+                }
+            }
+
+            try
+            {
+                // Multi-kategoriya jadvalning kategoriyasi bo'lmaydi.
+                return schedule.Definition.CategoryId != ElementId.InvalidElementId;
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
+
         /// <summary>Qiymatlarni yozadi va bitta Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc, IEnumerable<OpeningRow>? rows = null)
         {
@@ -983,12 +1011,18 @@ namespace ArchHelper.Commands
             return schedule;
         }
 
-        private static void Delete(Document doc, string name)
+        /// <summary>Nom bo'yicha jadval.</summary>
+        private static ViewSchedule? Find(Document doc, string name)
         {
-            ViewSchedule? existing = new FilteredElementCollector(doc)
+            return new FilteredElementCollector(doc)
                 .OfClass(typeof(ViewSchedule))
                 .Cast<ViewSchedule>()
                 .FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static void Delete(Document doc, string name)
+        {
+            ViewSchedule? existing = Find(doc, name);
 
             if (existing is null)
             {

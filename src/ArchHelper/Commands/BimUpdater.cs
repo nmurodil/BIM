@@ -35,24 +35,40 @@ namespace ArchHelper.Commands
 
                 if (!UpdaterRegistry.IsUpdaterRegistered(id))
                 {
-                    UpdaterRegistry.RegisterUpdater(new BimUpdater(id), true);
+                    // isOptional = false: updater har loyihada ishlaydi, o'chib qolmaydi.
+                    UpdaterRegistry.RegisterUpdater(new BimUpdater(id), false);
+                }
+
+                // Eski triggerlar qolib ketmasin: qayta ro'yxatga olishda tozalanadi.
+                try
+                {
+                    UpdaterRegistry.RemoveAllTriggers(id);
+                }
+                catch (Exception)
+                {
+                    // Trigger yo'q edi.
                 }
 
                 ElementFilter openings = new LogicalOrFilter(
                     new ElementCategoryFilter(BuiltInCategory.OST_Doors),
                     new ElementCategoryFilter(BuiltInCategory.OST_Windows));
 
+                // Yangi eshik/deraza qo'shilsa, o'lchami o'zgarsa, o'chirilsa.
                 UpdaterRegistry.AddTrigger(id, openings, Element.GetChangeTypeAny());
                 UpdaterRegistry.AddTrigger(id, openings, Element.GetChangeTypeElementAddition());
+                UpdaterRegistry.AddTrigger(id, openings, Element.GetChangeTypeElementDeletion());
 
                 ElementFilter rooms = new ElementCategoryFilter(BuiltInCategory.OST_Rooms);
 
                 UpdaterRegistry.AddTrigger(id, rooms, Element.GetChangeTypeAny());
                 UpdaterRegistry.AddTrigger(id, rooms, Element.GetChangeTypeElementAddition());
+                UpdaterRegistry.AddTrigger(id, rooms, Element.GetChangeTypeElementDeletion());
 
                 // Devor siljisa, xona yuzalari o'zgaradi.
                 ElementFilter walls = new ElementCategoryFilter(BuiltInCategory.OST_Walls);
                 UpdaterRegistry.AddTrigger(id, walls, Element.GetChangeTypeGeometry());
+
+                UpdaterRegistry.SetIsUpdaterOptional(id, false);
             }
             catch (Exception)
             {
@@ -115,12 +131,10 @@ namespace ArchHelper.Commands
 
             try
             {
-                if (OpeningParams.Ready(doc))
-                {
-                    OpeningParams.Write(doc);
-                }
+                // Parametr yo'q bo'lsa, Write uni jimgina o'tkazib yuboradi.
+                OpeningParams.Write(doc);
 
-                if (FinishParams.Ready(doc) && RoomCount(doc) <= RoomLimit)
+                if (RoomCount(doc) <= RoomLimit)
                 {
                     List<FinishRow> rows = FinishScheduleData.Collect(doc);
                     FinishParams.Write(doc, rows);

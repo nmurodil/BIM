@@ -125,6 +125,13 @@ namespace ArchHelper.Commands
             return schedule;
         }
 
+        /// <summary>Jadval qayta yasalishi kerakmi: yo'q yoki ustunlari to'liq emas.</summary>
+        public static bool NeedsRebuild(Document doc)
+        {
+            ViewSchedule? existing = Find(doc);
+            return existing is null || !Ready(doc, existing);
+        }
+
         private static ViewSchedule? Find(Document doc)
         {
             return new FilteredElementCollector(doc)
