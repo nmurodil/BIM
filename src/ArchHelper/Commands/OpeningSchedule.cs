@@ -526,7 +526,7 @@ namespace ArchHelper.Commands
                 transaction.Commit();
 
                 string text = "Revit jadvali tayyor: \"" + schedule.Name + "\"\n" +
-                              "Satrlar soni: " + Rows(schedule) + "\n" +
+                              "Satrlar soni: " + (Rows(schedule)?.ToString() ?? "?") + "\n" +
                               "Tepada \"Eshik bloklari\", pastda \"Deraza bloklari\".\n" +
                               "Bir xil \"Маркировка типоразмера\" bitta qatorga yig'ildi.\n\n" +
                               "Project Browser > Schedules/Quantities (Jadvallar) ichida turadi.";
@@ -592,9 +592,11 @@ namespace ArchHelper.Commands
             Display(AddNamed(doc, definition, OpeningParams.UnitArea, "m² 1 dona"), ScheduleFieldDisplayType.Min);
             Display(AddNamed(doc, definition, OpeningParams.TotalArea, "Eslatma, m²"), ScheduleFieldDisplayType.Totals);
 
-            // Guruhlash: avval bo'lim (eshik/deraza), keyin markirovka tiporazmer.
+            // Guruhlash: bo'lim, keyin markirovka tiporazmer, keyin nomlanishi.
+            // Marka bo'sh bo'lsa ham qatorlar tur bo'yicha ajralib turadi.
             Sort(definition, kind, ScheduleSortOrder.Descending, showHeader: true);
             Sort(definition, mark, ScheduleSortOrder.Ascending, showHeader: false);
+            Sort(definition, title, ScheduleSortOrder.Ascending, showHeader: false);
 
             if (kind is not null)
             {
@@ -796,8 +798,8 @@ namespace ArchHelper.Commands
             return null;
         }
 
-        /// <summary>Jadvaldagi ma'lumot qatorlari soni.</summary>
-        private static int Rows(ViewSchedule schedule)
+        /// <summary>Jadvaldagi ma'lumot qatorlari soni. O'qilmasa null.</summary>
+        private static int? Rows(ViewSchedule schedule)
         {
             try
             {
@@ -805,7 +807,7 @@ namespace ArchHelper.Commands
             }
             catch (Exception)
             {
-                return 0;
+                return null;
             }
         }
 

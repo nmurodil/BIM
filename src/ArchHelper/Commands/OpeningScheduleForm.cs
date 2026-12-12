@@ -141,7 +141,8 @@ namespace ArchHelper.Commands
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(980, 620);
             MinimumSize = new Size(820, 520);
-            BackColor = Color.FromArgb(250, 250, 250);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.White;
             Font = new Font("Segoe UI", 9F);
 
             BuildUi();
@@ -163,31 +164,40 @@ namespace ArchHelper.Commands
             {
                 Dock = DockStyle.Top,
                 Height = 64,
-                BackColor = Color.FromArgb(96, 58, 124),
+                BackColor = Color.White,
+                Padding = new Padding(16, 12, 16, 0),
             };
 
             Label title = new Label
             {
                 Text = "Mavjud eshik va romlar",
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 41, 51),
                 AutoSize = true,
-                Location = new Point(18, 10),
+                Location = new Point(16, 10),
                 BackColor = Color.Transparent,
             };
 
             Label subtitle = new Label
             {
-                Text = _rows.Count + " ta tur. Bir xil markirovka tiporazmer bitta satrda turadi.",
+                Text = _rows.Count + " ta tur. Bir markirovka tiporazmer — bitta satr.",
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = Color.FromArgb(232, 224, 240),
+                ForeColor = Color.FromArgb(107, 119, 133),
                 AutoSize = true,
-                Location = new Point(20, 37),
+                Location = new Point(18, 36),
                 BackColor = Color.Transparent,
+            };
+
+            Panel rule = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 1,
+                BackColor = Color.FromArgb(221, 227, 233),
             };
 
             header.Controls.Add(title);
             header.Controls.Add(subtitle);
+            header.Controls.Add(rule);
 
             _grid.Dock = DockStyle.Fill;
             _grid.AllowUserToAddRows = false;
@@ -199,13 +209,22 @@ namespace ArchHelper.Commands
             _grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
             _grid.GridColor = Color.FromArgb(216, 216, 216);
 
+            _grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            _grid.ColumnHeadersHeight = 34;
+            _grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(242, 245, 248);
+            _grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(72, 82, 94);
+            _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+            _grid.EnableHeadersVisualStyles = false;
+            _grid.RowTemplate.Height = 28;
+
             AddColumn(_grid, "Section", "", 130);
-            AddColumn(_grid, "Mark", "№", 70);
-            AddColumn(_grid, "Material", "Material", 200);
-            AddColumn(_grid, "Name", "Nomlanishi", 220);
-            AddColumn(_grid, "Count", "Soni", 70);
-            AddColumn(_grid, "UnitArea", "m² 1 dona", 90);
-            AddColumn(_grid, "TotalArea", "Eslatma, m²", 100);
+            AddColumn(_grid, "Mark", "№", 70, true);
+            AddColumn(_grid, "Material", "Material", 200, false);
+            AddColumn(_grid, "Name", "Nomlanishi", 220, false);
+            AddColumn(_grid, "Count", "Soni", 70, true);
+            AddColumn(_grid, "UnitArea", "m² 1 dona", 90, true);
+            AddColumn(_grid, "TotalArea", "Eslatma, m²", 100, true);
 
             _grid.RowsAdded += (sender, args) => StyleSectionRows();
 
@@ -214,9 +233,9 @@ namespace ArchHelper.Commands
             Controls.Add(header);
         }
 
-        private static void AddColumn(DataGridView grid, string name, string header, int width)
+        private static void AddColumn(DataGridView grid, string name, string header, int width, bool number = false)
         {
-            grid.Columns.Add(new DataGridViewTextBoxColumn
+            DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn
             {
                 Name = name,
                 HeaderText = header,
@@ -224,7 +243,19 @@ namespace ArchHelper.Commands
                 MinimumWidth = width,
                 ReadOnly = true,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
-            });
+            };
+
+            if (number)
+            {
+                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                column.DefaultCellStyle.Padding = new Padding(0, 0, 6, 0);
+            }
+            else
+            {
+                column.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            }
+
+            grid.Columns.Add(column);
         }
 
         private System.Windows.Forms.Control BuildBottom()
@@ -232,20 +263,37 @@ namespace ArchHelper.Commands
             Panel bottom = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 56,
-                BackColor = Color.FromArgb(245, 245, 245),
+                Height = 60,
+                BackColor = Color.FromArgb(247, 249, 251),
+            };
+
+            bottom.Controls.Add(new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 1,
+                BackColor = Color.FromArgb(221, 227, 233),
+            });
+
+            Label totals = new Label
+            {
+                AutoSize = true,
+                Location = new Point(16, 21),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(72, 82, 94),
+                Text = "Jami: " + _rows.Sum(row => row.Count).ToString(CultureInfo.CurrentCulture) +
+                       " dona · " + Number(_rows.Sum(row => row.TotalArea)) + " m²",
             };
 
             Button create = new Button
             {
                 Text = "Jadvalni yaratish",
-                Left = 12,
-                Top = 12,
-                Width = 160,
+                Top = 14,
+                Width = 168,
                 Height = 32,
-                BackColor = Color.FromArgb(96, 58, 124),
+                BackColor = Color.FromArgb(46, 111, 183),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
             };
             create.FlatAppearance.BorderSize = 0;
             create.Click += (sender, args) =>
@@ -258,19 +306,26 @@ namespace ArchHelper.Commands
             Button close = new Button
             {
                 Text = "Bekor qilish",
-                Top = 12,
+                Top = 14,
                 Width = 120,
                 Height = 32,
+                BackColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
             };
+            close.FlatAppearance.BorderColor = Color.FromArgb(198, 207, 216);
             close.Click += (sender, args) => Close();
 
+            bottom.Controls.Add(totals);
             bottom.Controls.Add(create);
             bottom.Controls.Add(close);
 
+            AcceptButton = create;
+            CancelButton = close;
+
             bottom.Resize += (sender, args) =>
             {
-                close.Left = Math.Max(200, bottom.Width - close.Width - 14);
-                create.Left = Math.Max(12, close.Left - create.Width - 8);
+                close.Left = Math.Max(300, bottom.Width - close.Width - 16);
+                create.Left = Math.Max(150, close.Left - create.Width - 8);
             };
 
             return bottom;
@@ -314,8 +369,9 @@ namespace ArchHelper.Commands
                 }
 
                 section = text;
-                row.DefaultCellStyle.BackColor = Color.FromArgb(226, 232, 246);
+                row.DefaultCellStyle.BackColor = Color.FromArgb(237, 242, 248);
                 row.DefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                row.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 51);
             }
         }
 

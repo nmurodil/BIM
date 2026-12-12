@@ -90,7 +90,8 @@ namespace ArchHelper.Commands
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(1080, 700);
             MinimumSize = new Size(900, 600);
-            BackColor = Color.FromArgb(250, 250, 250);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.White;
             Font = new Font("Segoe UI", 9F);
 
             BuildUi();
@@ -116,16 +117,16 @@ namespace ArchHelper.Commands
             {
                 Dock = DockStyle.Top,
                 Height = 64,
-                BackColor = Color.FromArgb(96, 58, 124),
+                BackColor = Color.White,
             };
 
             Label title = new Label
             {
                 Text = "Ichki pardozlash jadvali",
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 41, 51),
                 AutoSize = true,
-                Location = new Point(18, 10),
+                Location = new Point(16, 10),
                 BackColor = Color.Transparent,
             };
 
@@ -133,14 +134,22 @@ namespace ArchHelper.Commands
             {
                 Text = _rows.Count + " ta xona. Pardoz kodini katakda o'zgartirish mumkin.",
                 Font = new Font("Segoe UI", 9F),
-                ForeColor = Color.FromArgb(232, 224, 240),
+                ForeColor = Color.FromArgb(107, 119, 133),
                 AutoSize = true,
-                Location = new Point(20, 37),
+                Location = new Point(18, 36),
                 BackColor = Color.Transparent,
+            };
+
+            Panel rule = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 1,
+                BackColor = Color.FromArgb(221, 227, 233),
             };
 
             header.Controls.Add(title);
             header.Controls.Add(subtitle);
+            header.Controls.Add(rule);
 
             _grid.Dock = DockStyle.Fill;
             _grid.AllowUserToAddRows = false;
@@ -178,6 +187,13 @@ namespace ArchHelper.Commands
             AddColumn(_summaryGrid, "Rooms", "Помещений", 120, true, 90);
             AddColumn(_summaryGrid, "Area", "Площадь, м²", 160, true, 120);
 
+            // Raqamlar o'ng chetda turadi, o'qish oson bo'lsin.
+            foreach (string name in new[] { "CeilingArea", "WallArea", "FloorArea", "Plintus", "Otkos", "Height", "Rooms", "Area" })
+            {
+                AlignRight(_grid, name);
+                AlignRight(_summaryGrid, name);
+            }
+
             _summaryLabel.Dock = DockStyle.Bottom;
             _summaryLabel.Height = 34;
             _summaryLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -201,6 +217,17 @@ namespace ArchHelper.Commands
             Controls.Add(tabs);
             Controls.Add(BuildBottom());
             Controls.Add(header);
+        }
+
+        private static void AlignRight(DataGridView grid, string name)
+        {
+            if (grid.Columns[name] is not DataGridViewColumn column)
+            {
+                return;
+            }
+
+            column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            column.DefaultCellStyle.Padding = new Padding(0, 0, 6, 0);
         }
 
         private static void AddColumn(DataGridView grid, string name, string header, int width, bool readOnly, int minimum)
@@ -272,9 +299,10 @@ namespace ArchHelper.Commands
                 Top = 50,
                 Width = 140,
                 Height = 30,
-                BackColor = Color.FromArgb(96, 58, 124),
+                BackColor = Color.FromArgb(46, 111, 183),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
             };
             create.FlatAppearance.BorderSize = 0;
             create.Click += (sender, args) =>
@@ -293,6 +321,9 @@ namespace ArchHelper.Commands
                 Height = 30,
             };
             close.Click += (sender, args) => Close();
+
+            AcceptButton = create;
+            CancelButton = close;
 
             bottom.Controls.Add(caption);
             bottom.Controls.Add(ceilingLabel);

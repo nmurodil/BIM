@@ -86,7 +86,8 @@ Oynada `Jadvalni yaratish` bosilsa **bitta** Revit jadvali yasaladi:
 `Eshik bloklari`, pastda `Deraza bloklari` bo'limi turadi.
 
 Ustunlar: `№`, `Material`, `Nomlanishi`, `Soni`, `m² 1 dona`, `Eslatma, m²`.
-Bir xil `№` (markirovka tiporazmer) bitta qatorga yig'iladi.
+Bir xil `№` (markirovka tiporazmer) bitta qatorga yig'iladi. Marka ichida har
+tur alohida satrda turadi. Oynaning pastida jami dona va jami maydon ko'rinadi.
 
 - `№` — modeldagi `Маркировка типоразмера` (tur markirovkasi) parametri. Uni
   o'zingiz qo'yasiz.

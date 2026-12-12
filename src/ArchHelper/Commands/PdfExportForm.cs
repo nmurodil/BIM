@@ -72,16 +72,16 @@ namespace ArchHelper.Commands
             {
                 Dock = DockStyle.Top,
                 Height = 72,
-                BackColor = Color.FromArgb(96, 58, 124),
+                BackColor = Color.White,
             };
 
             Label title = new Label
             {
                 Text = "Sheets PDF",
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 41, 51),
                 AutoSize = true,
-                Location = new Point(18, 12),
+                Location = new Point(16, 12),
                 BackColor = Color.Transparent,
             };
 
@@ -89,14 +89,22 @@ namespace ArchHelper.Commands
             {
                 Text = sheetCount + " ta sheet bitta PDF faylga chiqariladi.",
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(232, 224, 240),
+                ForeColor = Color.FromArgb(107, 119, 133),
                 AutoSize = true,
-                Location = new Point(20, 41),
+                Location = new Point(18, 40),
                 BackColor = Color.Transparent,
+            };
+
+            Panel headerRule = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 1,
+                BackColor = Color.FromArgb(221, 227, 233),
             };
 
             header.Controls.Add(title);
             header.Controls.Add(subtitle);
+            header.Controls.Add(headerRule);
 
             Label question = new Label
             {
@@ -158,7 +166,7 @@ namespace ArchHelper.Commands
             _exportButton.Width = 130;
             _exportButton.Height = 34;
             _exportButton.Location = new Point(FormWidth - 18 - _exportButton.Width, 324);
-            _exportButton.BackColor = Color.FromArgb(96, 58, 124);
+            _exportButton.BackColor = Color.FromArgb(46, 111, 183);
             _exportButton.ForeColor = Color.White;
             _exportButton.FlatStyle = FlatStyle.Flat;
             _exportButton.FlatAppearance.BorderSize = 0;
