@@ -313,19 +313,62 @@ namespace ArchHelper.Commands
                 XYZ? point = GetElementPoint(el);
                 if (point is null) continue;
 
-                try
+                foreach (Reference reference in GetTagReferences(el, view))
                 {
-                    Reference reference = new Reference(el);
-                    IndependentTag tag = IndependentTag.Create(doc, view.Id, reference, false, TagMode.TM_ADDBY_CATEGORY, TagOrientation.Horizontal, point!);
-                    if (tag is not null) count++;
-                }
-                catch
-                {
-                    // ignore individual failures
+                    try
+                    {
+                        IndependentTag tag = IndependentTag.Create(doc, view.Id, reference, false, TagMode.TM_ADDBY_CATEGORY, TagOrientation.Horizontal, point);
+                        if (tag is not null)
+                        {
+                            count++;
+                            break;
+                        }
+                    }
+                    catch
+                    {
+                        // Boshqa havolani sinab ko'ramiz.
+                    }
                 }
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Teg uchun havolalar: avval elementning o'zi, keyin uning ko'rinadigan yuzalari.
+        /// Revit ba'zi oilalarda element havolasini rad etadi, shunda yuzalar ishlatiladi.
+        /// </summary>
+        private static IEnumerable<Reference> GetTagReferences(Element el, View view)
+        {
+            yield return new Reference(el);
+
+            GeometryElement? geometry = null;
+            try
+            {
+                Options options = new Options { ComputeReferences = true, View = view };
+                geometry = el.get_Geometry(options);
+            }
+            catch
+            {
+                geometry = null;
+            }
+
+            if (geometry is null) yield break;
+
+            foreach (GeometryObject obj in geometry)
+            {
+                if (obj is Solid solid && solid.Faces.Size > 0)
+                {
+                    foreach (Face face in solid.Faces)
+                    {
+                        if (face.Reference is not null) yield return face.Reference;
+                    }
+                }
+                else if (obj is PlanarFace planar && planar.Reference is not null)
+                {
+                    yield return planar.Reference;
+                }
+            }
         }
 
         private static XYZ? GetElementPoint(Element el)
