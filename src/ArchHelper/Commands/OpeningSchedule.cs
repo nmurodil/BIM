@@ -220,9 +220,14 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Har bir eshik va derazaga nom, material va maydon qiymatlarini yozadi.</summary>
-        public static void Write(Document doc)
+        /// <summary>
+        /// Har bir eshik va derazaga nom, material va maydon qiymatlarini yozadi.
+        /// Qaytaradi: maydoni yozilgan elementlar soni.
+        /// </summary>
+        public static int Write(Document doc)
         {
+            int counted = 0;
+
             foreach (Element element in All(doc))
             {
                 ElementType? type = doc.GetElement(element.GetTypeId()) as ElementType;
@@ -233,8 +238,13 @@ namespace ArchHelper.Commands
                 if (width > 0 && height > 0)
                 {
                     double area = width * height;
+
+                    // Maydon tur parametri: qiymat tiporazmerga yoziladi.
+                    // Oynada tahrirlangan element ham qamrab olinadi.
+                    SetNumber(target, UnitArea, area);
                     SetNumber(element, UnitArea, area);
                     SetNumber(element, TotalArea, area);
+                    counted++;
                 }
 
                 // Material faqat bo'sh bo'lsa yoziladi: qo'lda yozilgan matn qoladi.
@@ -246,6 +256,8 @@ namespace ArchHelper.Commands
                 SetText(target, Name, ShortName(element, width, height));
                 SetText(element, Kind, KindName(element));
             }
+
+            return counted;
         }
 
         /// <summary>Qisqa nom: "Eshik 960x2080". O'lcham millimetrda.</summary>
@@ -313,12 +325,28 @@ namespace ArchHelper.Commands
                 }
             }
 
+            if (width <= 0 || height <= 0)
+            {
+                // O'lcham parametri yo'q: markirovka matnidan olinadi ("960x2080").
+                (double markWidth, double markHeight) = MarkSize(element, type);
+
+                if (width <= 0 && markWidth > 0)
+                {
+                    width = markWidth;
+                }
+
+                if (height <= 0 && markHeight > 0)
+                {
+                    height = markHeight;
+                }
+            }
+
             if (width > 0 && height > 0)
             {
                 return (width, height);
             }
 
-            // O'lcham parametri yo'q: oila geometriyasidan o'lchanadi.
+            // O'lcham parametri va markirovka yo'q: oila geometriyasidan o'lchanadi.
             (double geometryWidth, double geometryHeight) = GeometrySize(type ?? element);
             if (geometryWidth <= 0 || geometryHeight <= 0)
             {
@@ -326,6 +354,80 @@ namespace ArchHelper.Commands
             }
 
             return (width > 0 ? width : geometryWidth, height > 0 ? height : geometryHeight);
+        }
+
+        /// <summary>Markirovka matnidagi o'lcham: "960x2080" yoki "1470(870)x1760h".</summary>
+        private static (double Width, double Height) MarkSize(Element element, ElementType? type)
+        {
+            string text = Mark(element);
+
+            if (text.Length == 0 && type is not null)
+            {
+                text = Mark(type);
+            }
+
+            return ParseSize(text);
+        }
+
+        private static string Mark(Element element)
+        {
+            try
+            {
+                Parameter? parameter = element.get_Parameter(BuiltInParameter.ALL_MODEL_TYPE_MARK);
+                return parameter is null ? string.Empty : parameter.AsString() ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>Matndagi birinchi ikkita 3-4 xonali son: kenglik va balandlik, mm.</summary>
+        private static (double Width, double Height) ParseSize(string text)
+        {
+            List<int> numbers = new List<int>();
+            int index = 0;
+
+            while (index < text.Length)
+            {
+                if (!char.IsDigit(text[index]))
+                {
+                    index++;
+                    continue;
+                }
+
+                int start = index;
+                while (index < text.Length && char.IsDigit(text[index]))
+                {
+                    index++;
+                }
+
+                int length = index - start;
+                if (length < 3 || length > 4)
+                {
+                    continue;
+                }
+
+                if (int.TryParse(text.Substring(start, length), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+                {
+                    numbers.Add(number);
+                }
+
+                if (numbers.Count == 2)
+                {
+                    break;
+                }
+            }
+
+            if (numbers.Count < 2)
+            {
+                return (0, 0);
+            }
+
+            int width = Math.Min(numbers[0], numbers[1]);
+            int height = Math.Max(numbers[0], numbers[1]);
+
+            return (width / 304.8, height / 304.8);
         }
 
         private static string Millimeters(double feet)
@@ -656,12 +758,13 @@ namespace ArchHelper.Commands
     /// </summary>
     internal static class OpeningScheduleWriter
     {
-        /// <summary>Jadval nomi: sarlavhada "Mavjud eshik va romlar" yoziladi.</summary>
-        public const string ScheduleName = "BIM jadvallari - Mavjud eshik va romlar";
+        /// <summary>Jadval nomi.</summary>
+        public const string ScheduleName = "BIM jadvallari - Eshik va deraza jadvali";
 
         /// <summary>Eski jadval nomlari: yangisi yasalganda o'chiriladi.</summary>
         private static readonly string[] OldNames =
         {
+            "BIM jadvallari - Mavjud eshik va romlar",
             "BIM jadvallari - Eshik va derazalar",
             "BIM jadvallari - Eshik bloklari",
             "BIM jadvallari - Deraza bloklari",
@@ -678,8 +781,9 @@ namespace ArchHelper.Commands
 
                 string note;
                 OpeningParams.Ensure(doc, out note);
+                doc.Regenerate();
                 ApplyMaterial(doc, rows);
-                OpeningParams.Write(doc);
+                int areas = OpeningParams.Write(doc);
 
                 ViewSchedule schedule = Prepare(doc);
 
@@ -688,7 +792,8 @@ namespace ArchHelper.Commands
                 string text = "Revit jadvali tayyor: \"" + schedule.Name + "\"\n" +
                               "Satrlar soni: " + (Rows(schedule)?.ToString() ?? "?") + "\n" +
                               "Tepada \"Eshik bloklari\", pastda \"Deraza bloklari\".\n" +
-                              "Bir xil \"Маркировка типоразмера\" bitta qatorga yig'ildi.\n\n" +
+                              "Bir xil \"Маркировка типоразмера\" bitta qatorga yig'ildi.\n" +
+                              "Maydon yozildi: " + areas + " ta element.\n\n" +
                               "Project Browser > Schedules/Quantities (Jadvallar) ichida turadi.";
 
                 if (note.Length > 0)
@@ -885,7 +990,7 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Umumiy parametr ustuni: nomi bo'yicha qidiriladi.</summary>
+        /// <summary>Umumiy parametr ustuni: nomi, keyin parametr id raqami bo'yicha qidiriladi.</summary>
         private static ScheduleField? AddNamed(Document doc, ScheduleDefinition definition, string name, string heading)
         {
             foreach (SchedulableField candidate in definition.GetSchedulableFields())
@@ -913,7 +1018,11 @@ namespace ArchHelper.Commands
                 }
             }
 
-            return null;
+            // Yangi parametr jadval ro'yxatida hali ko'rinmasa, id raqami bilan qo'shiladi.
+            Element? sample = OpeningParams.All(doc).FirstOrDefault();
+            Parameter? parameter = sample is null ? null : sample.LookupParameter(name);
+
+            return parameter is null ? null : Add(definition, parameter.Id, heading);
         }
 
         /// <summary>Tur parametri ustuni (markirovka tiporazmer, nomlanishi).</summary>

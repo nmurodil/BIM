@@ -68,7 +68,7 @@ namespace ArchHelper.Commands
                         Mark = Text(TypeMark(doc, typeId)),
                         Material = Text(ManualMaterial(doc, typeId, material)),
                         Name = OpeningParams.ShortName(element, width, height),
-                        UnitArea = width * height,
+                        UnitArea = SquareMeters(width, height),
                     };
 
                     map[typeId] = row;
@@ -83,6 +83,12 @@ namespace ArchHelper.Commands
                 .ThenBy(item => item.Mark, StringComparer.CurrentCulture)
                 .ThenBy(item => item.Name, StringComparer.CurrentCulture)
                 .ToList();
+        }
+
+        /// <summary>Revit o'lchami futda: maydon m² ga o'giriladi.</summary>
+        private static double SquareMeters(double width, double height)
+        {
+            return width * height * 0.09290304;
         }
 
         /// <summary>Material: avval qo'lda yozilgan qiymat, keyin modeldan olingan.</summary>
@@ -150,7 +156,7 @@ namespace ArchHelper.Commands
         {
             _rows = rows;
 
-            Text = "BIM - Mavjud eshik va romlar";
+            Text = "BIM - Eshik va deraza jadvali";
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(980, 620);
             MinimumSize = new Size(820, 520);
@@ -183,7 +189,7 @@ namespace ArchHelper.Commands
 
             Label title = new Label
             {
-                Text = "Mavjud eshik va romlar",
+                Text = "Eshik va deraza jadvali",
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(31, 41, 51),
                 AutoSize = true,

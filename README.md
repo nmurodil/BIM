@@ -86,7 +86,7 @@ Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Пот�
 
 `Jadvallar` > `Eshik va derazalar jadvali` avval jadvalni **oynada** ko'rsatadi.
 Oynada `Jadvalni yaratish` bosilsa **bitta** Revit jadvali yasaladi:
-`BIM jadvallari - Mavjud eshik va romlar`. Bu multi-kategoriya jadvali: tepada
+`BIM jadvallari - Eshik va deraza jadvali`. Bu multi-kategoriya jadvali: tepada
 `Eshik bloklari`, pastda `Deraza bloklari` bo'limi turadi.
 
 Ustunlar: `№`, `Material`, `Nomlanishi`, `Soni`, `m² 1 dona`, `Eslatma, m²`.
@@ -103,6 +103,7 @@ tur alohida satrda turadi. Oynaning pastida jami dona va jami maydon ko'rinadi.
 - `Soni` — shu qatordagi elementlar soni (`Количество`).
 - `m² 1 dona` — bir dona maydoni: kenglik x balandlik (`BIM m² 1 dona` tur parametri).
   Kenglik/balandlik parametri bo'lmasa, o'lcham oila geometriyasidan olinadi.
+  U ham bo'lmasa, o'lcham `№` (markirovka) matnidan olinadi: `960x2080`.
 - `Eslatma, m²` — shu qatordagi elementlarning umumiy maydoni (`BIM Jami, m²` nusxa parametri).
 - `BIM Turi` — bo'lim nomi (`Eshik bloklari` yoki `Deraza bloklari`). Ustun
   yashiringan, u faqat bo'lim sarlavhasi uchun ishlatiladi.
