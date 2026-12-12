@@ -139,7 +139,7 @@ namespace ArchHelper.Commands
 
             try
             {
-                return expected > 0 && schedule.Definition.GetFieldCount() >= expected;
+                return expected > 0 && schedule.Definition.GetFieldCount() == expected;
             }
             catch (Exception)
             {

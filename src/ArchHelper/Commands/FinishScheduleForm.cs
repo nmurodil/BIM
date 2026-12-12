@@ -162,8 +162,6 @@ namespace ArchHelper.Commands
             AddColumn(_grid, "FloorArea", "S пола, м²", 100, true, 80);
             AddColumn(_grid, "Plintus", "Плинтус, м", 90, true, 70);
             AddColumn(_grid, "Otkos", "Откос, м", 90, true, 70);
-            AddColumn(_grid, "DoorMarks", "Двери (марка)", 110, true, 80);
-            AddColumn(_grid, "WindowMarks", "Окна (марка)", 110, true, 80);
             AddColumn(_grid, "Height", "H, м", 70, true, 60);
 
             _summaryGrid.Dock = DockStyle.Fill;
@@ -339,8 +337,6 @@ namespace ArchHelper.Commands
                     Number(row.FloorArea),
                     Number(row.PlintusLength),
                     Number(row.OtkosLength),
-                    MarkText(row.DoorMarks),
-                    MarkText(row.WindowMarks),
                     row.Height.ToString("0.00", CultureInfo.CurrentCulture));
 
                 _grid.Rows[index].Tag = row;
@@ -424,7 +420,7 @@ namespace ArchHelper.Commands
             }
 
             StringBuilder text = new StringBuilder();
-            text.AppendLine("№ пом.;Наименование;Этаж;Потолок;S потолка, м²;Стены;S стен, м²;Пол;S пола, м²;Плинтус, м;Откос, м;Двери (марка);Окна (марка);H, м");
+            text.AppendLine("№ пом.;Наименование;Этаж;Потолок;S потолка, м²;Стены;S стен, м²;Пол;S пола, м²;Плинтус, м;Откос, м;H, м");
 
             foreach (FinishRow row in _rows)
             {
@@ -440,8 +436,6 @@ namespace ArchHelper.Commands
                     Number(row.FloorArea),
                     Number(row.PlintusLength),
                     Number(row.OtkosLength),
-                    MarkText(row.DoorMarks),
-                    MarkText(row.WindowMarks),
                     row.Height.ToString("0.00", CultureInfo.CurrentCulture)));
             }
 
@@ -501,11 +495,6 @@ namespace ArchHelper.Commands
         private static string Finish(string value)
         {
             return value.Length > 0 ? value : EmptyFinish;
-        }
-
-        private static string MarkText(string marks)
-        {
-            return marks.Length > 0 ? marks : EmptyFinish;
         }
 
         private static string Number(double value)

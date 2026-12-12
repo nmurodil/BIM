@@ -266,6 +266,28 @@ namespace ArchHelper.Commands
             return DoorSection;
         }
 
+        /// <summary>Element ma'lumoti: material, kenglik, balandlik (tur bo'yicha).</summary>
+        public static (string Material, double Width, double Height) Describe(Document doc, Element element)
+        {
+            double width = Length(element, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
+            double height = Length(element, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
+
+            if (doc.GetElement(element.GetTypeId()) is ElementType type)
+            {
+                if (width <= 0)
+                {
+                    width = Length(type, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
+                }
+
+                if (height <= 0)
+                {
+                    height = Length(type, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
+                }
+            }
+
+            return (MaterialName(doc, element), width, height);
+        }
+
         private static double Length(Element element, string[] names, params BuiltInParameter[] fallbacks)
         {
             foreach (Parameter parameter in element.Parameters)

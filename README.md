@@ -46,8 +46,8 @@ jadvalni **oynada** ko'rsatadi. Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`
 Oynada `Jadvalni yaratish` bosilsa Revit jadvali (schedule) yasaladi.
 
 Oynadagi ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `S потолка, м²`,
-`Стены`, `S стен, м²`, `Пол`, `S пола, м²`, `Плинтус, м`, `Откос, м`,
-`Двери (марка)`, `Окна (марка)`, `H, м`.
+`Стены`, `S стен, м²`, `Пол`, `S пола, м²`, `Плинтус, м`, `Откос, м`, `H, м`.
+Eshik va deraza ustunlari olib tashlandi: jadvalda faqat pardozlash turadi.
 
 - **Pol va shift maydoni** — xona maydoni (`Area`).
 - **Devor maydoni** — xona perimetri x xona balandligi, undan eshik va deraza
@@ -63,12 +63,8 @@ Parametr bo'sh bo'lsa `—` turadi.
 Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 `Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
 
-### Markalar
-
-Eshik va deraza markalarini modelda **o'zingiz** qo'yasiz (teg yoki `Марка` parametri).
-Plugin markani `Марка`, `Mark`, `Marka` parametridan o'qiydi va xona satriga yozadi:
-`Двери (марка)` va `Окна (марка)`. Markalar tartib bilan chiqadi: `D1, D2, D10`.
-Plugin o'zi marka qo'ymaydi va teg joylashtirmaydi.
+Teshiklar (eshik va deraza) faqat devor maydoni, plintus va otkos hisobida
+ishtirok etadi. Ular uchun alohida jadval: `Eshik va derazalar jadvali`.
 
 Tugmalar:
 
@@ -79,12 +75,13 @@ Tugmalar:
 - `Bekor qilish` — hech narsa yaratilmaydi, oyna yopiladi.
 
 Jadval ustunlari: `№`, `Xona`, `Devor`, `Devor yuzasi, m²`, `Pol`, `Pol yuzasi, m²`,
-`Plintus, m`, `Otkos, m`, `Eshik (marka)`, `Deraza (marka)`. Jadval xona
-parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
+`Plintus, m`, `Otkos, m`. Jadval xona parametrlaridan o'qiydi, shuning uchun model
+o'zgarsa jadval o'zi yangilanadi.
 
 ## Eshik va derazalar jadvali
 
-`Jadvallar` > `Eshik va derazalar jadvali` **bitta** Revit jadvalini yasaydi:
+`Jadvallar` > `Eshik va derazalar jadvali` avval jadvalni **oynada** ko'rsatadi.
+Oynada `Jadvalni yaratish` bosilsa **bitta** Revit jadvali yasaladi:
 `BIM jadvallari - Mavjud eshik va romlar`. Bu multi-kategoriya jadvali: tepada
 `Eshik bloklari`, pastda `Deraza bloklari` bo'limi turadi.
 

@@ -33,12 +33,6 @@ namespace ArchHelper.Commands
         /// <summary>Otkos uzunligi (m).</summary>
         public const string Otkos = "BIM Otkos";
 
-        /// <summary>Xonadagi eshik markalari (matn).</summary>
-        public const string DoorMarks = "BIM Eshik markalari";
-
-        /// <summary>Xonadagi deraza markalari (matn).</summary>
-        public const string WindowMarks = "BIM Deraza markalari";
-
         /// <summary>Parametrlar guruhi nomi (umumiy parametr faylida).</summary>
         private const string GroupName = "BIM";
 
@@ -73,8 +67,6 @@ namespace ArchHelper.Commands
             new Item(FloorArea, "6f2c1d0a-9b31-4a51-8d11-000000000004", SpecTypeId.Area, false),
             new Item(Plintus, "6f2c1d0a-9b31-4a51-8d11-000000000005", SpecTypeId.Length, false),
             new Item(Otkos, "6f2c1d0a-9b31-4a51-8d11-000000000006", SpecTypeId.Length, false),
-            new Item(DoorMarks, "6f2c1d0a-9b31-4a51-8d11-000000000007", SpecTypeId.String.Text, true),
-            new Item(WindowMarks, "6f2c1d0a-9b31-4a51-8d11-000000000008", SpecTypeId.String.Text, true),
         };
 
         /// <summary>Parametrlar xona kategoriyasiga bog'langanmi.</summary>
@@ -213,8 +205,6 @@ namespace ArchHelper.Commands
                 SetNumber(room, FloorArea, row.FloorArea * FeetPerMeter * FeetPerMeter);
                 SetNumber(room, Plintus, row.PlintusLength * FeetPerMeter);
                 SetNumber(room, Otkos, row.OtkosLength * FeetPerMeter);
-                SetText(room, DoorMarks, row.DoorMarks);
-                SetText(room, WindowMarks, row.WindowMarks);
             }
         }
 
@@ -254,8 +244,6 @@ namespace ArchHelper.Commands
             columns.Add(("Pol yuzasi, m²", Id(room, FloorArea)));
             columns.Add(("Plintus, m", Id(room, Plintus)));
             columns.Add(("Otkos, m", Id(room, Otkos)));
-            columns.Add(("Eshik (marka)", Id(room, DoorMarks)));
-            columns.Add(("Deraza (marka)", Id(room, WindowMarks)));
 
             columns.RemoveAll(column => column.Id == ElementId.InvalidElementId);
             return columns;
