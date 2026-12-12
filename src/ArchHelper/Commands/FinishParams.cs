@@ -1,0 +1,382 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Autodesk.Revit.ApplicationServices;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Architecture;
+
+namespace ArchHelper.Commands
+{
+    /// <summary>
+    /// Ichki pardozlash jadvali ustunlari uchun xona parametrlari.
+    /// Parametrlar loyihaga bir marta qo'shiladi, keyin faqat qiymatlari yoziladi.
+    /// Shu sababli Revit jadvali (schedule) model o'zgarganda o'zi yangilanadi.
+    /// </summary>
+    internal static class FinishParams
+    {
+        /// <summary>Devor pardoz kodi (matn).</summary>
+        public const string WallKind = "BIM Devor";
+
+        /// <summary>Devor yuzasi (m²).</summary>
+        public const string WallArea = "BIM Devor yuzasi";
+
+        /// <summary>Pol pardoz kodi (matn).</summary>
+        public const string FloorKind = "BIM Pol";
+
+        /// <summary>Pol yuzasi (m²).</summary>
+        public const string FloorArea = "BIM Pol yuzasi";
+
+        /// <summary>Plintus uzunligi (m).</summary>
+        public const string Plintus = "BIM Plintus";
+
+        /// <summary>Otkos uzunligi (m).</summary>
+        public const string Otkos = "BIM Otkos";
+
+        /// <summary>Xonadagi eshik markalari (matn).</summary>
+        public const string DoorMarks = "BIM Eshik markalari";
+
+        /// <summary>Xonadagi deraza markalari (matn).</summary>
+        public const string WindowMarks = "BIM Deraza markalari";
+
+        /// <summary>Parametrlar guruhi nomi (umumiy parametr faylida).</summary>
+        private const string GroupName = "BIM";
+
+        /// <summary>1 metr necha fut.</summary>
+        private const double FeetPerMeter = 1 / 0.3048;
+
+        private sealed class Item
+        {
+            public Item(string name, string guid, ForgeTypeId spec, bool isText)
+            {
+                Name = name;
+                Guid = guid;
+                Spec = spec;
+                IsText = isText;
+            }
+
+            public string Name { get; }
+
+            public string Guid { get; }
+
+            public ForgeTypeId Spec { get; }
+
+            public bool IsText { get; }
+        }
+
+        /// <summary>Ustunlar tartibi: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos.</summary>
+        private static readonly Item[] Items =
+        {
+            new Item(WallKind, "6f2c1d0a-9b31-4a51-8d11-000000000001", SpecTypeId.String.Text, true),
+            new Item(WallArea, "6f2c1d0a-9b31-4a51-8d11-000000000002", SpecTypeId.Area, false),
+            new Item(FloorKind, "6f2c1d0a-9b31-4a51-8d11-000000000003", SpecTypeId.String.Text, true),
+            new Item(FloorArea, "6f2c1d0a-9b31-4a51-8d11-000000000004", SpecTypeId.Area, false),
+            new Item(Plintus, "6f2c1d0a-9b31-4a51-8d11-000000000005", SpecTypeId.Length, false),
+            new Item(Otkos, "6f2c1d0a-9b31-4a51-8d11-000000000006", SpecTypeId.Length, false),
+            new Item(DoorMarks, "6f2c1d0a-9b31-4a51-8d11-000000000007", SpecTypeId.String.Text, true),
+            new Item(WindowMarks, "6f2c1d0a-9b31-4a51-8d11-000000000008", SpecTypeId.String.Text, true),
+        };
+
+        /// <summary>Parametrlar xona kategoriyasiga bog'langanmi.</summary>
+        public static bool Ready(Document doc)
+        {
+            Room? room = FirstRoom(doc);
+            if (room is null)
+            {
+                return false;
+            }
+
+            foreach (Item item in Items)
+            {
+                if (room.LookupParameter(item.Name) is null)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Parametrlarni yaratadi va xona kategoriyasiga bog'laydi.</summary>
+        public static bool Ensure(Document doc, out string note)
+        {
+            note = string.Empty;
+
+            if (Ready(doc))
+            {
+                return true;
+            }
+
+            Application app = doc.Application;
+            string previous = string.Empty;
+
+            try
+            {
+                previous = app.SharedParametersFilename;
+            }
+            catch (Exception)
+            {
+                // Eski sozlama o'qilmadi.
+            }
+
+            try
+            {
+                string path = SharedFilePath();
+                if (!File.Exists(path))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
+                    File.WriteAllText(path, Header);
+                }
+
+                app.SharedParametersFilename = path;
+
+                DefinitionFile? file = app.OpenSharedParameterFile();
+                if (file is null)
+                {
+                    note = "Umumiy parametr fayli ochilmadi: " + path;
+                    return false;
+                }
+
+                DefinitionGroup? group = null;
+                foreach (DefinitionGroup candidate in file.Groups)
+                {
+                    if (candidate.Name == GroupName)
+                    {
+                        group = candidate;
+                        break;
+                    }
+                }
+
+                group ??= file.Groups.Create(GroupName);
+
+                CategorySet categories = app.Create.NewCategorySet();
+                Category? rooms = doc.Settings.Categories.get_Item(BuiltInCategory.OST_Rooms);
+                if (rooms is null)
+                {
+                    note = "Xona kategoriyasi topilmadi.";
+                    return false;
+                }
+
+                categories.Insert(rooms);
+
+                foreach (Item item in Items)
+                {
+                    Definition? definition = Find(group, item.Name)
+                                             ?? CreateDefinition(group, item);
+
+                    if (definition is null || doc.ParameterBindings.Contains(definition))
+                    {
+                        continue;
+                    }
+
+                    InstanceBinding binding = app.Create.NewInstanceBinding(categories);
+
+                    if (!doc.ParameterBindings.Insert(definition, binding, GroupTypeId.Data))
+                    {
+                        doc.ParameterBindings.ReInsert(definition, binding, GroupTypeId.Data);
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                note = "Parametr yaratilmadi: " + ex.Message;
+                return false;
+            }
+            finally
+            {
+                try
+                {
+                    app.SharedParametersFilename = previous;
+                }
+                catch (Exception)
+                {
+                    // Sozlamani qaytarish o'xshamasa ham jadval baribir chiqadi.
+                }
+            }
+        }
+
+        /// <summary>Xona parametrlariga qiymatlarni yozadi.</summary>
+        public static void Write(Document doc, IReadOnlyList<FinishRow> rows)
+        {
+            foreach (FinishRow row in rows)
+            {
+                if (doc.GetElement(new ElementId(row.RoomIdValue)) is not Room room)
+                {
+                    continue;
+                }
+
+                SetText(room, WallKind, row.WallFinish);
+                SetNumber(room, WallArea, row.WallArea * FeetPerMeter * FeetPerMeter);
+                SetText(room, FloorKind, row.FloorFinish);
+                SetNumber(room, FloorArea, row.FloorArea * FeetPerMeter * FeetPerMeter);
+                SetNumber(room, Plintus, row.PlintusLength * FeetPerMeter);
+                SetNumber(room, Otkos, row.OtkosLength * FeetPerMeter);
+                SetText(room, DoorMarks, row.DoorMarks);
+                SetText(room, WindowMarks, row.WindowMarks);
+            }
+        }
+
+        /// <summary>Jadvalga qo'shiladigan ustunlar: sarlavha va parametr id raqami.</summary>
+        public static List<(string Header, ElementId Id)> Columns(Document doc)
+        {
+            List<(string Header, ElementId Id)> columns = new List<(string Header, ElementId Id)>();
+            Room? room = FirstRoom(doc);
+
+            ElementId Number(BuiltInParameter builtIn, string name)
+            {
+                Parameter? parameter = room?.get_Parameter(builtIn) ?? null;
+                if (parameter is not null)
+                {
+                    return parameter.Id;
+                }
+
+                return room?.LookupParameter(name)?.Id ?? ElementId.InvalidElementId;
+            }
+
+            ElementId roomNumber = Number(BuiltInParameter.ROOM_NUMBER, "Number");
+            ElementId roomName = Number(BuiltInParameter.ROOM_NAME, "Name");
+
+            if (roomNumber != ElementId.InvalidElementId)
+            {
+                columns.Add(("№", roomNumber));
+            }
+
+            if (roomName != ElementId.InvalidElementId)
+            {
+                columns.Add(("Xona", roomName));
+            }
+
+            columns.Add(("Devor", Id(room, WallKind)));
+            columns.Add(("Devor yuzasi, m²", Id(room, WallArea)));
+            columns.Add(("Pol", Id(room, FloorKind)));
+            columns.Add(("Pol yuzasi, m²", Id(room, FloorArea)));
+            columns.Add(("Plintus, m", Id(room, Plintus)));
+            columns.Add(("Otkos, m", Id(room, Otkos)));
+            columns.Add(("Eshik (marka)", Id(room, DoorMarks)));
+            columns.Add(("Deraza (marka)", Id(room, WindowMarks)));
+
+            columns.RemoveAll(column => column.Id == ElementId.InvalidElementId);
+            return columns;
+        }
+
+        private static ElementId Id(Room? room, string name)
+        {
+            return room?.LookupParameter(name)?.Id ?? ElementId.InvalidElementId;
+        }
+
+        /// <summary>Yangi umumiy parametr yaratadi.</summary>
+        private static Definition? CreateDefinition(DefinitionGroup group, Item item)
+        {
+            try
+            {
+                ExternalDefinitionCreationOptions options = new ExternalDefinitionCreationOptions(item.Name, item.Spec)
+                {
+                    GUID = new Guid(item.Guid),
+                    Visible = true,
+                    UserModifiable = true,
+                    Description = "BIM ichki pardozlash jadvali",
+                };
+
+                return group.Definitions.Create(options);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>Parametr umumiy parametr faylida bormi.</summary>
+        private static Definition? Find(DefinitionGroup group, string name)
+        {
+            try
+            {
+                return group.Definitions.get_Item(name);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>Parametr loyihaga bog'langanmi.</summary>
+        private static bool Binding(Document doc, string name)
+        {
+            DefinitionBindingMapIterator iterator = doc.ParameterBindings.ForwardIterator();
+
+            while (iterator.MoveNext())
+            {
+                if (iterator.Key is Definition definition && definition.Name == name)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static Room? FirstRoom(Document doc)
+        {
+            return new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_Rooms)
+                .WhereElementIsNotElementType()
+                .OfType<Room>()
+                .FirstOrDefault();
+        }
+
+        private static void SetText(Element element, string name, string value)
+        {
+            try
+            {
+                Parameter? parameter = element.LookupParameter(name);
+                if (parameter is null || parameter.IsReadOnly || parameter.StorageType != StorageType.String)
+                {
+                    return;
+                }
+
+                parameter.Set(value ?? string.Empty);
+            }
+            catch (Exception)
+            {
+                // Qiymat yozilmadi.
+            }
+        }
+
+        private static void SetNumber(Element element, string name, double value)
+        {
+            try
+            {
+                Parameter? parameter = element.LookupParameter(name);
+                if (parameter is null || parameter.IsReadOnly || parameter.StorageType != StorageType.Double)
+                {
+                    return;
+                }
+
+                parameter.Set(value);
+            }
+            catch (Exception)
+            {
+                // Qiymat yozilmadi.
+            }
+        }
+
+        internal static string SharedFilePath()
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Autodesk",
+                "BIM");
+
+            return Path.Combine(folder, "shared-parameters.txt");
+        }
+
+        /// <summary>Revit umumiy parametr faylining sarlavhasi.</summary>
+        private const string Header =
+            "# This is a Revit shared parameter file.\n" +
+            "*META\tVERSION\tMINVERSION\n" +
+            "META\t2\t1\n" +
+            "*GROUP\tID\tNAME\n" +
+            "*PARAM\tGUID\tNAME\tDATATYPE\tDATACATEGORY\tGROUP\tVISIBLE\tDESCRIPTION\tUSERMODIFIABLE\tHIDEWHENNOVALUE\n";
+    }
+}

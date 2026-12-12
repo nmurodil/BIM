@@ -5,12 +5,15 @@ using Autodesk.Revit.UI;
 namespace ArchHelper
 {
     /// <summary>
-            /// Plugin ishga tushganda Revit lentasiga (ribbon) "BIM" tabini qo'shadi.
+    /// Plugin ishga tushganda Revit lentasiga (ribbon) "BIM" tabini qo'shadi.
     /// </summary>
     public class App : IExternalApplication
     {
         public const string TabName = "BIM";
-        private const string PanelName = "Loyiha";
+
+        private const string ProjectPanel = "Loyiha";
+
+        private const string TablesPanel = "Jadvallar";
 
         public Result OnStartup(UIControlledApplication application)
         {
@@ -43,7 +46,7 @@ namespace ArchHelper
                 // Tab mavjud.
             }
 
-            RibbonPanel panel = application.CreateRibbonPanel(TabName, PanelName);
+            RibbonPanel panel = application.CreateRibbonPanel(TabName, ProjectPanel);
             string assemblyPath = Assembly.GetExecutingAssembly().Location;
 
             PushButtonData library = new PushButtonData(
@@ -72,23 +75,45 @@ namespace ArchHelper
             };
             panel.AddItem(sheetsPdf);
 
-            RibbonPanel markPanel = application.CreateRibbonPanel(TabName, "Markirovka");
+            RibbonPanel tables = application.CreateRibbonPanel(TabName, TablesPanel);
 
-            PushButtonData finishSchedule = new PushButtonData(
-                "ArchHelperFinishSchedule",
-                "Ichki\npardozlash",
-                assemblyPath,
-                "ArchHelper.Commands.FinishScheduleCommand")
+            PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")
             {
-                ToolTip = "Ichki pardozlash jadvalini oynada ko'rsatadi: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos.",
-                LongDescription = "Ustunlar: xona, devor, devor yuzasi, pol, pol yuzasi, plintus, otkos, eshik va deraza markalari.\n" +
-                    "Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.\n" +
-                    "Eshik va deraza markalarini o'zingiz qo'yasiz; jadval o'sha markalar bo'yicha tartiblanadi.\n" +
-                    "Revit jadvali (schedule) yasalmaydi: kerak bo'lsa o'zingiz tuzasiz.",
+                ToolTip = "Jadval yaratish: ichki pardozlash, eshik va derazalar.",
+                LongDescription = "Ro'yxatdan jadval turini tanlang. Revit jadvali (schedule) " +
+                    "Project Browser > Schedules/Quantities ichida \"BIM jadvallari\" nomi bilan yasaladi.\n" +
+                    "Listga o'zingiz tortasiz.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             };
-            markPanel.AddItem(finishSchedule);
+
+            PulldownButton tablesButton = (PulldownButton)tables.AddItem(tablesData);
+
+            tablesButton.AddPushButton(new PushButtonData(
+                "ArchHelperFinishSchedule",
+                "Ichki pardozlash jadvali",
+                assemblyPath,
+                "ArchHelper.Commands.FinishScheduleCommand")
+            {
+                ToolTip = "Xonalar bo'yicha ichki pardozlash jadvalini ko'rsatadi va Revit jadvalini yaratadi.",
+                LongDescription = "Ustunlar: xona, devor, devor yuzasi, pol, pol yuzasi, plintus, otkos, " +
+                    "eshik va deraza markalari.\nOynada \"Jadvalni yaratish\" ni bosing.",
+                Image = RibbonIcons.Finish(16),
+                LargeImage = RibbonIcons.Finish(32),
+            });
+
+            tablesButton.AddPushButton(new PushButtonData(
+                "ArchHelperOpeningSchedule",
+                "Eshik va derazalar jadvali",
+                assemblyPath,
+                "ArchHelper.Commands.OpeningScheduleCommand")
+            {
+                ToolTip = "Eshik va deraza markalari bo'yicha jadval yaratadi: material, o'lcham, soni, maydon.",
+                LongDescription = "Markani modelda o'zingiz qo'yasiz (\"Марка\" parametri).\n" +
+                    "Jadval marka bo'yicha tartiblanadi: №, material, nomlanishi, kenglik, balandlik, soni, maydonlar.",
+                Image = RibbonIcons.Mark(16),
+                LargeImage = RibbonIcons.Mark(32),
+            });
         }
     }
 }

@@ -105,8 +105,8 @@ namespace ArchHelper.Commands
             };
         }
 
-        /// <summary>Foydalanuvchi "Modelga yozish" tugmasini bosgan bo'lsa true.</summary>
-        public bool WriteBack { get; private set; }
+        /// <summary>Foydalanuvchi "Jadvalni yaratish" tugmasini bosgan bo'lsa true.</summary>
+        public bool CreateSchedule { get; private set; }
 
         // ---------------------------------------------------------------- ko'rinish
 
@@ -267,9 +267,9 @@ namespace ArchHelper.Commands
             };
             export.Click += (sender, args) => ExportCsv();
 
-            Button write = new Button
+            Button create = new Button
             {
-                Text = "Modelga yozish",
+                Text = "Jadvalni yaratish",
                 Left = 160,
                 Top = 50,
                 Width = 140,
@@ -278,18 +278,18 @@ namespace ArchHelper.Commands
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
             };
-            write.FlatAppearance.BorderSize = 0;
-            write.Click += (sender, args) =>
+            create.FlatAppearance.BorderSize = 0;
+            create.Click += (sender, args) =>
             {
                 CollectFromGrid();
-                WriteBack = true;
+                CreateSchedule = true;
                 DialogResult = DialogResult.OK;
                 Close();
             };
 
             Button close = new Button
             {
-                Text = "Yopish",
+                Text = "Bekor qilish",
                 Top = 50,
                 Width = 110,
                 Height = 30,
@@ -305,14 +305,14 @@ namespace ArchHelper.Commands
             bottom.Controls.Add(_floorBox);
             bottom.Controls.Add(apply);
             bottom.Controls.Add(export);
-            bottom.Controls.Add(write);
+            bottom.Controls.Add(create);
             bottom.Controls.Add(close);
 
             // Oyna o'lchami o'zgarganda tugmalar o'ng chetda qoladi.
             bottom.Resize += (sender, args) =>
             {
                 close.Left = Math.Max(280, bottom.Width - close.Width - 14);
-                write.Left = Math.Max(160, close.Left - write.Width - 8);
+                create.Left = Math.Max(160, close.Left - create.Width - 8);
                 apply.Left = Math.Max(600, bottom.Width - apply.Width - 14);
             };
 

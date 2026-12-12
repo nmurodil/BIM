@@ -12,7 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
-| `Ichki pardozlash` | Xonalar bo'yicha **ichki pardozlash jadvalini** oynada ko'rsatadi: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos, eshik va deraza markalari |
+| `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali` yoki `Eshik va derazalar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -41,9 +41,9 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 
 ## Ichki pardozlash jadvali
 
-`Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi va jadvalni **oynada**
-ko'rsatadi. Revit jadvali (schedule) yasalmaydi: kerak bo'lsa o'zingiz tuzasiz.
-Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
+`Jadvallar` > `Ichki pardozlash jadvali` loyihadagi barcha xonalarni o'qiydi va
+jadvalni **oynada** ko'rsatadi. Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
+Oynada `Jadvalni yaratish` bosilsa Revit jadvali (schedule) yasaladi.
 
 Oynadagi ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `S потолка, м²`,
 `Стены`, `S стен, м²`, `Пол`, `S пола, м²`, `Плинтус, м`, `Откос, м`,
@@ -73,8 +73,35 @@ Plugin o'zi marka qo'ymaydi va teg joylashtirmaydi.
 Tugmalar:
 
 - `CSV ga saqlash` — xonalar jadvali va xulosa bitta CSV faylga yoziladi.
-- `Modelga yozish` — kiritilgan kodlar xona parametrlariga qaytariladi.
-- `Yopish` — hech narsa yozilmaydi.
+- `Jadvalni yaratish` — qiymatlar xona parametrlariga yoziladi va Revit jadvali
+(`BIM jadvallari - Ichki pardozlash`) yasaladi. Jadval Project Browser >
+`Schedules/Quantities` (Jadvallar) ichida turadi; listga o'zingiz tortasiz.
+- `Bekor qilish` — hech narsa yaratilmaydi, oyna yopiladi.
+
+Jadval ustunlari: `№`, `Xona`, `Devor`, `Devor yuzasi, m²`, `Pol`, `Pol yuzasi, m²`,
+`Plintus, m`, `Otkos, m`, `Eshik (marka)`, `Deraza (marka)`. Jadval xona
+parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
+
+## Eshik va derazalar jadvali
+
+`Jadvallar` > `Eshik va derazalar jadvali` ikkita Revit jadvalini yasaydi:
+
+- `BIM jadvallari - Eshik bloklari`
+- `BIM jadvallari - Deraza bloklari`
+
+Ustunlar: `№`, `Nomlanishi`, `Material`, `Kenglik`, `Balandlik`, `Soni`,
+`m² 1 dona`, `Eslatma, m²` (jami). Satrlar `№` (marka) bo'yicha tartiblanadi
+va bir xil elementlar bitta satrga yig'iladi (`Soni` ustunida soni turadi).
+
+- `№` — modeldagi `Марка` (`Mark`) parametri. Markani o'zingiz qo'yasiz.
+- `Material` — eshik/deraza **turi**ning materiali (`BIM Material` parametri).
+- `m² 1 dona` — kenglik x balandlik (`BIM m² 1 dona` tur parametri).
+- `Eslatma, m²` — element maydoni yig'indisi (`BIM Jami, m²` nusxa parametri).
+
+Jadval yasalganda shu uch parametr qiymatlari avtomatik yoziladi. Revit API
+ojali bilan hisoblanadigan ustun (formula) yarata olmaydi, shuning uchun maydon
+qiymatlari parametrga yoziladi. Model o'zgarsa, buyruqni yana bosing: qiymatlar
+qayta yoziladi.
 
 `Xulosa` varaqida har pardoz turi bo'yicha maydon yig'iladi:
 `Отделка`, `Элемент` (Потолок, Стены, Пол), `Помещений`, `Площадь, м²`.
@@ -191,7 +218,8 @@ Build tugagach DLL va `.addin` fayl avtomatik shu papkaga ko'chiriladi:
 
 1. Revit 2027 ni qayta ishga tushiring.
 2. Lentada (ribbon) **BIM** tabini toping.
-3. `Kutubxona`, `Sheets PDF` yoki `Ichki pardozlash` tugmasini bosing.
+3. `Kutubxona`, `Sheets PDF` yoki `Jadvallar` tugmasini bosing.
+   `Jadvallar` ro'yxatidan jadval turini tanlang.
 
 ## O'chirish
 

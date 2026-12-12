@@ -1,15 +1,14 @@
-using System;
 using System.Collections.Generic;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
-using Autodesk.Revit.DB.Architecture;
 using Autodesk.Revit.UI;
 
 namespace ArchHelper.Commands
 {
     /// <summary>
     /// Ichki pardozlash jadvali (ведомость отделки помещений).
-    /// Xonalar o'qiladi va jadval oynada ko'rsatiladi. Revit jadvali (schedule) yasalmaydi.
+    /// Xonalar o'qiladi, jadval oynada ko'rsatiladi.
+    /// "Jadvalni yaratish" bosilsa Revit jadvali (schedule) yasaladi.
     /// Eshik va deraza markalarini foydalanuvchi o'zi qo'yadi; plugin o'sha markalarni o'qiydi.
     /// Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.
     /// </summary>
@@ -34,62 +33,18 @@ namespace ArchHelper.Commands
                 return Result.Cancelled;
             }
 
-            bool writeBack;
+            bool create;
             using (FinishScheduleForm form = new FinishScheduleForm(rows))
             {
-                writeBack = form.ShowDialog() == System.Windows.Forms.DialogResult.OK && form.WriteBack;
+                create = form.ShowDialog() == System.Windows.Forms.DialogResult.OK && form.CreateSchedule;
             }
 
-            if (writeBack)
+            if (create)
             {
-                TaskDialog.Show("BIM - Ichki pardozlash", WriteBack(doc, rows));
+                TaskDialog.Show("BIM - Ichki pardozlash", FinishScheduleWriter.Create(doc, rows));
             }
 
             return Result.Succeeded;
-        }
-
-        /// <summary>Oynada kiritilgan pardoz kodlarini xona parametrlariga yozadi.</summary>
-        private static string WriteBack(Document doc, List<FinishRow> rows)
-        {
-            int saved = 0;
-            int missing = 0;
-
-            using (Transaction transaction = new Transaction(doc, "Ichki pardozlash"))
-            {
-                transaction.Start();
-
-                foreach (FinishRow row in rows)
-                {
-                    if (doc.GetElement(new ElementId(row.RoomIdValue)) is not Room room)
-                    {
-                        continue;
-                    }
-
-                    bool ceiling = FinishScheduleData.WriteFinish(room, FinishScheduleData.CeilingParameters, row.CeilingFinish);
-                    bool wall = FinishScheduleData.WriteFinish(room, FinishScheduleData.WallParameters, row.WallFinish);
-                    bool floor = FinishScheduleData.WriteFinish(room, FinishScheduleData.FloorParameters, row.FloorFinish);
-
-                    if (ceiling || wall || floor)
-                    {
-                        saved++;
-                    }
-
-                    if (!ceiling || !wall || !floor)
-                    {
-                        missing++;
-                    }
-                }
-
-                transaction.Commit();
-            }
-
-            string text = "Pardoz kodlari " + saved + " ta xonaga yozildi.";
-            if (missing > 0)
-            {
-                text += "\n" + missing + " xonada ba'zi parametrlar yo'q yoki o'qish uchun yopiq.";
-            }
-
-            return text;
         }
     }
 }
