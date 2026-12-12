@@ -13,7 +13,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 | `Eshik va deraza` | Eshik va derazalarni **o'lchami bo'yicha markalaydi**: bir xil o'lchamdagi elementlar bir xil marka oladi (`D1`, `D2` ... / `Ok1`, `Ok2` ...). Faol planda teglar qo'yiladi va jadval ko'rsatiladi |
-| `Ichki pardozlash` | Xonalar bo'yicha **ichki pardozlash jadvalini** tuzadi: pol, devor va shift maydoni, pardoz kodlari va xulosa |
+| `Ichki pardozlash` | Xonalar bo'yicha **ichki pardozlash jadvalini** tuzadi va `Ichki pardozlash` sheetiga qo'yadi; bino o'zgarsa jadval o'zi yangilanadi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -42,8 +42,10 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 
 ## Ichki pardozlash jadvali
 
-`Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi va jadval chiqaradi.
-Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
+`Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi, oynani ochadi va
+jadvalni yangi **`Ichki pardozlash`** sheetiga chiqaradi. Sheet bo'lmasa, plugin o'zi
+yaratadi. Jadval `Ichki pardozlash jadvali` chizmasida (drafting view) turadi va
+sheetga shu chizma qo'yiladi. Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
 
 Har xona uchun ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `Стены`, `Пол`,
 `S потолка, м²`, `S стен, м²`, `S пола, м²`, `H, м`.
@@ -59,6 +61,42 @@ Parametr bo'sh bo'lsa `—` turadi.
 
 Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 `Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
+
+### Sheetga chiqadigan jadval
+
+Sheetdagi jadval sarlavhasi `Ichki pardozlash ishlari`. Guruhlar va ustunlar:
+
+| Guruh | Ustunlar |
+|---|---|
+| — | `№`, `Nomi/ishi` |
+| `Shift m²` | `Maydon m²`, `Ustunlar orasidagi suvoq/bo'yalgan`, `Gipsokarton`, `Kraxmalovka`, `Boshqa` |
+| `Devor yoki parda devor m²` | `Suvoq`, `Bo'yalgan`, `Gipsokarton`, `Keramik plitka`, `Devor/ustun gipsokarton h=1500mm`, `Boshqa` |
+| `Pol m²` | `Keramik plitka`, `Relin`, `Keramogranit`, `Kachuyuk`, `Baton`, `Boshqa` |
+| `Plintus m` | `Plintus keramik plitka h=100mm`, `Plintus PVX h=100mm`, `Plintus keramogranit h=100mm` |
+| `Otkos m` | `Deraza/eshik ochilish atrofi` |
+
+Pastda `Jami` satri turadi. Bo'sh katak 0 emas, bo'sh qoladi: maydon faqat shu
+pardoz turi bo'lsa yoziladi.
+
+Ustun qaysi pardoz kodiga tushishi kod matnidan aniqlanadi (rus, o'zbek, ingliz):
+`керам`/`keramik`/`плитк` -> keramik plitka, `керамогранит` -> keramogranit,
+`гипсокартон`/`гкл` -> gipsokarton, `штукатур`/`шпакл` -> suvoq, `окрас`/`краск` ->
+bo'yalgan, `релин`/`линолеум` -> relin, `бетон` -> baton, `каучук` -> kachuyuk,
+`крахмал` -> kraxmalovka. Kod tanilmasa maydon `Boshqa` ustuniga tushadi.
+
+- **Plintus uzunligi** — perimetr minus eshik kengliklari. Pol pardoziga qarab
+  keramik, PVX yoki keramogranit ustuniga yoziladi.
+- **Otkos uzunligi** — har teshik uchun `2 x balandlik + kenglik`.
+
+### Jadval o'zi yangilanadi
+
+Bino o'zgarsa (xona, devor, eshik, deraza) plugin jadvalni qayta chizadi:
+o'zgarishlar tugagach 2 soniya kutadi, keyin yangilaydi. Shu plugin o'zining
+tranzaksiyalari jadvalni qayta chizmaydi, shuning uchun halqa hosil bo'lmaydi.
+Jadval mazmuni o'zgarmagan bo'lsa, qayta chizilmaydi.
+
+Jadval chizmasini o'chirmang: u bo'lmasa yangilanish ishlamaydi. Sheetni
+o'chirsangiz, tugma bosilganda yangi sheet yaratiladi.
 
 Tugmalar:
 

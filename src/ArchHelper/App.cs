@@ -94,10 +94,10 @@ namespace ArchHelper
                 assemblyPath,
                 "ArchHelper.Commands.FinishScheduleCommand")
             {
-                ToolTip = "Xonalar bo'yicha ichki pardozlash jadvalini tuzadi: pol, devor va shift maydoni, pardoz kodlari.",
+                ToolTip = "Ichki pardozlash jadvalini tuzadi va uni yangi \"Ichki pardozlash\" sheetiga qo'yadi.",
                 LongDescription = "Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.\n" +
                     "Pardoz kodlarini jadvalda o'zgartirib, xona parametrlariga yozish mumkin.\n" +
-                    "Jadvalni CSV faylga saqlash ham mumkin.",
+                    "Jadval \"Ichki pardozlash\" sheetiga chiqadi va bino o'zgarganda o'zi yangilanadi.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             };

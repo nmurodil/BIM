@@ -38,6 +38,12 @@ namespace ArchHelper.Commands
 
         /// <summary>Xona balandligi, m.</summary>
         public double Height { get; set; }
+
+        /// <summary>Plintus uzunligi, m: perimetr minus eshik kengliklari.</summary>
+        public double PlintusLength { get; set; }
+
+        /// <summary>Otkos uzunligi, m: har teshik uchun 2 x balandlik + kenglik.</summary>
+        public double OtkosLength { get; set; }
     }
 
     /// <summary>Bir pardoz turi bo'yicha maydon.</summary>
