@@ -504,6 +504,7 @@ namespace ArchHelper.Commands
                 transaction.Commit();
 
                 string text = "Revit jadvali tayyor: \"" + schedule.Name + "\"\n" +
+                              "Satrlar soni: " + Rows(schedule) + "\n" +
                               "Tepada \"Eshik bloklari\", pastda \"Deraza bloklari\".\n" +
                               "Bir xil \"Маркировка типоразмера\" bitta qatorga yig'ildi.\n\n" +
                               "Project Browser > Schedules/Quantities (Jadvallar) ichida turadi.";
@@ -605,6 +606,29 @@ namespace ArchHelper.Commands
                 catch (Exception)
                 {
                     // Filtr qo'yilmadi, jadval baribir chiqadi.
+                }
+            }
+
+            try
+            {
+                doc.Regenerate();
+            }
+            catch (Exception)
+            {
+                // Regenerate o'tmasa ham davom etamiz.
+            }
+
+            // Filtr hamma qatorni yashirsa, filtrsiz qoldiramiz.
+            if (Rows(schedule) == 0)
+            {
+                try
+                {
+                    definition.ClearFilters();
+                    doc.Regenerate();
+                }
+                catch (Exception)
+                {
+                    // Filtr olib tashlanmadi.
                 }
             }
 
@@ -748,6 +772,19 @@ namespace ArchHelper.Commands
             }
 
             return null;
+        }
+
+        /// <summary>Jadvaldagi ma'lumot qatorlari soni.</summary>
+        private static int Rows(ViewSchedule schedule)
+        {
+            try
+            {
+                return schedule.GetTableData().GetSectionData(SectionType.Body).NumberOfRows;
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
         }
 
         private static void Display(ScheduleField? field, ScheduleFieldDisplayType display)
