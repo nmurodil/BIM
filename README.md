@@ -85,7 +85,7 @@ parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
 ## Eshik va derazalar jadvali
 
 `Jadvallar` > `Eshik va derazalar jadvali` **bitta** Revit jadvalini yasaydi:
-`BIM jadvallari - Eshik va derazalar`. Bu multi-kategoriya jadvali: tepada
+`BIM jadvallari - Mavjud eshik va romlar`. Bu multi-kategoriya jadvali: tepada
 `Eshik bloklari`, pastda `Deraza bloklari` bo'limi turadi.
 
 Ustunlar: `№`, `Material`, `Nomlanishi`, `Soni`, `m² 1 dona`, `Eslatma, m²`.

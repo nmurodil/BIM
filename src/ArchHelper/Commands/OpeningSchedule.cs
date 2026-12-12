@@ -33,6 +33,12 @@ namespace ArchHelper.Commands
 
         private const string GroupName = "BIM";
 
+        /// <summary>Kenglik parametrining nomlari.</summary>
+        private static readonly string[] WidthNames = { "Ширина", "Width" };
+
+        /// <summary>Balandlik parametrining nomlari.</summary>
+        private static readonly string[] HeightNames = { "Высота", "Height" };
+
         private sealed class Item
         {
             public Item(string name, string guid, ForgeTypeId spec, bool isType)
@@ -208,8 +214,24 @@ namespace ArchHelper.Commands
         {
             foreach (Element element in All(doc))
             {
-                double width = Length(element, new[] { "Ширина", "Width" }, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
-                double height = Length(element, new[] { "Высота", "Height" }, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
+                double width = Length(element, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
+                double height = Length(element, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
+
+                // Eshik va derazada o'lcham ko'pincha tur parametrida turadi.
+                ElementType? type = doc.GetElement(element.GetTypeId()) as ElementType;
+
+                if (type is not null)
+                {
+                    if (width <= 0)
+                    {
+                        width = Length(type, WidthNames, BuiltInParameter.GENERIC_WIDTH, BuiltInParameter.DOOR_WIDTH);
+                    }
+
+                    if (height <= 0)
+                    {
+                        height = Length(type, HeightNames, BuiltInParameter.GENERIC_HEIGHT, BuiltInParameter.DOOR_HEIGHT);
+                    }
+                }
 
                 if (width <= 0 || height <= 0)
                 {
@@ -388,12 +410,13 @@ namespace ArchHelper.Commands
     /// </summary>
     internal static class OpeningScheduleWriter
     {
-        /// <summary>Jadval nomi.</summary>
-        public const string ScheduleName = "BIM jadvallari - Eshik va derazalar";
+        /// <summary>Jadval nomi: sarlavhada "Mavjud eshik va romlar" yoziladi.</summary>
+        public const string ScheduleName = "BIM jadvallari - Mavjud eshik va romlar";
 
-        /// <summary>Eski ikki jadvalning nomlari.</summary>
+        /// <summary>Eski jadval nomlari: yangisi yasalganda o'chiriladi.</summary>
         private static readonly string[] OldNames =
         {
+            "BIM jadvallari - Eshik va derazalar",
             "BIM jadvallari - Eshik bloklari",
             "BIM jadvallari - Deraza bloklari",
         };
@@ -465,30 +488,21 @@ namespace ArchHelper.Commands
             definition.ShowHeaders = true;
             definition.ShowGrandTotal = false;
 
-            Element? sample = OpeningParams.All(doc).FirstOrDefault();
+            ScheduleField? kind = AddNamed(doc, definition, OpeningParams.Kind, "Turi");
 
-            ScheduleField? kind = AddText(definition, sample, OpeningParams.Kind, "Turi");
+            ScheduleField? mark = AddParameter(doc, definition, BuiltInParameter.ALL_MODEL_TYPE_MARK, "№")
+                                  ?? AddParameter(doc, definition, BuiltInParameter.ELEM_TYPE_PARAM, "№");
 
-            ScheduleField? mark = AddType(definition, sample, BuiltInParameter.ALL_MODEL_TYPE_MARK, "№")
-                                  ?? AddType(definition, sample, BuiltInParameter.ELEM_TYPE_PARAM, "№");
+            ScheduleField? material = AddNamed(doc, definition, OpeningParams.Material, "Material");
 
-            ScheduleField? material = AddText(definition, sample, OpeningParams.Material, "Material");
+            ScheduleField? title = AddParameter(doc, definition, BuiltInParameter.ELEM_FAMILY_AND_TYPE_PARAM, "Nomlanishi")
+                                   ?? AddParameter(doc, definition, BuiltInParameter.ELEM_TYPE_PARAM, "Nomlanishi");
 
-            ScheduleField? title = AddType(definition, sample, BuiltInParameter.ELEM_FAMILY_AND_TYPE_PARAM, "Nomlanishi")
-                                   ?? AddType(definition, sample, BuiltInParameter.ELEM_TYPE_PARAM, "Nomlanishi");
+            AddCount(doc, definition);
 
-            try
-            {
-                ScheduleField count = definition.AddField(ScheduleFieldType.Count);
-                count.ColumnHeading = "Soni";
-            }
-            catch (Exception)
-            {
-                // Soni ustuni qo'shilmadi.
-            }
-
-            Display(AddText(definition, sample, OpeningParams.UnitArea, "m² 1 dona"), ScheduleFieldDisplayType.Min);
-            Display(AddText(definition, sample, OpeningParams.TotalArea, "Eslatma, m²"), ScheduleFieldDisplayType.Totals);
+            // Ustunlar tartibi rasmdagidek: Soni, m² 1 dona, Eslatma (jami maydon).
+            Display(AddNamed(doc, definition, OpeningParams.UnitArea, "m² 1 dona"), ScheduleFieldDisplayType.Min);
+            Display(AddNamed(doc, definition, OpeningParams.TotalArea, "Eslatma, m²"), ScheduleFieldDisplayType.Totals);
 
             // Guruhlash: avval bo'lim (eshik/deraza), keyin markirovka tiporazmer.
             Sort(definition, kind, ScheduleSortOrder.Descending, showHeader: true);
@@ -553,41 +567,95 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Umumiy parametr ustuni (ular har doim nusxa parametri bo'ladi).</summary>
-        private static ScheduleField? AddText(ScheduleDefinition definition, Element? sample, string name, string heading)
+        /// <summary>Umumiy parametr ustuni: nomi bo'yicha qidiriladi.</summary>
+        private static ScheduleField? AddNamed(Document doc, ScheduleDefinition definition, string name, string heading)
         {
-            Parameter? parameter = sample?.LookupParameter(name);
-            return parameter is null ? null : Add(definition, parameter.Id, heading, flexible: false);
+            foreach (SchedulableField candidate in definition.GetSchedulableFields())
+            {
+                string candidateName;
+
+                try
+                {
+                    candidateName = candidate.GetName(doc);
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(candidateName, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                ScheduleField? field = Add(definition, candidate, heading);
+                if (field is not null)
+                {
+                    return field;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>Tur parametri ustuni (markirovka tiporazmer, nomlanishi).</summary>
-        private static ScheduleField? AddType(ScheduleDefinition definition, Element? sample, BuiltInParameter builtIn, string heading)
+        private static ScheduleField? AddParameter(
+            Document doc,
+            ScheduleDefinition definition,
+            BuiltInParameter parameter,
+            string heading)
         {
-            Parameter? parameter = sample?.get_Parameter(builtIn);
-            return parameter is null ? null : Add(definition, parameter.Id, heading, flexible: true);
+            ElementId id = new ElementId(parameter);
+
+            foreach (SchedulableField candidate in definition.GetSchedulableFields())
+            {
+                if (candidate.ParameterId != id)
+                {
+                    continue;
+                }
+
+                ScheduleField? field = Add(definition, candidate, heading);
+                if (field is not null)
+                {
+                    return field;
+                }
+            }
+
+            return Add(definition, id, heading);
         }
 
-        private static ScheduleField? Add(ScheduleDefinition definition, ElementId parameterId, string heading, bool flexible)
+        /// <summary>"Soni" ustuni.</summary>
+        private static void AddCount(Document doc, ScheduleDefinition definition)
+        {
+            foreach (SchedulableField candidate in definition.GetSchedulableFields())
+            {
+                if (candidate.FieldType != ScheduleFieldType.Count)
+                {
+                    continue;
+                }
+
+                if (Add(definition, candidate, "Soni") is not null)
+                {
+                    return;
+                }
+            }
+
+            try
+            {
+                ScheduleField count = definition.AddField(ScheduleFieldType.Count);
+                count.ColumnHeading = "Soni";
+            }
+            catch (Exception)
+            {
+                // Soni ustuni qo'shilmadi.
+            }
+        }
+
+        private static ScheduleField? Add(ScheduleDefinition definition, SchedulableField candidate, string heading)
         {
             try
             {
-                ScheduleField field = definition.AddField(ScheduleFieldType.Instance, parameterId);
-                field.ColumnHeading = heading;
-                return field;
-            }
-            catch (Exception)
-            {
-                // Ba'zi parametrlar tur parametri bo'ladi.
-            }
-
-            if (!flexible)
-            {
-                return null;
-            }
-
-            try
-            {
-                ScheduleField field = definition.AddField(ScheduleFieldType.ElementType, parameterId);
+                ScheduleField field = definition.AddField(candidate);
                 field.ColumnHeading = heading;
                 return field;
             }
@@ -595,6 +663,25 @@ namespace ArchHelper.Commands
             {
                 return null;
             }
+        }
+
+        private static ScheduleField? Add(ScheduleDefinition definition, ElementId parameterId, string heading)
+        {
+            foreach (ScheduleFieldType type in new[] { ScheduleFieldType.ElementType, ScheduleFieldType.Instance })
+            {
+                try
+                {
+                    ScheduleField field = definition.AddField(type, parameterId);
+                    field.ColumnHeading = heading;
+                    return field;
+                }
+                catch (Exception)
+                {
+                    // Keyingi turdagi maydon sinaladi.
+                }
+            }
+
+            return null;
         }
 
         private static void Display(ScheduleField? field, ScheduleFieldDisplayType display)
