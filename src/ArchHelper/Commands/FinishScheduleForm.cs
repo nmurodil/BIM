@@ -147,14 +147,16 @@ namespace ArchHelper.Commands
             _grid.EditMode = DataGridViewEditMode.EditOnEnter;
 
             AddColumn(_grid, "Number", "№ пом.", 70, true, 60);
-            AddColumn(_grid, "Name", "Наименование", 240, true, 150);
-            AddColumn(_grid, "Level", "Этаж", 110, true, 80);
-            AddColumn(_grid, "Ceiling", "Потолок", 130, false, 90);
-            AddColumn(_grid, "Wall", "Стены", 130, false, 90);
-            AddColumn(_grid, "Floor", "Пол", 130, false, 90);
+            AddColumn(_grid, "Name", "Наименование", 220, true, 150);
+            AddColumn(_grid, "Level", "Этаж", 100, true, 80);
+            AddColumn(_grid, "Ceiling", "Потолок", 120, false, 90);
             AddColumn(_grid, "CeilingArea", "S потолка, м²", 100, true, 80);
+            AddColumn(_grid, "Wall", "Стены", 120, false, 90);
             AddColumn(_grid, "WallArea", "S стен, м²", 100, true, 80);
+            AddColumn(_grid, "Floor", "Пол", 120, false, 90);
             AddColumn(_grid, "FloorArea", "S пола, м²", 100, true, 80);
+            AddColumn(_grid, "Plintus", "Плинтус, м", 90, true, 70);
+            AddColumn(_grid, "Otkos", "Откос, м", 90, true, 70);
             AddColumn(_grid, "Height", "H, м", 70, true, 60);
 
             _summaryGrid.Dock = DockStyle.Fill;
@@ -323,11 +325,13 @@ namespace ArchHelper.Commands
                     row.Name,
                     row.Level,
                     row.CeilingFinish,
-                    row.WallFinish,
-                    row.FloorFinish,
                     Number(row.CeilingArea),
+                    row.WallFinish,
                     Number(row.WallArea),
+                    row.FloorFinish,
                     Number(row.FloorArea),
+                    Number(row.PlintusLength),
+                    Number(row.OtkosLength),
                     row.Height.ToString("0.00", CultureInfo.CurrentCulture));
 
                 _grid.Rows[index].Tag = row;
@@ -411,7 +415,7 @@ namespace ArchHelper.Commands
             }
 
             StringBuilder text = new StringBuilder();
-            text.AppendLine("№ пом.;Наименование;Этаж;Потолок;Стены;Пол;S потолка, м²;S стен, м²;S пола, м²;H, м");
+            text.AppendLine("№ пом.;Наименование;Этаж;Потолок;S потолка, м²;Стены;S стен, м²;Пол;S пола, м²;Плинтус, м;Откос, м;H, м");
 
             foreach (FinishRow row in _rows)
             {
@@ -420,11 +424,13 @@ namespace ArchHelper.Commands
                     row.Name,
                     row.Level,
                     Finish(row.CeilingFinish),
-                    Finish(row.WallFinish),
-                    Finish(row.FloorFinish),
                     Number(row.CeilingArea),
+                    Finish(row.WallFinish),
                     Number(row.WallArea),
+                    Finish(row.FloorFinish),
                     Number(row.FloorArea),
+                    Number(row.PlintusLength),
+                    Number(row.OtkosLength),
                     row.Height.ToString("0.00", CultureInfo.CurrentCulture)));
             }
 

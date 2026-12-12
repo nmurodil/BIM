@@ -9,7 +9,7 @@ namespace ArchHelper.Commands
 {
     /// <summary>
     /// Ichki pardozlash jadvali (ведомость отделки помещений).
-    /// Xonalar o'qiladi, oyna ochiladi va jadval "Ichki pardozlash" sheetiga chiziladi.
+    /// Xonalar o'qiladi, oyna ochiladi va jadval "Ichki pardozlash" sheetiga qo'yiladi.
     /// Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.
     /// </summary>
     [Transaction(TransactionMode.Manual)]
@@ -43,7 +43,7 @@ namespace ArchHelper.Commands
 
             ViewSheet? sheet;
             text += (text.Length > 0 ? "\n\n" : string.Empty) +
-                    FinishSheetWriter.Update(doc, rows, out sheet);
+                    FinishScheduleWriter.Update(doc, rows, out sheet);
 
             // Model o'zgarganda jadval o'zi yangilanadi.
             FinishTableSync.Hook(commandData.Application);

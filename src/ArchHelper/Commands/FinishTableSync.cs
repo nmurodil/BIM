@@ -94,12 +94,12 @@ namespace ArchHelper.Commands
             _busy = true;
             try
             {
-                if (!FinishSheetWriter.HasTable(doc))
+                if (!FinishScheduleWriter.HasSchedule(doc))
                 {
                     return;
                 }
 
-                FinishSheetWriter.Update(doc, FinishScheduleData.Collect(doc), out _);
+                FinishScheduleWriter.Update(doc, FinishScheduleData.Collect(doc), out _);
             }
             catch (Exception)
             {

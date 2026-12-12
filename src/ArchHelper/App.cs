@@ -95,9 +95,9 @@ namespace ArchHelper
                 "ArchHelper.Commands.FinishScheduleCommand")
             {
                 ToolTip = "Ichki pardozlash jadvalini tuzadi va uni yangi \"Ichki pardozlash\" sheetiga qo'yadi.",
-                LongDescription = "Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.\n" +
-                    "Pardoz kodlarini jadvalda o'zgartirib, xona parametrlariga yozish mumkin.\n" +
-                    "Jadval \"Ichki pardozlash\" sheetiga chiqadi va bino o'zgarganda o'zi yangilanadi.",
+                LongDescription = "Ustunlar: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos.\n" +
+                    "Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.\n" +
+                    "Jadval Revit jadvali bo'lib \"Ichki pardozlash\" sheetiga chiqadi va bino o'zgarganda o'zi yangilanadi.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             };

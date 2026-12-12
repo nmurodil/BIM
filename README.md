@@ -44,11 +44,11 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 
 `Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi, oynani ochadi va
 jadvalni yangi **`Ichki pardozlash`** sheetiga chiqaradi. Sheet bo'lmasa, plugin o'zi
-yaratadi. Jadval `Ichki pardozlash jadvali` chizmasida (drafting view) turadi va
-sheetga shu chizma qo'yiladi. Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
+yaratadi. Jadval — Revit ning o'z jadvali (schedule), nomi `Ichki pardozlash ishlari`.
+Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
 
-Har xona uchun ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `Стены`, `Пол`,
-`S потолка, м²`, `S стен, м²`, `S пола, м²`, `H, м`.
+Oynadagi ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `S потолка, м²`,
+`Стены`, `S стен, м²`, `Пол`, `S пола, м²`, `Плинтус, м`, `Откос, м`, `H, м`.
 
 - **Pol va shift maydoni** — xona maydoni (`Area`).
 - **Devor maydoni** — xona perimetri x xona balandligi, undan eshik va deraza
@@ -62,41 +62,40 @@ Parametr bo'sh bo'lsa `—` turadi.
 Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 `Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
 
+- **Plintus uzunligi** — perimetr minus eshik kengliklari.
+- **Otkos uzunligi** — har teshik uchun `2 x balandlik + kenglik`.
+
 ### Sheetga chiqadigan jadval
 
-Sheetdagi jadval sarlavhasi `Ichki pardozlash ishlari`. Guruhlar va ustunlar:
+Sheetdagi jadval — Revit ning o'z jadvali. Ustunlar tartibi:
 
-| Guruh | Ustunlar |
+| Ustun | Ma'nosi |
 |---|---|
-| — | `№`, `Nomi/ishi` |
-| `Shift m²` | `Maydon m²`, `Ustunlar orasidagi suvoq/bo'yalgan`, `Gipsokarton`, `Kraxmalovka`, `Boshqa` |
-| `Devor yoki parda devor m²` | `Suvoq`, `Bo'yalgan`, `Gipsokarton`, `Keramik plitka`, `Devor/ustun gipsokarton h=1500mm`, `Boshqa` |
-| `Pol m²` | `Keramik plitka`, `Relin`, `Keramogranit`, `Kachuyuk`, `Baton`, `Boshqa` |
-| `Plintus m` | `Plintus keramik plitka h=100mm`, `Plintus PVX h=100mm`, `Plintus keramogranit h=100mm` |
-| `Otkos m` | `Deraza/eshik ochilish atrofi` |
+| `№` | xona raqami |
+| `Xona` | xona nomi |
+| `Devor` | devor pardoz kodi |
+| `Devor yuzasi, m²` | devor maydoni |
+| `Pol` | pol pardoz kodi |
+| `Pol yuzasi, m²` | pol maydoni |
+| `Plintus, m` | plintus uzunligi |
+| `Otkos, m` | otkos uzunligi |
 
-Pastda `Jami` satri turadi. Bo'sh katak 0 emas, bo'sh qoladi: maydon faqat shu
-pardoz turi bo'lsa yoziladi.
+Pastda `Jami` satri turadi: son ustunlari yig'iladi.
 
-Ustun qaysi pardoz kodiga tushishi kod matnidan aniqlanadi (rus, o'zbek, ingliz):
-`керам`/`keramik`/`плитк` -> keramik plitka, `керамогранит` -> keramogranit,
-`гипсокартон`/`гкл` -> gipsokarton, `штукатур`/`шпакл` -> suvoq, `окрас`/`краск` ->
-bo'yalgan, `релин`/`линолеум` -> relin, `бетон` -> baton, `каучук` -> kachuyuk,
-`крахмал` -> kraxmalovka. Kod tanilmasa maydon `Boshqa` ustuniga tushadi.
-
-- **Plintus uzunligi** — perimetr minus eshik kengliklari. Pol pardoziga qarab
-  keramik, PVX yoki keramogranit ustuniga yoziladi.
-- **Otkos uzunligi** — har teshik uchun `2 x balandlik + kenglik`.
+Qiymatlar xona parametrlariga yoziladi: `BIM Devor`, `BIM Devor yuzasi`, `BIM Pol`,
+`BIM Pol yuzasi`, `BIM Plintus`, `BIM Otkos`. Parametrlar birinchi bosishda o'zi
+qo'shiladi (umumiy parametr fayli `%APPDATA%\Autodesk\BIM\shared-parameters.txt`).
+Jadval shu parametrlardan o'qiydi.
 
 ### Jadval o'zi yangilanadi
 
-Bino o'zgarsa (xona, devor, eshik, deraza) plugin jadvalni qayta chizadi:
-o'zgarishlar tugagach 2 soniya kutadi, keyin yangilaydi. Shu plugin o'zining
-tranzaksiyalari jadvalni qayta chizmaydi, shuning uchun halqa hosil bo'lmaydi.
-Jadval mazmuni o'zgarmagan bo'lsa, qayta chizilmaydi.
+Bino o'zgarsa (xona, devor, eshik, deraza) plugin xona parametrlarini yangilaydi:
+o'zgarishlar tugagach 2 soniya kutadi, keyin qiymatlarni yozadi. Revit jadvali
+parametrlardan o'qiydi, shuning uchun jadval o'zi yangilanadi. Shu pluginning
+tranzaksiyalari yangilanishni qo'zg'atmaydi, shuning uchun halqa hosil bo'lmaydi.
 
-Jadval chizmasini o'chirmang: u bo'lmasa yangilanish ishlamaydi. Sheetni
-o'chirsangiz, tugma bosilganda yangi sheet yaratiladi.
+Jadvalni o'chirmang: u bo'lmasa yangilanish ishlamaydi. Sheetni o'chirsangiz,
+tugma bosilganda yangi sheet yaratiladi.
 
 Tugmalar:
 
