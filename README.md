@@ -12,8 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
-| `Eshik va deraza` | Eshik va derazalarni **o'lchami bo'yicha markalaydi**: bir xil o'lchamdagi elementlar bir xil marka oladi (`D1`, `D2` ... / `Ok1`, `Ok2` ...). Faol planda teglar qo'yiladi va jadval ko'rsatiladi |
-| `Ichki pardozlash` | Xonalar bo'yicha **ichki pardozlash jadvalini** tuzadi va `Ichki pardozlash` sheetiga qo'yadi; bino o'zgarsa jadval o'zi yangilanadi |
+| `Ichki pardozlash` | Xonalar bo'yicha **ichki pardozlash jadvalini** oynada ko'rsatadi: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos, eshik va deraza markalari |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -42,13 +41,13 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 
 ## Ichki pardozlash jadvali
 
-`Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi, oynani ochadi va
-jadvalni yangi **`Ichki pardozlash`** sheetiga chiqaradi. Sheet bo'lmasa, plugin o'zi
-yaratadi. Jadval — Revit ning o'z jadvali (schedule), nomi `Ichki pardozlash ishlari`.
+`Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi va jadvalni **oynada**
+ko'rsatadi. Revit jadvali (schedule) yasalmaydi: kerak bo'lsa o'zingiz tuzasiz.
 Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
 
 Oynadagi ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `S потолка, м²`,
-`Стены`, `S стен, м²`, `Пол`, `S пола, м²`, `Плинтус, м`, `Откос, м`, `H, м`.
+`Стены`, `S стен, м²`, `Пол`, `S пола, м²`, `Плинтус, м`, `Откос, м`,
+`Двери (марка)`, `Окна (марка)`, `H, м`.
 
 - **Pol va shift maydoni** — xona maydoni (`Area`).
 - **Devor maydoni** — xona perimetri x xona balandligi, undan eshik va deraza
@@ -58,44 +57,18 @@ element chegarasi (bounding box) ishlatiladi.
 - **Pardoz kodlari** xona parametrlaridan o'qiladi: `Отделка потолка`, `Отделка стен`,
 `Отделка пола` (inglizcha `Ceiling Finish`, `Wall Finish`, `Floor Finish` ham sinaladi).
 Parametr bo'sh bo'lsa `—` turadi.
+- **Plintus uzunligi** — perimetr minus eshik kengliklari.
+- **Otkos uzunligi** — har teshik uchun `2 x balandlik + kenglik`.
 
 Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 `Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
 
-- **Plintus uzunligi** — perimetr minus eshik kengliklari.
-- **Otkos uzunligi** — har teshik uchun `2 x balandlik + kenglik`.
+### Markalar
 
-### Sheetga chiqadigan jadval
-
-Sheetdagi jadval — Revit ning o'z jadvali. Ustunlar tartibi:
-
-| Ustun | Ma'nosi |
-|---|---|
-| `№` | xona raqami |
-| `Xona` | xona nomi |
-| `Devor` | devor pardoz kodi |
-| `Devor yuzasi, m²` | devor maydoni |
-| `Pol` | pol pardoz kodi |
-| `Pol yuzasi, m²` | pol maydoni |
-| `Plintus, m` | plintus uzunligi |
-| `Otkos, m` | otkos uzunligi |
-
-Pastda `Jami` satri turadi: son ustunlari yig'iladi.
-
-Qiymatlar xona parametrlariga yoziladi: `BIM Devor`, `BIM Devor yuzasi`, `BIM Pol`,
-`BIM Pol yuzasi`, `BIM Plintus`, `BIM Otkos`. Parametrlar birinchi bosishda o'zi
-qo'shiladi (umumiy parametr fayli `%APPDATA%\Autodesk\BIM\shared-parameters.txt`).
-Jadval shu parametrlardan o'qiydi.
-
-### Jadval o'zi yangilanadi
-
-Bino o'zgarsa (xona, devor, eshik, deraza) plugin xona parametrlarini yangilaydi:
-o'zgarishlar tugagach 2 soniya kutadi, keyin qiymatlarni yozadi. Revit jadvali
-parametrlardan o'qiydi, shuning uchun jadval o'zi yangilanadi. Shu pluginning
-tranzaksiyalari yangilanishni qo'zg'atmaydi, shuning uchun halqa hosil bo'lmaydi.
-
-Jadvalni o'chirmang: u bo'lmasa yangilanish ishlamaydi. Sheetni o'chirsangiz,
-tugma bosilganda yangi sheet yaratiladi.
+Eshik va deraza markalarini modelda **o'zingiz** qo'yasiz (teg yoki `Марка` parametri).
+Plugin markani `Марка`, `Mark`, `Marka` parametridan o'qiydi va xona satriga yozadi:
+`Двери (марка)` va `Окна (марка)`. Markalar tartib bilan chiqadi: `D1, D2, D10`.
+Plugin o'zi marka qo'ymaydi va teg joylashtirmaydi.
 
 Tugmalar:
 
@@ -218,7 +191,7 @@ Build tugagach DLL va `.addin` fayl avtomatik shu papkaga ko'chiriladi:
 
 1. Revit 2027 ni qayta ishga tushiring.
 2. Lentada (ribbon) **BIM** tabini toping.
-3. `Kutubxona`, `Sheets PDF` yoki `Eshik va deraza` tugmasini bosing.
+3. `Kutubxona`, `Sheets PDF` yoki `Ichki pardozlash` tugmasini bosing.
 
 ## O'chirish
 

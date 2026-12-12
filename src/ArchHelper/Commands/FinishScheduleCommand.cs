@@ -9,7 +9,8 @@ namespace ArchHelper.Commands
 {
     /// <summary>
     /// Ichki pardozlash jadvali (ведомость отделки помещений).
-    /// Xonalar o'qiladi, oyna ochiladi va jadval "Ichki pardozlash" sheetiga qo'yiladi.
+    /// Xonalar o'qiladi va jadval oynada ko'rsatiladi. Revit jadvali (schedule) yasalmaydi.
+    /// Eshik va deraza markalarini foydalanuvchi o'zi qo'yadi; plugin o'sha markalarni o'qiydi.
     /// Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.
     /// </summary>
     [Transaction(TransactionMode.Manual)]
@@ -39,28 +40,11 @@ namespace ArchHelper.Commands
                 writeBack = form.ShowDialog() == System.Windows.Forms.DialogResult.OK && form.WriteBack;
             }
 
-            string text = writeBack ? WriteBack(doc, rows) : string.Empty;
-
-            ViewSheet? sheet;
-            text += (text.Length > 0 ? "\n\n" : string.Empty) +
-                    FinishScheduleWriter.Update(doc, rows, out sheet);
-
-            // Model o'zgarganda jadval o'zi yangilanadi.
-            FinishTableSync.Hook(commandData.Application);
-
-            if (sheet is not null)
+            if (writeBack)
             {
-                try
-                {
-                    commandData.Application.ActiveUIDocument!.ActiveView = sheet;
-                }
-                catch (Exception)
-                {
-                    // Faol ko'rinishni almashtirib bo'lmadi; sheet baribir loyihada turadi.
-                }
+                TaskDialog.Show("BIM - Ichki pardozlash", WriteBack(doc, rows));
             }
 
-            TaskDialog.Show("BIM - Ichki pardozlash", text);
             return Result.Succeeded;
         }
 

@@ -45,6 +45,10 @@ namespace ArchHelper.Commands
                 double plintus = perimeter;
                 double otkos = 0;
 
+                // Markalarni foydalanuvchi o'zi qo'yadi; plugin ularni o'qiydi.
+                List<string> doorMarks = new List<string>();
+                List<string> windowMarks = new List<string>();
+
                 foreach (ElementId wallId in walls)
                 {
                     if (!openings.TryGetValue(wallId, out List<OpeningInfo>? list))
@@ -56,6 +60,11 @@ namespace ArchHelper.Commands
                     {
                         holes += opening.Area;
                         otkos += (2 * opening.Height) + opening.Width;
+
+                        if (!string.IsNullOrEmpty(opening.Mark))
+                        {
+                            (opening.IsDoor ? doorMarks : windowMarks).Add(opening.Mark);
+                        }
 
                         if (opening.IsDoor)
                         {
@@ -83,6 +92,8 @@ namespace ArchHelper.Commands
                     Height = height * 0.3048,
                     PlintusLength = Math.Max(0, plintus) * 0.3048,
                     OtkosLength = otkos * 0.3048,
+                    DoorMarks = JoinMarks(doorMarks),
+                    WindowMarks = JoinMarks(windowMarks),
                 });
             }
 
@@ -300,6 +311,8 @@ namespace ArchHelper.Commands
                     }
 
                     OpeningInfo opening = OpeningSize(doc, element, isDoor);
+                    opening.Mark = Mark(element, doc.GetElement(element.GetTypeId()));
+
                     if (opening.Area <= 0)
                     {
                         continue;
@@ -409,9 +422,58 @@ namespace ArchHelper.Commands
             return 0;
         }
 
+        /// <summary>Element markasi: "Марка" yoki "Mark" parametri. Bo'sh bo'lsa bo'sh satr.</summary>
+        private static string Mark(Element element, Element? type)
+        {
+            foreach (Element candidate in type is null ? new[] { element } : new[] { element, type })
+            {
+                foreach (string name in new[] { "Марка", "Mark", "Marka", "Маркировка" })
+                {
+                    string value = Text(candidate.LookupParameter(name));
+                    if (value.Length > 0)
+                    {
+                        return value.Trim();
+                    }
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>Markalarni tartib bilan birlashtiradi: D1, D2, D10.</summary>
+        private static string JoinMarks(List<string> marks)
+        {
+            return string.Join(", ", marks
+                .Where(mark => mark.Length > 0)
+                .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(mark => MarkPrefix(mark), StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(mark => MarkNumber(mark))
+                .ThenBy(mark => mark, StringComparer.CurrentCultureIgnoreCase));
+        }
+
+        private static string MarkPrefix(string mark)
+        {
+            int index = 0;
+            while (index < mark.Length && !char.IsDigit(mark[index]))
+            {
+                index++;
+            }
+
+            return mark.Substring(0, index).Trim();
+        }
+
+        private static int MarkNumber(string mark)
+        {
+            string digits = new string(mark.Where(char.IsDigit).ToArray());
+            return int.TryParse(digits, out int value) ? value : 0;
+        }
+
         private struct OpeningInfo
         {
             public double Width { get; set; }
+
+            /// <summary>Modeldagi marka (Марка).</summary>
+            public string Mark { get; set; }
 
             public double Height { get; set; }
 

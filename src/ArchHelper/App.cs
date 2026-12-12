@@ -74,30 +74,17 @@ namespace ArchHelper
 
             RibbonPanel markPanel = application.CreateRibbonPanel(TabName, "Markirovka");
 
-            PushButtonData markDoorsWindows = new PushButtonData(
-                "ArchHelperMarkDoorsWindows",
-                "Eshik va\nderaza",
-                assemblyPath,
-                "ArchHelper.Commands.MarkDoorsWindowsCommand")
-            {
-                ToolTip = "Eshik va derazalarni o'lchami bo'yicha markalaydi (D1, D2 ... / Ok1, Ok2 ...). Faol planda teglar qo'yiladi va jadval ko'rsatiladi.",
-                LongDescription = "Bir xil tiporazmerdagi eshiklar bir xil marka oladi.\n" +
-                    "Marka \"Mark\" (Марка) parametriga yoziladi.",
-                Image = RibbonIcons.Mark(16),
-                LargeImage = RibbonIcons.Mark(32),
-            };
-            markPanel.AddItem(markDoorsWindows);
-
             PushButtonData finishSchedule = new PushButtonData(
                 "ArchHelperFinishSchedule",
                 "Ichki\npardozlash",
                 assemblyPath,
                 "ArchHelper.Commands.FinishScheduleCommand")
             {
-                ToolTip = "Ichki pardozlash jadvalini tuzadi va uni yangi \"Ichki pardozlash\" sheetiga qo'yadi.",
-                LongDescription = "Ustunlar: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos.\n" +
+                ToolTip = "Ichki pardozlash jadvalini oynada ko'rsatadi: devor, devor yuzasi, pol, pol yuzasi, plintus, otkos.",
+                LongDescription = "Ustunlar: xona, devor, devor yuzasi, pol, pol yuzasi, plintus, otkos, eshik va deraza markalari.\n" +
                     "Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.\n" +
-                    "Jadval Revit jadvali bo'lib \"Ichki pardozlash\" sheetiga chiqadi va bino o'zgarganda o'zi yangilanadi.",
+                    "Eshik va deraza markalarini o'zingiz qo'yasiz; jadval o'sha markalar bo'yicha tartiblanadi.\n" +
+                    "Revit jadvali (schedule) yasalmaydi: kerak bo'lsa o'zingiz tuzasiz.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             };
