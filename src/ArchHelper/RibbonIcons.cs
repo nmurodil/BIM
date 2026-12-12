@@ -34,6 +34,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintMark));
         }
 
+        /// <summary>Ichki pardozlash: devor va pardoz qatlamlari.</summary>
+        public static ImageSource Finish(int size)
+        {
+            return ToSource(Paint(size, PaintFinish));
+        }
+
         /// <summary>Papka belgisi. main = true — asosiy (yuqori) papka.</summary>
         public static Bitmap Folder(int size, bool main)
         {
@@ -119,6 +125,38 @@ namespace ArchHelper
                 {
                     graphics.DrawString("PDF", font, white, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit), format);
                 }
+            }
+        }
+
+        private static void PaintFinish(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            // Devor
+            using (SolidBrush wall = new SolidBrush(DColor.FromArgb(226, 230, 236)))
+            using (Pen border = new Pen(DColor.FromArgb(150, 160, 175), Math.Max(1F, unit)))
+            {
+                RectangleF body = Round(6 * unit, 5 * unit, 20 * unit, 24 * unit);
+                graphics.FillRectangle(wall, body);
+                graphics.DrawRectangle(border, body.X, body.Y, body.Width, body.Height);
+            }
+
+            // Pardoz qatlamlari: pol, devor, shift
+            using (SolidBrush floor = new SolidBrush(DColor.FromArgb(196, 148, 96)))
+            using (SolidBrush wallPaint = new SolidBrush(DColor.FromArgb(120, 160, 205)))
+            using (SolidBrush ceiling = new SolidBrush(DColor.FromArgb(240, 240, 240)))
+            {
+                graphics.FillRectangle(floor, Round(6 * unit, 25 * unit, 20 * unit, 4 * unit));
+                graphics.FillRectangle(wallPaint, Round(6 * unit, 9 * unit, 20 * unit, 15 * unit));
+                graphics.FillRectangle(ceiling, Round(6 * unit, 5 * unit, 20 * unit, 4 * unit));
+            }
+
+            // Rolik izlari
+            using (SolidBrush stripe = new SolidBrush(DColor.FromArgb(150, 190, 230)))
+            {
+                graphics.FillRectangle(stripe, Round(9 * unit, 12 * unit, 14 * unit, unit * 1.6F));
+                graphics.FillRectangle(stripe, Round(9 * unit, 16 * unit, 14 * unit, unit * 1.6F));
+                graphics.FillRectangle(stripe, Round(9 * unit, 20 * unit, 14 * unit, unit * 1.6F));
             }
         }
 

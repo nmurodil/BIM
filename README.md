@@ -13,6 +13,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 | `Eshik va deraza` | Eshik va derazalarni **o'lchami bo'yicha markalaydi**: bir xil o'lchamdagi elementlar bir xil marka oladi (`D1`, `D2` ... / `Ok1`, `Ok2` ...). Faol planda teglar qo'yiladi va jadval ko'rsatiladi |
+| `Ichki pardozlash` | Xonalar bo'yicha **ichki pardozlash jadvalini** tuzadi: pol, devor va shift maydoni, pardoz kodlari va xulosa |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -38,6 +39,36 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 - `PaperFormat = Default` — har sheet o'z varaq o'lchamida chiqadi.
 - `HideCropBoundaries`, `HideScopeBoxes`, `HideReferencePlane`, `HideUnreferencedViewTags` — sheetda ko'rinmas chiziqlar PDF ga tushmaydi.
 - `ColorDepth = Color` — rangli chiqarish. Oq-qora kerak bo'lsa `GrayScale` qiling.
+
+## Ichki pardozlash jadvali
+
+`Ichki pardozlash` tugmasi loyihadagi barcha xonalarni o'qiydi va jadval chiqaradi.
+Oyna ikki varaqdan turadi: `Xonalar` va `Xulosa`.
+
+Har xona uchun ustunlar: `№ пом.`, `Наименование`, `Этаж`, `Потолок`, `Стены`, `Пол`,
+`S потолка, м²`, `S стен, м²`, `S пола, м²`, `H, м`.
+
+- **Pol va shift maydoni** — xona maydoni (`Area`).
+- **Devor maydoni** — xona perimetri x xona balandligi, undan eshik va deraza
+teshiklari ayiriladi. Perimetr pardoz yuzasi (`Finish`) bo'yicha olinadi.
+- **Balandlik** — xonaning yuqori chegarasi darajasi minus pol darajasi; topilmasa
+element chegarasi (bounding box) ishlatiladi.
+- **Pardoz kodlari** xona parametrlaridan o'qiladi: `Отделка потолка`, `Отделка стен`,
+`Отделка пола` (inglizcha `Ceiling Finish`, `Wall Finish`, `Floor Finish` ham sinaladi).
+Parametr bo'sh bo'lsa `—` turadi.
+
+Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
+`Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
+
+Tugmalar:
+
+- `CSV ga saqlash` — xonalar jadvali va xulosa bitta CSV faylga yoziladi.
+- `Modelga yozish` — kiritilgan kodlar xona parametrlariga qaytariladi.
+- `Yopish` — hech narsa yozilmaydi.
+
+`Xulosa` varaqida har pardoz turi bo'yicha maydon yig'iladi:
+`Отделка`, `Элемент` (Потолок, Стены, Пол), `Помещений`, `Площадь, м²`.
+Pastda pol, devor va shift umumiy maydoni ko'rinadi.
 
 ## Kutubxona
 

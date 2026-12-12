@@ -1,0 +1,493 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+namespace ArchHelper.Commands
+{
+    /// <summary>Bitta xona satri.</summary>
+    public class FinishRow
+    {
+        /// <summary>Xona elementining id raqami.</summary>
+        public long RoomIdValue { get; set; }
+
+        public string Number { get; set; } = string.Empty;
+
+        public string Name { get; set; } = string.Empty;
+
+        public string Level { get; set; } = string.Empty;
+
+        public string CeilingFinish { get; set; } = string.Empty;
+
+        public string WallFinish { get; set; } = string.Empty;
+
+        public string FloorFinish { get; set; } = string.Empty;
+
+        /// <summary>Shift maydoni, m².</summary>
+        public double CeilingArea { get; set; }
+
+        /// <summary>Devor maydoni, m².</summary>
+        public double WallArea { get; set; }
+
+        /// <summary>Pol maydoni, m².</summary>
+        public double FloorArea { get; set; }
+
+        /// <summary>Xona balandligi, m.</summary>
+        public double Height { get; set; }
+    }
+
+    /// <summary>Bir pardoz turi bo'yicha maydon.</summary>
+    public class FinishSummaryRow
+    {
+        public string Finish { get; set; } = string.Empty;
+
+        public string Surface { get; set; } = string.Empty;
+
+        public int Rooms { get; set; }
+
+        public double Area { get; set; }
+    }
+
+    /// <summary>
+    /// Ichki pardozlash jadvali oynasi: xonalar jadvali, xulosa va CSV saqlash.
+    /// Pardoz kodlari katakda qo'lda tahrirlanadi.
+    /// </summary>
+    public class FinishScheduleForm : Form
+    {
+        private const string EmptyFinish = "—";
+
+        private readonly List<FinishRow> _rows;
+        private readonly List<FinishSummaryRow> _summary;
+
+        private readonly DataGridView _grid = new DataGridView();
+        private readonly DataGridView _summaryGrid = new DataGridView();
+        private readonly Label _summaryLabel = new Label();
+        private readonly TextBox _ceilingBox = new TextBox();
+        private readonly TextBox _wallBox = new TextBox();
+        private readonly TextBox _floorBox = new TextBox();
+
+        public FinishScheduleForm(List<FinishRow> rows)
+        {
+            _rows = rows;
+            _summary = BuildSummary(rows);
+
+            Text = "BIM - Ichki pardozlash jadvali";
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(1080, 700);
+            MinimumSize = new Size(900, 600);
+            BackColor = Color.FromArgb(250, 250, 250);
+            Font = new Font("Segoe UI", 9F);
+
+            BuildUi();
+            FillGrids();
+
+            Shown += (sender, args) =>
+            {
+                _grid.ClearSelection();
+                _grid.CurrentCell = null;
+                _summaryGrid.ClearSelection();
+                _summaryGrid.CurrentCell = null;
+            };
+        }
+
+        /// <summary>Foydalanuvchi "Modelga yozish" tugmasini bosgan bo'lsa true.</summary>
+        public bool WriteBack { get; private set; }
+
+        // ---------------------------------------------------------------- ko'rinish
+
+        private void BuildUi()
+        {
+            Panel header = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 64,
+                BackColor = Color.FromArgb(96, 58, 124),
+            };
+
+            Label title = new Label
+            {
+                Text = "Ichki pardozlash jadvali",
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(18, 10),
+                BackColor = Color.Transparent,
+            };
+
+            Label subtitle = new Label
+            {
+                Text = _rows.Count + " ta xona. Pardoz kodini katakda o'zgartirish mumkin.",
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(232, 224, 240),
+                AutoSize = true,
+                Location = new Point(20, 37),
+                BackColor = Color.Transparent,
+            };
+
+            header.Controls.Add(title);
+            header.Controls.Add(subtitle);
+
+            _grid.Dock = DockStyle.Fill;
+            _grid.AllowUserToAddRows = false;
+            _grid.AllowUserToDeleteRows = false;
+            _grid.RowHeadersVisible = false;
+            _grid.BackgroundColor = Color.White;
+            _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            _grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
+            _grid.EditMode = DataGridViewEditMode.EditOnEnter;
+
+            AddColumn(_grid, "Number", "№ пом.", 70, true, 60);
+            AddColumn(_grid, "Name", "Наименование", 240, true, 150);
+            AddColumn(_grid, "Level", "Этаж", 110, true, 80);
+            AddColumn(_grid, "Ceiling", "Потолок", 130, false, 90);
+            AddColumn(_grid, "Wall", "Стены", 130, false, 90);
+            AddColumn(_grid, "Floor", "Пол", 130, false, 90);
+            AddColumn(_grid, "CeilingArea", "S потолка, м²", 100, true, 80);
+            AddColumn(_grid, "WallArea", "S стен, м²", 100, true, 80);
+            AddColumn(_grid, "FloorArea", "S пола, м²", 100, true, 80);
+            AddColumn(_grid, "Height", "H, м", 70, true, 60);
+
+            _summaryGrid.Dock = DockStyle.Fill;
+            _summaryGrid.AllowUserToAddRows = false;
+            _summaryGrid.AllowUserToDeleteRows = false;
+            _summaryGrid.ReadOnly = true;
+            _summaryGrid.RowHeadersVisible = false;
+            _summaryGrid.BackgroundColor = Color.White;
+            _summaryGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            _summaryGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            AddColumn(_summaryGrid, "Finish", "Отделка", 260, true, 160);
+            AddColumn(_summaryGrid, "Surface", "Элемент", 160, true, 120);
+            AddColumn(_summaryGrid, "Rooms", "Помещений", 120, true, 90);
+            AddColumn(_summaryGrid, "Area", "Площадь, м²", 160, true, 120);
+
+            _summaryLabel.Dock = DockStyle.Bottom;
+            _summaryLabel.Height = 34;
+            _summaryLabel.TextAlign = ContentAlignment.MiddleLeft;
+            _summaryLabel.Padding = new Padding(8, 0, 0, 0);
+            _summaryLabel.ForeColor = Color.DimGray;
+
+            Panel summaryHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            summaryHost.Controls.Add(_summaryGrid);
+            summaryHost.Controls.Add(_summaryLabel);
+
+            TabPage roomsPage = new TabPage("Xonalar") { BackColor = Color.White, Padding = new Padding(6) };
+            roomsPage.Controls.Add(_grid);
+
+            TabPage summaryPage = new TabPage("Xulosa") { BackColor = Color.White, Padding = new Padding(6) };
+            summaryPage.Controls.Add(summaryHost);
+
+            TabControl tabs = new TabControl { Dock = DockStyle.Fill };
+            tabs.TabPages.Add(roomsPage);
+            tabs.TabPages.Add(summaryPage);
+
+            Controls.Add(tabs);
+            Controls.Add(BuildBottom());
+            Controls.Add(header);
+        }
+
+        private static void AddColumn(DataGridView grid, string name, string header, int width, bool readOnly, int minimum)
+        {
+            grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = name,
+                HeaderText = header,
+                Width = width,
+                MinimumWidth = minimum,
+                ReadOnly = readOnly,
+                SortMode = DataGridViewColumnSortMode.NotSortable,
+            });
+        }
+
+        private Control BuildBottom()
+        {
+            Panel bottom = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 92,
+                BackColor = Color.FromArgb(245, 245, 245),
+            };
+
+            Label caption = new Label
+            {
+                Text = "Barcha xonalar uchun:",
+                AutoSize = true,
+                Location = new Point(12, 14),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            };
+
+            Label ceilingLabel = new Label { Text = "Потолок", AutoSize = true, Location = new Point(180, 14) };
+            _ceilingBox.Location = new Point(240, 11);
+            _ceilingBox.Width = 130;
+
+            Label wallLabel = new Label { Text = "Стены", AutoSize = true, Location = new Point(384, 14) };
+            _wallBox.Location = new Point(434, 11);
+            _wallBox.Width = 130;
+
+            Label floorLabel = new Label { Text = "Пол", AutoSize = true, Location = new Point(578, 14) };
+            _floorBox.Location = new Point(612, 11);
+            _floorBox.Width = 130;
+
+            Button apply = new Button
+            {
+                Text = "Hammasiga qo'llash",
+                Left = 758,
+                Top = 9,
+                Width = 150,
+                Height = 28,
+            };
+            apply.Click += (sender, args) => ApplyToAll();
+
+            Button export = new Button
+            {
+                Text = "CSV ga saqlash",
+                Left = 12,
+                Top = 50,
+                Width = 140,
+                Height = 30,
+            };
+            export.Click += (sender, args) => ExportCsv();
+
+            Button write = new Button
+            {
+                Text = "Modelga yozish",
+                Left = 160,
+                Top = 50,
+                Width = 140,
+                Height = 30,
+                BackColor = Color.FromArgb(96, 58, 124),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+            };
+            write.FlatAppearance.BorderSize = 0;
+            write.Click += (sender, args) =>
+            {
+                CollectFromGrid();
+                WriteBack = true;
+                DialogResult = DialogResult.OK;
+                Close();
+            };
+
+            Button close = new Button
+            {
+                Text = "Yopish",
+                Top = 50,
+                Width = 110,
+                Height = 30,
+            };
+            close.Click += (sender, args) => Close();
+
+            bottom.Controls.Add(caption);
+            bottom.Controls.Add(ceilingLabel);
+            bottom.Controls.Add(_ceilingBox);
+            bottom.Controls.Add(wallLabel);
+            bottom.Controls.Add(_wallBox);
+            bottom.Controls.Add(floorLabel);
+            bottom.Controls.Add(_floorBox);
+            bottom.Controls.Add(apply);
+            bottom.Controls.Add(export);
+            bottom.Controls.Add(write);
+            bottom.Controls.Add(close);
+
+            // Oyna o'lchami o'zgarganda tugmalar o'ng chetda qoladi.
+            bottom.Resize += (sender, args) =>
+            {
+                close.Left = Math.Max(280, bottom.Width - close.Width - 14);
+                write.Left = Math.Max(160, close.Left - write.Width - 8);
+                apply.Left = Math.Max(600, bottom.Width - apply.Width - 14);
+            };
+
+            return bottom;
+        }
+
+        // ------------------------------------------------------------------ jadval
+
+        private void FillGrids()
+        {
+            _grid.Rows.Clear();
+
+            foreach (FinishRow row in _rows)
+            {
+                int index = _grid.Rows.Add(
+                    row.Number,
+                    row.Name,
+                    row.Level,
+                    row.CeilingFinish,
+                    row.WallFinish,
+                    row.FloorFinish,
+                    Number(row.CeilingArea),
+                    Number(row.WallArea),
+                    Number(row.FloorArea),
+                    row.Height.ToString("0.00", CultureInfo.CurrentCulture));
+
+                _grid.Rows[index].Tag = row;
+            }
+
+            _grid.ClearSelection();
+            _grid.CurrentCell = null;
+            FillSummary();
+        }
+
+        private void FillSummary()
+        {
+            _summary.Clear();
+            _summary.AddRange(BuildSummary(_rows));
+
+            _summaryGrid.Rows.Clear();
+            foreach (FinishSummaryRow row in _summary)
+            {
+                _summaryGrid.Rows.Add(row.Finish, row.Surface, row.Rooms, Number(row.Area));
+            }
+
+            _summaryGrid.ClearSelection();
+            _summaryGrid.CurrentCell = null;
+
+            double floor = _rows.Sum(row => row.FloorArea);
+            double wall = _rows.Sum(row => row.WallArea);
+            double ceiling = _rows.Sum(row => row.CeilingArea);
+
+            _summaryLabel.Text = "Pol: " + Number(floor) + " м²   ·   Devor: " + Number(wall) +
+                                 " м²   ·   Shift: " + Number(ceiling) + " м²";
+        }
+
+        private void CollectFromGrid()
+        {
+            foreach (DataGridViewRow gridRow in _grid.Rows)
+            {
+                if (gridRow.Tag is not FinishRow row)
+                {
+                    continue;
+                }
+
+                row.CeilingFinish = CellText(gridRow.Cells["Ceiling"].Value);
+                row.WallFinish = CellText(gridRow.Cells["Wall"].Value);
+                row.FloorFinish = CellText(gridRow.Cells["Floor"].Value);
+            }
+        }
+
+        private void ApplyToAll()
+        {
+            CollectFromGrid();
+
+            string ceiling = _ceilingBox.Text.Trim();
+            string wall = _wallBox.Text.Trim();
+            string floor = _floorBox.Text.Trim();
+
+            foreach (FinishRow row in _rows)
+            {
+                if (ceiling.Length > 0) row.CeilingFinish = ceiling;
+                if (wall.Length > 0) row.WallFinish = wall;
+                if (floor.Length > 0) row.FloorFinish = floor;
+            }
+
+            FillGrids();
+        }
+
+        // ------------------------------------------------------------------ eksport
+
+        private void ExportCsv()
+        {
+            CollectFromGrid();
+
+            using SaveFileDialog dialog = new SaveFileDialog
+            {
+                Filter = "CSV fayl (*.csv)|*.csv",
+                FileName = "ichki_pardozlash.csv",
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            StringBuilder text = new StringBuilder();
+            text.AppendLine("№ пом.;Наименование;Этаж;Потолок;Стены;Пол;S потолка, м²;S стен, м²;S пола, м²;H, м");
+
+            foreach (FinishRow row in _rows)
+            {
+                text.AppendLine(string.Join(";",
+                    row.Number,
+                    row.Name,
+                    row.Level,
+                    Finish(row.CeilingFinish),
+                    Finish(row.WallFinish),
+                    Finish(row.FloorFinish),
+                    Number(row.CeilingArea),
+                    Number(row.WallArea),
+                    Number(row.FloorArea),
+                    row.Height.ToString("0.00", CultureInfo.CurrentCulture)));
+            }
+
+            text.AppendLine();
+            text.AppendLine("Отделка;Элемент;Помещений;Площадь, м²");
+
+            foreach (FinishSummaryRow row in _summary)
+            {
+                text.AppendLine(string.Join(";", row.Finish, row.Surface, row.Rooms, Number(row.Area)));
+            }
+
+            File.WriteAllText(dialog.FileName, text.ToString(), new UTF8Encoding(true));
+            MessageBox.Show(this, "CSV saqlandi: " + dialog.FileName, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // ------------------------------------------------------------------ yordamchi
+
+        /// <summary>Pardoz turi bo'yicha maydonlarni yig'adi.</summary>
+        internal static List<FinishSummaryRow> BuildSummary(List<FinishRow> rows)
+        {
+            Dictionary<(string Finish, string Surface), FinishSummaryRow> map =
+                new Dictionary<(string, string), FinishSummaryRow>();
+
+            foreach (FinishRow row in rows)
+            {
+                Add(map, row.CeilingFinish, "Потолок", row.CeilingArea);
+                Add(map, row.WallFinish, "Стены", row.WallArea);
+                Add(map, row.FloorFinish, "Пол", row.FloorArea);
+            }
+
+            return map.Values
+                .OrderBy(row => row.Finish, StringComparer.CurrentCulture)
+                .ThenBy(row => row.Surface, StringComparer.CurrentCulture)
+                .ToList();
+        }
+
+        private static void Add(Dictionary<(string Finish, string Surface), FinishSummaryRow> map, string finish, string surface, double area)
+        {
+            if (area <= 0)
+            {
+                return;
+            }
+
+            string key = finish.Length > 0 ? finish : EmptyFinish;
+            (string, string) pair = (key, surface);
+
+            if (!map.TryGetValue(pair, out FinishSummaryRow? row))
+            {
+                row = new FinishSummaryRow { Finish = key, Surface = surface };
+                map[pair] = row;
+            }
+
+            row.Rooms++;
+            row.Area += area;
+        }
+
+        private static string Finish(string value)
+        {
+            return value.Length > 0 ? value : EmptyFinish;
+        }
+
+        private static string Number(double value)
+        {
+            return value.ToString("0.00", CultureInfo.CurrentCulture);
+        }
+
+        private static string CellText(object? value)
+        {
+            return value?.ToString()?.Trim() ?? string.Empty;
+        }
+    }
+}

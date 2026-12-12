@@ -87,6 +87,21 @@ namespace ArchHelper
                 LargeImage = RibbonIcons.Mark(32),
             };
             markPanel.AddItem(markDoorsWindows);
+
+            PushButtonData finishSchedule = new PushButtonData(
+                "ArchHelperFinishSchedule",
+                "Ichki\npardozlash",
+                assemblyPath,
+                "ArchHelper.Commands.FinishScheduleCommand")
+            {
+                ToolTip = "Xonalar bo'yicha ichki pardozlash jadvalini tuzadi: pol, devor va shift maydoni, pardoz kodlari.",
+                LongDescription = "Devor maydoni: xona perimetri x balandlik - eshik/deraza teshiklari.\n" +
+                    "Pardoz kodlarini jadvalda o'zgartirib, xona parametrlariga yozish mumkin.\n" +
+                    "Jadvalni CSV faylga saqlash ham mumkin.",
+                Image = RibbonIcons.Finish(16),
+                LargeImage = RibbonIcons.Finish(32),
+            };
+            markPanel.AddItem(finishSchedule);
         }
     }
 }
