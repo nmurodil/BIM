@@ -82,6 +82,115 @@ namespace ArchHelper.Commands
             return string.Empty;
         }
 
+        /// <summary>
+        /// Keyingi list raqamini oldingi listlarga qarab hisoblaydi.
+        /// Eng katta raqamli listdan namuna olinadi: "03" → "04", "A-01" → "A-02".
+        /// </summary>
+        public static string NextNumber(IReadOnlyList<SheetNumberRow> rows)
+        {
+            string? source = null;
+
+            foreach (SheetNumberRow row in rows)
+            {
+                string number = (row.Number ?? string.Empty).Trim();
+
+                // Betlik (00) namuna bo'lmaydi.
+                if (number.Length == 0 || number == KeepNumber)
+                {
+                    continue;
+                }
+
+                if (source is null || CompareNatural(number, source) > 0)
+                {
+                    source = number;
+                }
+            }
+
+            if (source is null)
+            {
+                return "01";
+            }
+
+            if (!Split(source, out string prefix, out long start, out int pad, out string suffix))
+            {
+                return source + "-1";
+            }
+
+            string digits = (start + 1).ToString(CultureInfo.InvariantCulture);
+
+            if (pad > 0)
+            {
+                digits = digits.PadLeft(pad, '0');
+            }
+
+            return prefix + digits + suffix;
+        }
+
+        /// <summary>Yangi list yasaydi: nom va raqam beriladi.</summary>
+        public static string CreateSheet(Document doc, string name, string number)
+        {
+            string sheetName = (name ?? string.Empty).Trim();
+            string sheetNumber = (number ?? string.Empty).Trim();
+
+            if (sheetName.Length == 0)
+            {
+                return "List nomi bo'sh. Nom yozing.";
+            }
+
+            if (sheetNumber.Length == 0)
+            {
+                return "List raqami bo'sh. Raqam yozing.";
+            }
+
+            if (Taken(doc, sheetNumber))
+            {
+                return "Bu raqam band: " + sheetNumber + ". Boshqa raqam yozing.";
+            }
+
+            using Transaction transaction = new Transaction(doc, "BIM list qo'shish");
+
+            try
+            {
+                transaction.Start();
+
+                ViewSheet sheet = ViewSheet.Create(doc, TitleBlock(doc));
+                sheet.SheetNumber = sheetNumber;
+                sheet.Name = sheetName;
+
+                transaction.Commit();
+
+                return "List qo'shildi: " + sheetNumber + " — " + sheetName + "\n" +
+                       "Project Browser ichida ko'rinadi.";
+            }
+            catch (Exception ex)
+            {
+                if (transaction.HasStarted())
+                {
+                    transaction.RollBack();
+                }
+
+                return "List qo'shilmadi: " + ex.Message;
+            }
+        }
+
+        /// <summary>Bu raqam loyihada bormi.</summary>
+        public static bool Taken(Document doc, string number)
+        {
+            return new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewSheet))
+                .Cast<ViewSheet>()
+                .Any(sheet => string.Equals(sheet.SheetNumber, number, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Loyihadagi birinchi list shtampini oladi.</summary>
+        private static ElementId TitleBlock(Document doc)
+        {
+            return new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_TitleBlocks)
+                .WhereElementIsElementType()
+                .FirstElementId();
+        }
+
         /// <summary>Raqamlarni Revitga yozadi.</summary>
         public static string Apply(Document doc, IReadOnlyList<SheetNumberRow> rows)
         {

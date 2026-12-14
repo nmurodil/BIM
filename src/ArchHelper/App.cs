@@ -97,7 +97,19 @@ namespace ArchHelper
             };
             panel.AddItem(levels);
 
-            PushButtonData numbering = new PushButtonData(
+            PulldownButtonData listsData = new PulldownButtonData("ArchHelperLists", "Listlar")
+            {
+                ToolTip = "Listlar bilan ishlash: tartiblash va yangi list qo'shish.",
+                LongDescription = "\"Tartiblash\" mavjud listlar raqamini qayta yozadi." +
+                    "\"List qo'shish\" yangi list yasaydi: nomini so'raydi, raqamni oldingi listlarga qarab o'zi tanlaydi.\n" +
+                    "Ro'yxatdan kerakli amalni tanlang.",
+                Image = RibbonIcons.Sheets(16),
+                LargeImage = RibbonIcons.Sheets(32),
+            };
+
+            PulldownButton listsButton = (PulldownButton)panel.AddItem(listsData);
+
+            listsButton.AddPushButton(new PushButtonData(
                 "ArchHelperSheetNumber",
                 "Tartiblash",
                 assemblyPath,
@@ -109,8 +121,21 @@ namespace ArchHelper
                     "Ro'yxatda har listning yangi raqami darhol ko'rinadi.",
                 Image = RibbonIcons.Sort(16),
                 LargeImage = RibbonIcons.Sort(32),
-            };
-            panel.AddItem(numbering);
+            });
+
+            listsButton.AddPushButton(new PushButtonData(
+                "ArchHelperSheetAdd",
+                "List qo'shish",
+                assemblyPath,
+                "ArchHelper.Commands.SheetAddCommand")
+            {
+                ToolTip = "Yangi list yasaydi: list nomini so'raydi.",
+                LongDescription = "Oyna list nomini so'raydi.\n" +
+                    "Raqam oldingi listlarga qarab o'zi taklif qilinadi: oxirgi list 03 bo'lsa, yangi list 04 bo'ladi.\n" +
+                    "Raqamni qo'lda ham o'zgartirsangiz bo'ladi; band raqam qabul qilinmaydi.",
+                Image = RibbonIcons.SheetNew(16),
+                LargeImage = RibbonIcons.SheetNew(32),
+            });
 
             RibbonPanel tables = application.CreateRibbonPanel(TabName, TablesPanel);
 

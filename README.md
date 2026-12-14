@@ -13,7 +13,9 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 | `Qavatlarni sozlash` | Qavatlarni katak bilan belgilab bir vaqtda faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo.shadi |
+| `Listlar` | Ro'yxatdan list amalini tanlaydi: `Tartiblash` yoki `List qo'shish` |
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
+| `List qo'shish` | Yangi list yasaydi: list nomini so'raydi, raqamni oldingi listlarga qarab o'zi tanlaydi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -177,7 +179,7 @@ Pastda pol, devor va shift umumiy maydoni ko'rinadi.
 
 ## Listlarni tartiblash
 
-`Loyiha` > `Tartiblash` listlar raqamini tartib bilan qayta yozadi.
+`Loyiha` > `Listlar` > `Tartiblash` listlar raqamini tartib bilan qayta yozadi.
 
 1. Oyna **birinchi list qanday raqamlansin** deb so'raydi:
    `1, 2, 3 ...` yoki `01, 02, 03 ...` yoki `Boshqa:` (raqamni o'zingiz
@@ -198,6 +200,27 @@ Qoidalar:
   yakuniy raqamni yozadi.
 - List bo'lmasa yoki raqam o'zgarmasa, oyna `Tartiblash` tugmasini o'chiq tutadi
   va sababini pastda yozadi.
+
+## List qo'shish
+
+`Loyiha` > `Listlar` > `List qo'shish` yangi list (sheet) yasaydi.
+
+1. Oyna **list nomini** so'raydi: nomni yozasiz.
+2. `List raqami` maydoni oldingi listlarga qarab o'zi to'ladi: oxirgi list `03`
+   bo'lsa `04`, oxirgi list `A-01` bo'lsa `A-02` yoziladi. Nol soni (xona soni)
+   va harf qismi saqlanadi.
+3. Pastdagi ro'yxatda loyihadagi listlar ko'rinadi: qaysi nom va raqam band
+   ekanini shu yerdan bilasiz.
+4. `Qo'shish` bosilsa list loyihaga yoziladi va Project Browser ichida ko'rinadi.
+
+Qoidalar:
+
+- `00` raqamli list (betlik) namuna bo'lmaydi: raqam qolgan listlardan olinadi.
+- Raqam band bo'lsa, oyna o'sha raqamni qabul qilmaydi va qizil yozuv bilan
+  aytadi.
+- Raqamni qo'lda o'zgartirsangiz ham bo'ladi.
+- Yangi list mavjud listlarning shtampini (title block) oladi. Loyihada shtamp
+  bo'lmasa, list shtampsiz yasaladi.
 
 ## Listlar jadvali
 

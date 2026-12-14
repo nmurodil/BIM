@@ -40,6 +40,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintSheets));
         }
 
+        /// <summary>List qo'shish: list va yashil "+" belgisi.</summary>
+        public static ImageSource SheetNew(int size)
+        {
+            return ToSource(Paint(size, PaintSheetNew));
+        }
+
         /// <summary>Markirovka: ko'k belgi va raqam.</summary>
         public static ImageSource Mark(int size)
         {
@@ -212,6 +218,44 @@ namespace ArchHelper
                 graphics.FillRectangle(line, Round(8 * unit, 13 * unit, 13 * unit, unit * 1.4F));
                 graphics.FillRectangle(line, Round(8 * unit, 17 * unit, 13 * unit, unit * 1.4F));
                 graphics.FillRectangle(line, Round(8 * unit, 21 * unit, 13 * unit, unit * 1.4F));
+            }
+        }
+
+        private static void PaintSheetNew(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            // List
+            using (SolidBrush back = new SolidBrush(DColor.FromArgb(205, 213, 224)))
+            {
+                graphics.FillRectangle(back, Round(9 * unit, 4 * unit, 15 * unit, 20 * unit));
+            }
+
+            using (SolidBrush page = new SolidBrush(DColor.White))
+            using (Pen border = new Pen(DColor.FromArgb(120, 135, 155), Math.Max(1F, unit)))
+            {
+                RectangleF body = Round(5 * unit, 2 * unit, 15 * unit, 20 * unit);
+                graphics.FillRectangle(page, body);
+                graphics.DrawRectangle(border, body.X, body.Y, body.Width, body.Height);
+            }
+
+            using (SolidBrush line = new SolidBrush(DColor.FromArgb(160, 170, 185)))
+            {
+                graphics.FillRectangle(line, Round(8 * unit, 6 * unit, 9 * unit, unit * 1.6F));
+                graphics.FillRectangle(line, Round(8 * unit, 10 * unit, 9 * unit, unit * 1.6F));
+                graphics.FillRectangle(line, Round(8 * unit, 14 * unit, 6 * unit, unit * 1.6F));
+            }
+
+            // Yashil "+": yangi list
+            using (SolidBrush plus = new SolidBrush(DColor.FromArgb(79, 164, 91)))
+            {
+                graphics.FillEllipse(plus, Round(15 * unit, 14 * unit, 16 * unit, 16 * unit));
+            }
+
+            using (SolidBrush white = new SolidBrush(DColor.White))
+            {
+                graphics.FillRectangle(white, Round(22 * unit, 17 * unit, 2 * unit, 10 * unit));
+                graphics.FillRectangle(white, Round(18 * unit, 21 * unit, 10 * unit, 2 * unit));
             }
         }
 
