@@ -33,6 +33,15 @@ namespace ArchHelper.Commands
         /// <summary>Otkos uzunligi (m).</summary>
         public const string Otkos = "BIM Otkos";
 
+        /// <summary>Devorning yuqori zonasi pardoz kodi (matn).</summary>
+        public const string WallUpper = "BIM Devor yuqori";
+
+        /// <summary>Devorning pastki zonasi balandligi (m). 0 bo'lsa butun devor bir xil.</summary>
+        public const string WallZone = "BIM Devor zona";
+
+        /// <summary>Shift pardoz kodi (matn).</summary>
+        public const string CeilingKind = "BIM Shift";
+
         /// <summary>Parametrlar guruhi nomi (umumiy parametr faylida).</summary>
         private const string GroupName = "BIM";
 
@@ -67,6 +76,9 @@ namespace ArchHelper.Commands
             new Item(FloorArea, "6f2c1d0a-9b31-4a51-8d11-000000000004", SpecTypeId.Area, false),
             new Item(Plintus, "6f2c1d0a-9b31-4a51-8d11-000000000005", SpecTypeId.Length, false),
             new Item(Otkos, "6f2c1d0a-9b31-4a51-8d11-000000000006", SpecTypeId.Length, false),
+            new Item(WallUpper, "6f2c1d0a-9b31-4a51-8d11-000000000007", SpecTypeId.String.Text, true),
+            new Item(WallZone, "6f2c1d0a-9b31-4a51-8d11-000000000008", SpecTypeId.Length, false),
+            new Item(CeilingKind, "6f2c1d0a-9b31-4a51-8d11-000000000009", SpecTypeId.String.Text, true),
         };
 
         /// <summary>Parametrlar xona kategoriyasiga bog'langanmi.</summary>
@@ -208,6 +220,24 @@ namespace ArchHelper.Commands
             }
         }
 
+        /// <summary>"Pardozlash" oynasidagi qiymatlarni xona parametrlariga yozadi.</summary>
+        public static void WriteDesign(Document doc, IReadOnlyList<FinishDesignRow> rows)
+        {
+            foreach (FinishDesignRow row in rows)
+            {
+                if (doc.GetElement(new ElementId(row.RoomIdValue)) is not Room room)
+                {
+                    continue;
+                }
+
+                SetText(room, WallKind, row.WallBottom);
+                SetText(room, WallUpper, row.ZoneHeight > 0 ? row.WallUpper : string.Empty);
+                SetNumber(room, WallZone, row.ZoneHeight * FeetPerMeter);
+                SetText(room, FloorKind, row.Floor);
+                SetText(room, CeilingKind, row.Ceiling);
+            }
+        }
+
         /// <summary>Jadvalga qo'shiladigan ustunlar: sarlavha va parametr id raqami.</summary>
         public static List<(string Header, ElementId Id)> Columns(Document doc)
         {
@@ -238,8 +268,11 @@ namespace ArchHelper.Commands
                 columns.Add(("Xona", roomName));
             }
 
-            columns.Add(("Devor", Id(room, WallKind)));
+            columns.Add(("Devor (pastki)", Id(room, WallKind)));
+            columns.Add(("Zona, m", Id(room, WallZone)));
+            columns.Add(("Devor (yuqori)", Id(room, WallUpper)));
             columns.Add(("Devor yuzasi, m²", Id(room, WallArea)));
+            columns.Add(("Shift", Id(room, CeilingKind)));
             columns.Add(("Pol", Id(room, FloorKind)));
             columns.Add(("Pol yuzasi, m²", Id(room, FloorArea)));
             columns.Add(("Plintus, m", Id(room, Plintus)));

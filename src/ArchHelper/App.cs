@@ -15,7 +15,7 @@ namespace ArchHelper
 
         private const string ProjectPanel = "Loyiha";
 
-        private const string TablesPanel = "Jadvallar";
+        private const string TablesPanel = "Arxitektura";
 
         public Result OnStartup(UIControlledApplication application)
         {
@@ -138,6 +138,22 @@ namespace ArchHelper
             });
 
             RibbonPanel tables = application.CreateRibbonPanel(TabName, TablesPanel);
+
+            PushButtonData design = new PushButtonData(
+                "ArchHelperFinishDesign",
+                "Pardozlash",
+                assemblyPath,
+                "ArchHelper.Commands.FinishDesignCommand")
+            {
+                ToolTip = "Xonalar ro'yxati va har xona uchun devor, pol, shift pardozini tanlash.",
+                LongDescription = "Chapda barcha xonalar turadi. Xonani tanlasangiz, o'ngda pardoz menyusi ochiladi.\n" +
+                    "Devor ikki zonaga bo'linadi: pastki (masalan sanuzelda 1.5 m plitka) va yuqori (emulsiya).\n" +
+                    "Qatlamlar GOST tartibida ko'rsatiladi.\n" +
+                    "Saqlangan qiymat xona parametriga yoziladi va \"Ichki pardozlash jadvali\" da o'zi ko'rinadi.",
+                Image = RibbonIcons.Finish(16),
+                LargeImage = RibbonIcons.Finish(32),
+            };
+            tables.AddItem(design);
 
             PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")
             {

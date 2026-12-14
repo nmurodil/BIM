@@ -16,6 +16,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Listlar` | Ro'yxatdan list amalini tanlaydi: `Tartiblash` yoki `List qo'shish` |
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
 | `List qo'shish` | Oxirgi listdan nusxa olib yangi list yasaydi: faqat nomi va raqami boshqa bo'ladi |
+| `Pardozlash` | Har xona uchun pardozni tanlaydi: chapda xonalar, o'ngda devor (pastki/yuqori zona), pol va shift. Qatlamlar GOST tartibida ko'rinadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -90,6 +91,40 @@ reja ko'rinishlari Project Browser'dan o'chadi. Tasdiq oynasi chiqadi, chunki
 ko'rinishdagi chizmalar ham o'chadi. Qavatning o'zi loyihada qoladi. Keyin
 `Faollashtirish` bosilsa, ko'rinish yana yasaladi.
 
+## Pardozlash
+
+`Arxitektura` > `Pardozlash` barcha xonalarni **chapda ustun** qilib ko'rsatadi.
+Xonani tanlasangiz, o'ng tomonda pardoz menyusi ochiladi:
+
+- `Pastki zona materiali` — devor pastki qismi (masalan `Keramik plitka`).
+- `Pastki zona balandligi, m` — pastki zona qancha baland (masalan sanuzelda `1.5`).
+  `Butun devor` tugmasi balandlikni xona balandligiga teng qiladi.
+- `Yuqori zona materiali` — zonadan tepadagi qism (masalan `Emulsiya`).
+- `Pol` va `Shift` — ro'yxatdan tanlanadi.
+
+Pastda tanlangan materialning **qatlamlari GOST tartibida** ko'rinadi: asos (suvoq)
+dan boshlanib, ustki qatlam (plitka, bo'yoq) bilan tugaydi. Masalan keramik plitka:
+
+1. Suvoq (GOST 28013)
+2. Grunt
+3. Gidroizolyatsiya (GOST 30547)
+4. Plitka kleyi (GOST 31357)
+5. Keramik plitka (GOST 6787)
+6. Zatirka (GOST 31357)
+
+Tugmalar:
+
+- `Saqlash` — xona sozlamasi yozuvga tushadi, ro'yxatda `✓` belgisi chiqadi.
+- `Jadvalni yangilash` — o'zgargan xonalar xona parametrlariga yoziladi va
+`Ichki pardozlash jadvali` qayta yasaladi. Shuning uchun material jadvalda
+avtomatik ko'rinadi.
+- `Yopish` — hech narsa yozilmaydi.
+
+Zona ishlashi: pastki material `BIM Devor` parametriga, yuqori material
+`BIM Devor yuqori` parametriga, zona balandligi `BIM Devor zona` parametriga
+yoziladi. Pol `BIM Pol`, shift `BIM Shift` parametriga tushadi. Barcha xona
+parametrlari plugin o'zi qo'shadi (umumiy parametr fayli), qo'lda yaratish shart emas.
+
 ## Ichki pardozlash jadvali
 
 `Jadvallar` > `Ichki pardozlash jadvali` loyihadagi barcha xonalarni o'qiydi va
@@ -125,9 +160,9 @@ Tugmalar:
 `Schedules/Quantities` (Jadvallar) ichida turadi; listga o'zingiz tortasiz.
 - `Bekor qilish` — hech narsa yaratilmaydi, oyna yopiladi.
 
-Jadval ustunlari: `№`, `Xona`, `Devor`, `Devor yuzasi, m²`, `Pol`, `Pol yuzasi, m²`,
-`Plintus, m`, `Otkos, m`. Jadval xona parametrlaridan o'qiydi, shuning uchun model
-o'zgarsa jadval o'zi yangilanadi.
+Jadval ustunlari: `№`, `Xona`, `Devor (pastki)`, `Zona, m`, `Devor (yuqori)`,
+`Devor yuzasi, m²`, `Shift`, `Pol`, `Pol yuzasi, m²`, `Plintus, m`, `Otkos, m`.
+Jadval xona parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
 
 Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Потолок`,
 `Стены` va `Пол` kataklariga qo'lda yozasiz. Yozilgan matn `BIM Devor` va
