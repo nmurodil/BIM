@@ -9,9 +9,10 @@ namespace ArchHelper.Commands
 {
     /// <summary>
     /// "Qavatlarni sozlash" oynasi.
-    /// Chapda mavjud qavatlar ro'yxati, pastda qavatlar orasidagi masofa.
-    /// "Qo'shish" tugmasi yangi qavatni shu masofada yuqoriga qo'yadi.
-    /// "Saqlash" bosilganda yangi qavatlar loyihaga yoziladi.
+    /// Chapda qavatlar ro'yxati, har birining yonida katakcha bor.
+    /// Belgilangan qavatlarni "Faollashtirish" bir vaqtda tayyorlaydi.
+    /// "Saqlash" yangi qavatni yozadi (reja ko'rinishi yasamaydi).
+    /// Oyna "Yopish" bosilganda yopiladi.
     /// </summary>
     internal sealed class LevelsForm : Form
     {
@@ -35,22 +36,28 @@ namespace ArchHelper.Commands
 
         private readonly List<LevelRow> _existing;
         private readonly List<LevelRow> _pending = new List<LevelRow>();
-        private readonly Func<LevelRow, string?> _activate;
+        private readonly Func<IReadOnlyList<LevelRow>, string?> _activate;
+        private readonly Func<IReadOnlyList<LevelRow>, string?> _create;
         private readonly Func<LevelRow, string?> _removeView;
+
+        private bool _filling;
 
         internal LevelsForm(
             IReadOnlyList<LevelRow> existing,
             long? activeLevelId,
-            Func<LevelRow, string?> activate,
+            Func<IReadOnlyList<LevelRow>, string?> activate,
+            Func<IReadOnlyList<LevelRow>, string?> create,
             Func<LevelRow, string?> removeView)
         {
             _existing = existing.ToList();
             _activate = activate;
+            _create = create;
             _removeView = removeView;
 
             foreach (LevelRow row in _existing)
             {
                 row.IsActive = activeLevelId is not null && row.LevelId == activeLevelId;
+                row.IsChecked = row.IsActive;
             }
 
             Text = "BIM - Qavatlarni sozlash";
@@ -67,12 +74,6 @@ namespace ArchHelper.Commands
             BuildUi();
             FillBaseBox();
             FillList();
-        }
-
-        /// <summary>Oynada qo'shilgan qavatlar.</summary>
-        internal IReadOnlyList<LevelRow> NewLevels
-        {
-            get { return _pending; }
         }
 
         private void BuildUi()
@@ -96,7 +97,7 @@ namespace ArchHelper.Commands
 
             Label subtitle = new Label
             {
-                Text = "Qavatni tanlab faollashtiring yoki masofani yozib yangi qavat qo'shing.",
+                Text = "Kerakli qavatlar yonidagi katakchani belgilang va \"Faollashtirish\" ni bosing.",
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Muted,
                 AutoSize = true,
@@ -120,17 +121,19 @@ namespace ArchHelper.Commands
             _list.Width = 544;
             _list.Height = 216;
             _list.View = View.Details;
+            _list.CheckBoxes = true;
             _list.FullRowSelect = true;
-            _list.MultiSelect = false;
+            _list.MultiSelect = true;
             _list.HideSelection = false;
             _list.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             _list.BorderStyle = BorderStyle.FixedSingle;
             _list.BackColor = Color.White;
-            _list.Columns.Add("№", 44);
-            _list.Columns.Add("Qavat nomi", 256);
-            _list.Columns.Add("Balandlik, m", 124);
-            _list.Columns.Add("Holat", 100);
-            _list.DoubleClick += (sender, args) => ActivateSelected();
+            _list.Columns.Add("№", 38);
+            _list.Columns.Add("Qavat nomi", 232);
+            _list.Columns.Add("Balandlik, m", 118);
+            _list.Columns.Add("Holat", 130);
+            _list.ItemChecked += ListItemChecked;
+            _list.DoubleClick += (sender, args) => ActivateSelectedRow();
 
             Panel card = new Panel
             {
@@ -207,7 +210,7 @@ namespace ArchHelper.Commands
             _activateButton.ForeColor = Color.FromArgb(28, 74, 128);
             _activateButton.FlatStyle = FlatStyle.Flat;
             _activateButton.FlatAppearance.BorderColor = Color.FromArgb(176, 200, 228);
-            _activateButton.Click += (sender, args) => ActivateSelected();
+            _activateButton.Click += (sender, args) => ActivateChecked();
 
             _clearButton.Text = "Olib tashlash";
             _clearButton.Left = 166;
@@ -218,7 +221,7 @@ namespace ArchHelper.Commands
             _clearButton.ForeColor = Color.FromArgb(60, 70, 80);
             _clearButton.FlatStyle = FlatStyle.Flat;
             _clearButton.FlatAppearance.BorderColor = Color.FromArgb(200, 200, 200);
-            _clearButton.Click += (sender, args) => RemoveSelectedView();
+            _clearButton.Click += (sender, args) => RemoveCheckedViews();
 
             _summary.Left = 20;
             _summary.Top = 460;
@@ -236,9 +239,9 @@ namespace ArchHelper.Commands
                 BackColor = Rule,
             };
 
-            Button cancelButton = new Button
+            Button closeButton = new Button
             {
-                Text = "Bekor qilish",
+                Text = "Yopish",
                 Width = 112,
                 Height = 34,
                 Location = new Point(FormWidth - 18 - 130 - 10 - 112, 502),
@@ -246,7 +249,7 @@ namespace ArchHelper.Commands
                 FlatStyle = FlatStyle.Flat,
                 DialogResult = DialogResult.Cancel,
             };
-            cancelButton.FlatAppearance.BorderColor = Color.FromArgb(200, 200, 200);
+            closeButton.FlatAppearance.BorderColor = Color.FromArgb(200, 200, 200);
 
             _saveButton.Text = "Saqlash";
             _saveButton.Width = 130;
@@ -256,11 +259,7 @@ namespace ArchHelper.Commands
             _saveButton.ForeColor = Color.White;
             _saveButton.FlatStyle = FlatStyle.Flat;
             _saveButton.FlatAppearance.BorderSize = 0;
-            _saveButton.Click += (sender, args) =>
-            {
-                DialogResult = DialogResult.OK;
-                Close();
-            };
+            _saveButton.Click += (sender, args) => SavePending();
 
             Controls.Add(header);
             Controls.Add(_list);
@@ -270,10 +269,10 @@ namespace ArchHelper.Commands
             Controls.Add(_activateButton);
             Controls.Add(_clearButton);
             Controls.Add(_saveButton);
-            Controls.Add(cancelButton);
+            Controls.Add(closeButton);
 
             AcceptButton = _addButton;
-            CancelButton = cancelButton;
+            CancelButton = closeButton;
         }
 
         private static Label FieldLabel(string text, int left, int top)
@@ -287,6 +286,20 @@ namespace ArchHelper.Commands
                 ForeColor = Color.FromArgb(60, 70, 80),
                 BackColor = Color.White,
             };
+        }
+
+        private void ListItemChecked(object? sender, ItemCheckedEventArgs e)
+        {
+            if (_filling)
+            {
+                return;
+            }
+
+            if (e.Item.Tag is LevelRow row)
+            {
+                row.IsChecked = e.Item.Checked;
+                UpdateSummary();
+            }
         }
 
         private void FillBaseBox()
@@ -329,11 +342,20 @@ namespace ArchHelper.Commands
                 name = NextName();
             }
 
+            bool exists = AllRows().Any(row => string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (exists)
+            {
+                SetStatus("\"" + name + "\" nomli qavat bor. Boshqa nom yozing.");
+                _nameBox.Focus();
+                return;
+            }
+
             _pending.Add(new LevelRow
             {
                 Name = name,
                 Elevation = Math.Round(baseElevation + (double)_spacing.Value, 3),
                 IsNew = true,
+                IsChecked = true,
             });
 
             _nameBox.Text = NextName();
@@ -342,28 +364,38 @@ namespace ArchHelper.Commands
 
         private void RemoveLevel()
         {
-            if (_list.SelectedItems.Count == 0)
+            List<LevelRow> selected = _list.SelectedItems
+                .Cast<ListViewItem>()
+                .Select(item => item.Tag as LevelRow)
+                .Where(row => row is not null && row.IsNew)
+                .Cast<LevelRow>()
+                .ToList();
+
+            if (selected.Count == 0)
             {
+                SetStatus("O'chirish uchun qo'shilgan (yangi) qavatni tanlang.");
                 return;
             }
 
-            if (_list.SelectedItems[0].Tag is LevelRow row && row.IsNew)
+            foreach (LevelRow row in selected)
             {
                 _pending.Remove(row);
-                _nameBox.Text = NextName();
-                FillList();
             }
+
+            _nameBox.Text = NextName();
+            FillList();
         }
 
         private void FillList()
         {
+            _filling = true;
             _list.BeginUpdate();
             _list.Items.Clear();
 
             int number = 1;
             foreach (LevelRow row in _existing)
             {
-                AddRow(number++, row, row.IsActive ? "faol" : "mavjud", row.IsActive);
+                AddRow(number++, row, row.IsActive ? "faol" : (row.IsNew ? "yangi" : "mavjud"), row.IsActive);
             }
 
             foreach (LevelRow row in _pending)
@@ -372,14 +404,9 @@ namespace ArchHelper.Commands
             }
 
             _list.EndUpdate();
+            _filling = false;
 
-            if (_pending.Count > 0 && _list.Items.Count > 0)
-            {
-                _list.Items[_list.Items.Count - 1].Selected = true;
-                _list.EnsureVisible(_list.Items.Count - 1);
-            }
-
-            _saveButton.Enabled = _pending.Count > 0;
+            _saveButton.Enabled = _pending.Any(row => row.LevelId is null);
             UpdateSummary();
         }
 
@@ -390,6 +417,7 @@ namespace ArchHelper.Commands
             item.SubItems.Add(row.Elevation.ToString("0.00"));
             item.SubItems.Add(state);
             item.Tag = row;
+            item.Checked = row.IsChecked;
 
             if (bold)
             {
@@ -399,48 +427,59 @@ namespace ArchHelper.Commands
             _list.Items.Add(item);
         }
 
-        /// <summary>Tanlangan qavatni aktiv qiladi; oyna ochiq qoladi.</summary>
-        private void ActivateSelected()
+        private IEnumerable<LevelRow> AllRows()
         {
-            if (_list.SelectedItems.Count == 0)
+            return _existing.Concat(_pending);
+        }
+
+        private List<LevelRow> CheckedRows()
+        {
+            return AllRows().Where(row => row.IsChecked).ToList();
+        }
+
+        /// <summary>Belgilangan qavatlarni bir vaqtda tayyorlaydi; oyna ochiq qoladi.</summary>
+        private void ActivateChecked()
+        {
+            List<LevelRow> rows = CheckedRows();
+            if (rows.Count == 0)
             {
-                SetStatus("Avval ro'yxatdan qavat tanlang.");
+                SetStatus("Avval qavatlar yonidagi katakchani belgilang.");
                 return;
             }
 
-            if (_list.SelectedItems[0].Tag is not LevelRow row)
-            {
-                return;
-            }
-
-            if (row.IsActive)
-            {
-                SetStatus("Bu qavat allaqachon faol: " + row.Name);
-                return;
-            }
-
-            string? error = _activate(row);
+            string? error = _activate(rows);
             if (error is not null)
             {
+                SyncCreated();
+                FillList();
                 SetStatus(error);
                 return;
             }
 
-            foreach (LevelRow existing in _existing)
+            SyncCreated();
+
+            foreach (LevelRow row in _existing)
             {
-                existing.IsActive = existing == row;
+                row.IsActive = row == rows[0];
             }
 
             FillList();
-            SetStatus("Faollashtirildi: " + row.Name);
+
+            if (rows.Count == 1)
+            {
+                SetStatus("Faollashtirildi: " + rows[0].Name);
+            }
+            else
+            {
+                SetStatus(rows.Count + " qavat tayyor. Aktiv: " + rows[0].Name);
+            }
         }
 
-        /// <summary>Tanlangan qavatning reja ko'rinishini Project Browser'dan olib tashlaydi.</summary>
-        private void RemoveSelectedView()
+        /// <summary>Ikki marta bosilgan qatorning qavatini aktiv qiladi.</summary>
+        private void ActivateSelectedRow()
         {
             if (_list.SelectedItems.Count == 0)
             {
-                SetStatus("Avval ro'yxatdan qavat tanlang.");
                 return;
             }
 
@@ -449,15 +488,67 @@ namespace ArchHelper.Commands
                 return;
             }
 
-            if (row.LevelId is null)
+            row.IsChecked = true;
+            ActivateChecked();
+        }
+
+        /// <summary>Yangi qavatlarni loyihaga yozadi; oyna ochiq qoladi.</summary>
+        private void SavePending()
+        {
+            List<LevelRow> todo = _pending.Where(row => row.LevelId is null).ToList();
+            if (todo.Count == 0)
             {
-                SetStatus("Bu qavat hali saqlanmagan.");
+                SetStatus("Saqlanadigan yangi qavat yo'q.");
                 return;
             }
 
+            string? error = _create(todo);
+            if (error is not null)
+            {
+                SyncCreated();
+                FillList();
+                SetStatus(error);
+                return;
+            }
+
+            SyncCreated();
+            FillList();
+            SetStatus(todo.Count + " qavat loyihaga qo'shildi.");
+        }
+
+        /// <summary>Yozilgan yangi qavatlarni mavjudlar ro'yxatiga o'tkazadi.</summary>
+        private void SyncCreated()
+        {
+            for (int index = _pending.Count - 1; index >= 0; index--)
+            {
+                LevelRow row = _pending[index];
+                if (row.LevelId is null)
+                {
+                    continue;
+                }
+
+                _pending.RemoveAt(index);
+                _existing.Add(row);
+            }
+
+            _existing.Sort((left, right) => left.Elevation.CompareTo(right.Elevation));
+        }
+
+        /// <summary>Belgilangan qavatlarning reja ko'rinishini Project Browser'dan olib tashlaydi.</summary>
+        private void RemoveCheckedViews()
+        {
+            List<LevelRow> rows = CheckedRows().Where(row => row.LevelId is not null).ToList();
+            if (rows.Count == 0)
+            {
+                SetStatus("Belgilangan qavatlar ichida loyihaga yozilgani yo'q.");
+                return;
+            }
+
+            string names = string.Join(", ", rows.Select(row => row.Name));
             DialogResult answer = MessageBox.Show(
                 this,
-                "\"" + row.Name + "\" qavatining reja ko'rinishi (Project Browser'dan) o'chiriladi." + Environment.NewLine +
+                rows.Count + " qavatning reja ko'rinishi o'chiriladi:" + Environment.NewLine + names +
+                    Environment.NewLine + Environment.NewLine +
                     "Ko'rinishdagi chizmalar ham o'chadi. Davom etasizmi?",
                 "BIM - Qavatlarni sozlash",
                 MessageBoxButtons.YesNo,
@@ -469,16 +560,31 @@ namespace ArchHelper.Commands
                 return;
             }
 
-            string? error = _removeView(row);
-            if (error is not null)
+            List<string> errors = new List<string>();
+            foreach (LevelRow row in rows)
             {
-                SetStatus(error);
-                return;
+                string? error = _removeView(row);
+                if (error is null)
+                {
+                    row.IsActive = false;
+                    row.IsChecked = false;
+                }
+                else
+                {
+                    errors.Add(row.Name + ": " + error);
+                }
             }
 
-            row.IsActive = false;
             FillList();
-            SetStatus("Ko'rinish olib tashlandi: " + row.Name);
+
+            if (errors.Count > 0)
+            {
+                SetStatus(string.Join(" ", errors));
+            }
+            else
+            {
+                SetStatus(rows.Count + " qavatning reja ko'rinishi olib tashlandi.");
+            }
         }
 
         private void SetStatus(string text)
@@ -488,12 +594,12 @@ namespace ArchHelper.Commands
 
         private void UpdateSummary()
         {
-            string text = "Mavjud qavat: " + _existing.Count + " ta. Qo'shiladi: " + _pending.Count + " ta.";
+            int checkedCount = CheckedRows().Count();
+            string text = "Jami qavat: " + _existing.Count + " ta. Belgilangan: " + checkedCount + " ta.";
 
             if (_pending.Count > 0)
             {
-                double top = _pending[_pending.Count - 1].Elevation;
-                text += "  Oxirgi yangi qavat: " + top.ToString("0.00") + " m.";
+                text += "  Yozilmagan yangi: " + _pending.Count + " ta.";
             }
 
             _summary.Text = text;

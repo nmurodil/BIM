@@ -12,7 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
-| `Qavatlarni sozlash` | Mavjud qavatlarni ko'rsatadi, tanlangan qavatni faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo'shadi |
+| `Qavatlarni sozlash` | Qavatlarni katak bilan belgilab bir vaqtda faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo.shadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali` yoki `Eshik va derazalar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -45,6 +45,7 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 `Loyiha` panelidagi `Qavatlarni sozlash` tugmasi oynani ochadi:
 
 - yuqorida loyihadagi barcha qavatlar: nomi, balandligi (metr), holati;
+- har bir qavat yonida katakcha (galochka);
 - pastda `Pastdagi qavat` ro'yxati va `Masofa, m` maydoni (standart 3.00 m);
 - `Yangi qavat nomi` maydoni (standart `Qavat N`).
 
@@ -52,30 +53,39 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 qo'yadi. Yana bosilsa, keyingi qavat oxirgi qavatdan shu masofada qo'shiladi:
 shu bilan qavatlar orasidagi masofa bir xil bo'ladi. Qo'shilgan qatorlar
 `yangi` deb belgilanadi va qalin shriftda turadi; kerak bo'lmasa `O'chirish`
-bilan olib tashlanadi.
+bilan olib tashlanadi. Bir xil nomli qavat ikki marta qo'shilmaydi.
 
-`Saqlash` bosilganda yangi qavatlar bitta tranzaksiyada loyihaga yoziladi.
-Nom band bo'lsa, oxiriga son qo'shiladi. Oyna `Bekor qilish` bilan yopilsa,
-loyiha o'zgarmaydi.
+### Qavatlarni faollashtirish
 
-### Qavatni faollashtirish
+Kerakli qavatlarning yonidagi katakchani belgilang va `Faollashtirish` ni
+bosing. Belgilangan hamma qavat bir vaqtda tayyorlanadi:
 
-Ro'yxatdan qavatni tanlab `Faollashtirish` tugmasini bosing (yoki qatorga ikki
-marta bosing). Shu qavatning reja ko'rinishi ochiladi va aktiv bo'ladi — View
-bo'limiga kirish shart emas. Ro'yxatda aktiv qavat `faol` deb belgilanadi.
+- qavat hali loyihaga yozilmagan bo'lsa, plugin uni o'zi yozadi;
+- qavatning reja ko'rinishi bo'lmasa, uni yasaydi;
+- ko'rinish Project Browser'da mavjud qavat rejalari turgan guruhga tushadi
+  (masalan, `Plany etazhey (PE_Model)`);
+- birinchi belgilangan qavatning rejasi ochiladi va aktiv bo'ladi.
 
-Qavatning reja ko'rinishi bo'lmasa, plugin uni o'zi yasaydi. Yangi ko'rinish
-loyihada qavat rejalari qanday "tip vid" bilan yasalgan bo'lsa, o'sha tip bilan
-yasaladi. Shuning uchun u Project Browser'da mavjud rejalar turgan guruhga
-tushadi (masalan, `Plany etazhey (PE_Model)`). Yangi qo'shilgan qavat hali
-saqlanmagan bo'lsa, avval `Saqlash` ni bosing.
+Avval `Saqlash` bosish shart emas. Katakcha belgilanmasa, `Faollashtirish`
+faqat tanlangan qatorga ishlaydi (qatorga ikki marta bosish ham shunday).
+Ro'yxatda aktiv qavat `faol` deb belgilanadi.
+
+Ko'rinish nomi qavat nomi bo'ladi. Eski versiyada nom oxiriga son qo'shilgan
+bo'lsa (masalan `Qavat 5 2`), nom bo'sh bo'lganda plugin uni qavat nomiga
+qaytaradi.
+
+### Saqlash
+
+`Saqlash` yangi qavatlarni loyihaga yozadi, lekin reja ko'rinishini yasamaydi.
+Oyna yopilmaydi. `Yopish` bosilganda oyna yopiladi, yozilgan qavatlar loyihada
+qoladi.
 
 ### Ko'rinishni olib tashlash
 
-Qavatni tanlab `Olib tashlash` tugmasini bosing: shu qavatning reja ko'rinishi
-Project Browser'dan o'chadi. Tasdiq oynasi chiqadi, chunki ko'rinishdagi
-chizmalar ham o'chadi. Qavatning o'zi loyihada qoladi. Keyin `Faollashtirish`
-bosilsa, ko'rinish yana yasaladi.
+Kerakli qavatlarni belgilab `Olib tashlash` tugmasini bosing: shu qavatlarning
+reja ko'rinishlari Project Browser'dan o'chadi. Tasdiq oynasi chiqadi, chunki
+ko'rinishdagi chizmalar ham o'chadi. Qavatning o'zi loyihada qoladi. Keyin
+`Faollashtirish` bosilsa, ko'rinish yana yasaladi.
 
 ## Ichki pardozlash jadvali
 
