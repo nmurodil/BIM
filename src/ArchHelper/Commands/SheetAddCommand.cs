@@ -23,9 +23,9 @@ namespace ArchHelper.Commands
 
             List<SheetNumberRow> rows = SheetNumbering.Collect(doc);
             string next = SheetNumbering.NextNumber(rows);
-            List<string> collections = SheetNumbering.CollectionNames(doc);
+            List<string> sections = SheetNumbering.SectionNames(doc);
 
-            using (SheetAddForm form = new SheetAddForm(rows, next, collections))
+            using (SheetAddForm form = new SheetAddForm(rows, next, sections))
             {
                 if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                 {

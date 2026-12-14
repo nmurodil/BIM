@@ -211,9 +211,10 @@ Oyna 4 narsani so'raydi:
 2. **List raqami** — oldingi listlarga qarab o'zi to'ladi: oxirgi list `03` bo'lsa
    `04`, oxirgi list `A-01` bo'lsa `A-02` yoziladi. Nol soni (xona soni) va harf
    qismi saqlanadi.
-3. **Qaysi bo'limga qo'shilsin** — ro'yxatda loyihadagi bo'limlar (Sheet
-   Collection) turadi. `(bo'limsiz)` tanlansa list bo'limsiz qoladi,
-   `(Yangi bo'lim...)` tanlansa yangi bo'lim nomini yozasiz.
+3. **Qaysi bo'limga qo'shilsin** — ro'yxatda loyihadagi bo'limlar turadi:
+   `AR`, `Betlik` kabi. Bo'limlar listning `Раздел проекта` parametridan va
+   Sheet Collection nomlaridan olinadi. `(bo'limsiz)` tanlansa list bo'limsiz
+   qoladi, `(Yangi bo'lim...)` tanlansa yangi bo'lim nomini yozasiz.
 4. **Qaysi listdan namuna olinsin** — ro'yxatda mavjud listlar turadi. Tanlangan
    listning shtampi (title block) yangi listga o'tadi. `(bo'sh list ...)` tanlansa
    loyihadagi birinchi shtamp olinadi.
@@ -227,8 +228,10 @@ Qoidalar:
 - Raqam band bo'lsa, oyna o'sha raqamni qabul qilmaydi va qizil yozuv bilan
   aytadi.
 - Raqamni qo'lda o'zgartirsangiz ham bo'ladi.
-- Bo'lim loyihada bo'lmasa, plugin uni o'zi yasaydi va listni o'sha bo'limga
-  qo'yadi.
+- Tanlangan bo'lim listning `Раздел проекта` parametriga yoziladi, shuning uchun
+  list Project Browser da o'sha bo'lim ichida turadi.
+- Bo'lim loyihada bo'lmasa, plugin uni Sheet Collection sifatida o'zi yasaydi.
+- Raqam takrorlanishi faqat shu bo'lim ichida tekshiriladi.
 - Loyihada shtamp bo'lmasa, list shtampsiz yasaladi.
 
 ## Listlar jadvali

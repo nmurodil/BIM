@@ -15,6 +15,9 @@ namespace ArchHelper.Commands
 
         public string Name { get; set; } = string.Empty;
 
+        /// <summary>Bo'lim: "Раздел проекта" qiymati yoki Sheet Collection nomi.</summary>
+        public string Section { get; set; } = string.Empty;
+
         public string NewNumber { get; set; } = string.Empty;
 
         /// <summary>Raqami o'zgarmaydigan list (00 — betlik).</summary>
@@ -36,14 +39,15 @@ namespace ArchHelper.Commands
         /// <summary>Loyihadagi listlarni hozirgi raqami tartibida oladi.</summary>
         public static List<SheetNumberRow> Collect(Document doc)
         {
-            List<SheetNumberRow> rows = new FilteredElementCollector(doc)
-                .OfClass(typeof(ViewSheet))
-                .Cast<ViewSheet>()
+            string? sectionParameter = SectionParameterName(doc);
+
+            List<SheetNumberRow> rows = Sheets(doc)
                 .Select(sheet => new SheetNumberRow
                 {
                     Id = sheet.Id.Value,
                     Number = sheet.SheetNumber,
                     Name = sheet.Name,
+                    Section = SectionOf(sheet, sectionParameter),
                 })
                 .ToList();
 
@@ -138,16 +142,82 @@ namespace ArchHelper.Commands
                 .ToList();
         }
 
+        /// <summary>List parametri nomlari: Project Browser shu parametr bo'yicha guruhlaydi.</summary>
+        private static readonly string[] SectionParameterNames =
+        {
+            "Раздел проекта",
+            "Sheet Collection",
+            "Коллекция листов",
+            "Bo'lim",
+            "Бўлим",
+        };
+
+        /// <summary>
+        /// Loyihadagi bo'limlar: "Раздел проекта" parametri qiymatlari va
+        /// Sheet Collection nomlari. "AR", "Betlik" kabi guruhlar shu yerdan olinadi.
+        /// </summary>
+        public static List<string> SectionNames(Document doc)
+        {
+            List<string> names = new List<string>(CollectionNames(doc));
+            string? parameter = SectionParameterName(doc);
+
+            if (parameter is not null)
+            {
+                foreach (ViewSheet sheet in Sheets(doc))
+                {
+                    string value = (sheet.LookupParameter(parameter)?.AsString() ?? string.Empty).Trim();
+
+                    if (value.Length > 0 && !names.Contains(value, StringComparer.CurrentCultureIgnoreCase))
+                    {
+                        names.Add(value);
+                    }
+                }
+            }
+
+            names.Sort((left, right) => string.Compare(left, right, StringComparison.CurrentCultureIgnoreCase));
+            return names;
+        }
+
+        /// <summary>Listdagi bo'lim parametrini topadi. Yo'q bo'lsa null.</summary>
+        public static string? SectionParameterName(Document doc)
+        {
+            foreach (ViewSheet sheet in Sheets(doc))
+            {
+                foreach (Parameter parameter in sheet.Parameters)
+                {
+                    if (parameter.StorageType != StorageType.String || parameter.IsReadOnly)
+                    {
+                        continue;
+                    }
+
+                    string name = parameter.Definition?.Name ?? string.Empty;
+
+                    if (SectionParameterNames.Any(item => string.Equals(item, name, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return name;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static IEnumerable<ViewSheet> Sheets(Document doc)
+        {
+            return new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>();
+        }
+
         /// <summary>
         /// Yangi list yasaydi.
         /// collectionName: bo'lim nomi (bo'sh bo'lsa bo'limsiz list).
         /// templateSheetId: namuna list; uning shtampi olinadi. 0 — birinchi shtamp.
         /// </summary>
-        public static string CreateSheet(Document doc, string name, string number, string collectionName, long templateSheetId)
+        public static string CreateSheet(Document doc, string name, string number, string sectionName, long templateSheetId)
         {
             string sheetName = (name ?? string.Empty).Trim();
             string sheetNumber = (number ?? string.Empty).Trim();
-            string collection = (collectionName ?? string.Empty).Trim();
+            string collection = (sectionName ?? string.Empty).Trim();
+            string? sectionParameter = SectionParameterName(doc);
 
             if (sheetName.Length == 0)
             {
@@ -161,7 +231,7 @@ namespace ArchHelper.Commands
 
             ElementId existing = FindCollection(doc, collection);
 
-            if (Taken(doc, sheetNumber, existing))
+            if (Taken(doc, sheetNumber, collection))
             {
                 return "Bu raqam band: " + sheetNumber + ". Boshqa raqam yozing.";
             }
@@ -188,9 +258,21 @@ namespace ArchHelper.Commands
                     sheet.SheetCollectionId = collectionId;
                 }
 
+                // Project Browser "Раздел проекта" bo'yicha guruhlaydi: parametrga yozamiz.
+                if (collection.Length > 0 && sectionParameter is not null)
+                {
+                    Parameter? parameter = sheet.LookupParameter(sectionParameter);
+
+                    if (parameter is not null && !parameter.IsReadOnly && parameter.StorageType == StorageType.String)
+                    {
+                        parameter.Set(collection);
+                    }
+                }
+
                 transaction.Commit();
 
                 string place = collection.Length > 0 ? "Bo'lim: " + collection + ".\n" : "Bo'limsiz list.\n";
+
 
                 return "List qo'shildi: " + sheetNumber + " — " + sheetName + "\n" + place +
                        "Project Browser ichida ko'rinadi.";
@@ -207,15 +289,28 @@ namespace ArchHelper.Commands
         }
 
         /// <summary>Bu raqam shu bo'limda bormi.</summary>
-        public static bool Taken(Document doc, string number, ElementId collectionId)
+        public static bool Taken(Document doc, string number, string section)
         {
-            ElementId target = collectionId ?? ElementId.InvalidElementId;
+            string? sectionParameter = SectionParameterName(doc);
 
-            return new FilteredElementCollector(doc)
-                .OfClass(typeof(ViewSheet))
-                .Cast<ViewSheet>()
-                .Any(sheet => string.Equals(sheet.SheetNumber, number, StringComparison.OrdinalIgnoreCase) &&
-                              (sheet.SheetCollectionId ?? ElementId.InvalidElementId) == target);
+            return Sheets(doc).Any(sheet =>
+                string.Equals(sheet.SheetNumber, number, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(SectionOf(sheet, sectionParameter), section, StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        /// <summary>Listning bo'limi: avval parametr, keyin Sheet Collection.</summary>
+        private static string SectionOf(ViewSheet sheet, string? parameterName)
+        {
+            string value = parameterName is null
+                ? string.Empty
+                : (sheet.LookupParameter(parameterName)?.AsString() ?? string.Empty).Trim();
+
+            if (value.Length == 0 && sheet.SheetCollectionId != ElementId.InvalidElementId)
+            {
+                value = (sheet.Document.GetElement(sheet.SheetCollectionId) as SheetCollection)?.Name ?? string.Empty;
+            }
+
+            return value;
         }
 
         /// <summary>Bo'lim nomi bo'yicha mavjud bo'limni topadi.</summary>

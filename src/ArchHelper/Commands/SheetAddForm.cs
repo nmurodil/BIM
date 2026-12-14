@@ -101,7 +101,7 @@ namespace ArchHelper.Commands
 
             Label subtitle = new Label
             {
-                Text = "List nomini yozing, bo'limni va namuna listni tanlang. Raqam o'zi taklif qilinadi.",
+                Text = "Nomni yozing, bo'limni va namuna listni tanlang. Raqam o'zi taklif qilinadi.",
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Muted,
                 AutoSize = true,
@@ -143,7 +143,7 @@ namespace ArchHelper.Commands
                 BackColor = Color.Transparent,
             };
 
-            Label collectionLabel = FieldLabel("Qaysi bo'limga qo'shilsin", 18, 198);
+            Label collectionLabel = FieldLabel("Qaysi bo'limga qo'shilsin (masalan AR, Betlik)", 18, 198);
 
             _collectionBox.Left = 18;
             _collectionBox.Top = 218;
@@ -314,7 +314,9 @@ namespace ArchHelper.Commands
             {
                 error = "Yangi bo'lim nomini yozing.";
             }
-            else if (_rows.Any(row => string.Equals(row.Number, SheetNumber, StringComparison.OrdinalIgnoreCase)))
+            else if (_rows.Any(row =>
+                         string.Equals(row.Number, SheetNumber, StringComparison.OrdinalIgnoreCase) &&
+                         string.Equals(row.Section ?? string.Empty, CollectionName, StringComparison.CurrentCultureIgnoreCase)))
             {
                 error = "Bu raqam band: " + SheetNumber + ". Boshqa raqam yozing.";
             }
