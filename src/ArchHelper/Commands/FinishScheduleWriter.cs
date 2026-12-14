@@ -13,7 +13,13 @@ namespace ArchHelper.Commands
     internal static class FinishScheduleWriter
     {
         /// <summary>Loyihada yasaladigan jadval nomi.</summary>
-        public const string ScheduleName = "BIM jadvallari - Ichki pardozlash";
+        public const string ScheduleName = "Ichki pardozlash jadvali";
+
+        /// <summary>Eski nomlar: shu nomdagi jadval bo'lsa o'chiriladi.</summary>
+        private static readonly string[] LegacyNames =
+        {
+            "BIM jadvallari - Ichki pardozlash",
+        };
 
         /// <summary>Xona qiymatlarini yozadi va Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc, IReadOnlyList<FinishRow> rows)
@@ -57,6 +63,8 @@ namespace ArchHelper.Commands
         /// <summary>Jadval bormi: ustunlari to'liq bo'lsa o'shani qaytaradi, aks holda yangidan yasaydi.</summary>
         private static ViewSchedule Prepare(Document doc)
         {
+            RemoveLegacy(doc);
+
             ViewSchedule? existing = Find(doc);
 
             if (existing is not null && Ready(doc, existing))
@@ -130,6 +138,29 @@ namespace ArchHelper.Commands
         {
             ViewSchedule? existing = Find(doc);
             return existing is null || !Ready(doc, existing);
+        }
+
+        /// <summary>Eski nomdagi jadvalni o'chiradi: ikkita bir xil jadval qolmasin.</summary>
+        private static void RemoveLegacy(Document doc)
+        {
+            foreach (ViewSchedule item in new FilteredElementCollector(doc)
+                         .OfClass(typeof(ViewSchedule))
+                         .Cast<ViewSchedule>())
+            {
+                if (!LegacyNames.Any(name => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    doc.Delete(item.Id);
+                }
+                catch (Exception)
+                {
+                    // O'chmasa, yangi jadval baribir yasaladi.
+                }
+            }
         }
 
         private static ViewSchedule? Find(Document doc)

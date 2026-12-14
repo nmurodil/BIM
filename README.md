@@ -209,12 +209,13 @@ Tugmalar:
 
 - `CSV ga saqlash` — xonalar jadvali va xulosa bitta CSV faylga yoziladi.
 - `Jadvalni yaratish` — qiymatlar xona parametrlariga yoziladi va Revit jadvali
-(`BIM jadvallari - Ichki pardozlash`) yasaladi. Jadval Project Browser >
+(`Ichki pardozlash jadvali`) yasaladi. Jadval Project Browser >
 `Schedules/Quantities` (Jadvallar) ichida turadi; listga o'zingiz tortasiz.
 - `Bekor qilish` — hech narsa yaratilmaydi, oyna yopiladi.
 
 Jadval ustunlari: `№`, `Xona`, `Devor (pastki)`, `Zona, m`, `Devor (yuqori)`,
-`Devor yuzasi, m²`, `Shift`, `Pol`, `Pol yuzasi, m²`, `Plintus, m`, `Otkos, m`.
+`Devor yuzasi, m²`, `Shift`, `Shift yuzasi, m²`, `Pol`, `Pol yuzasi, m²`,
+`Plintus, m`, `Otkos, m`. Shift yuzasi va pol yuzasi alohida ustunda turadi.
 Jadval xona parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
 
 Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Потолок`,

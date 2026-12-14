@@ -42,6 +42,9 @@ namespace ArchHelper.Commands
         /// <summary>Shift pardoz kodi (matn).</summary>
         public const string CeilingKind = "BIM Shift";
 
+        /// <summary>Shift yuzasi (m²).</summary>
+        public const string CeilingArea = "BIM Shift yuzasi";
+
         /// <summary>Parametrlar guruhi nomi (umumiy parametr faylida).</summary>
         private const string GroupName = "BIM";
 
@@ -79,6 +82,7 @@ namespace ArchHelper.Commands
             new Item(WallUpper, "6f2c1d0a-9b31-4a51-8d11-000000000007", SpecTypeId.String.Text, true),
             new Item(WallZone, "6f2c1d0a-9b31-4a51-8d11-000000000008", SpecTypeId.Length, false),
             new Item(CeilingKind, "6f2c1d0a-9b31-4a51-8d11-000000000009", SpecTypeId.String.Text, true),
+            new Item(CeilingArea, "6f2c1d0a-9b31-4a51-8d11-000000000010", SpecTypeId.Area, false),
         };
 
         /// <summary>Parametrlar xona kategoriyasiga bog'langanmi.</summary>
@@ -215,6 +219,8 @@ namespace ArchHelper.Commands
                 SetNumber(room, WallArea, row.WallArea * FeetPerMeter * FeetPerMeter);
                 SetText(room, FloorKind, row.FloorFinish);
                 SetNumber(room, FloorArea, row.FloorArea * FeetPerMeter * FeetPerMeter);
+                SetText(room, CeilingKind, row.CeilingFinish);
+                SetNumber(room, CeilingArea, row.CeilingArea * FeetPerMeter * FeetPerMeter);
                 SetNumber(room, Plintus, row.PlintusLength * FeetPerMeter);
                 SetNumber(room, Otkos, row.OtkosLength * FeetPerMeter);
             }
@@ -273,6 +279,7 @@ namespace ArchHelper.Commands
             columns.Add(("Devor (yuqori)", Id(room, WallUpper)));
             columns.Add(("Devor yuzasi, m²", Id(room, WallArea)));
             columns.Add(("Shift", Id(room, CeilingKind)));
+            columns.Add(("Shift yuzasi, m²", Id(room, CeilingArea)));
             columns.Add(("Pol", Id(room, FloorKind)));
             columns.Add(("Pol yuzasi, m²", Id(room, FloorArea)));
             columns.Add(("Plintus, m", Id(room, Plintus)));
