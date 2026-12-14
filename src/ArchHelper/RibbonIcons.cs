@@ -28,6 +28,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintPage));
         }
 
+        /// <summary>Listlar jadvali: list va uning qatorlari.</summary>
+        public static ImageSource Sheets(int size)
+        {
+            return ToSource(Paint(size, PaintSheets));
+        }
+
         /// <summary>Markirovka: ko'k belgi va raqam.</summary>
         public static ImageSource Mark(int size)
         {
@@ -137,6 +143,36 @@ namespace ArchHelper
                 {
                     graphics.DrawString("PDF", font, white, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit), format);
                 }
+            }
+        }
+
+        private static void PaintSheets(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            // Orqa list (soya)
+            using (SolidBrush back = new SolidBrush(DColor.FromArgb(205, 213, 224)))
+            {
+                graphics.FillRectangle(back, Round(9 * unit, 5 * unit, 19 * unit, 24 * unit));
+            }
+
+            // Old list
+            using (SolidBrush page = new SolidBrush(DColor.White))
+            using (Pen border = new Pen(DColor.FromArgb(120, 135, 155), Math.Max(1F, unit)))
+            {
+                RectangleF body = Round(5 * unit, 3 * unit, 19 * unit, 24 * unit);
+                graphics.FillRectangle(page, body);
+                graphics.DrawRectangle(border, body.X, body.Y, body.Width, body.Height);
+            }
+
+            // Jadval sarlavhasi va qatorlari
+            using (SolidBrush header = new SolidBrush(DColor.FromArgb(47, 111, 208)))
+            using (SolidBrush line = new SolidBrush(DColor.FromArgb(160, 170, 185)))
+            {
+                graphics.FillRectangle(header, Round(8 * unit, 8 * unit, 13 * unit, 3 * unit));
+                graphics.FillRectangle(line, Round(8 * unit, 13 * unit, 13 * unit, unit * 1.4F));
+                graphics.FillRectangle(line, Round(8 * unit, 17 * unit, 13 * unit, unit * 1.4F));
+                graphics.FillRectangle(line, Round(8 * unit, 21 * unit, 13 * unit, unit * 1.4F));
             }
         }
 

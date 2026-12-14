@@ -13,7 +13,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 | `Qavatlarni sozlash` | Qavatlarni katak bilan belgilab bir vaqtda faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo.shadi |
-| `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali` yoki `Eshik va derazalar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
+| `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -173,6 +173,20 @@ yangilanadi. Jadval yo'q bo'lsa yoki eski turda bo'lsa, qayta yasaladi.
 `Xulosa` varaqida har pardoz turi bo'yicha maydon yig'iladi:
 `Отделка`, `Элемент` (Потолок, Стены, Пол), `Помещений`, `Площадь, м²`.
 Pastda pol, devor va shift umumiy maydoni ko'rinadi.
+
+## Listlar jadvali
+
+`Jadvallar` > `Listlar jadvali` loyihadagi mavjud listlarni (sheet) o'zi oladi va
+jadvalga list raqamini, list nomini avtomatik yozadi. Qatorlarni qo'lda yozish
+shart emas.
+
+Jadval nomi: `BIM jadvallari - Listlar`. U Project Browser > Schedules/Quantities
+(Jadvallar) ichida turadi.
+
+- Ustunlar: `Sheet Number` (list raqami) va `Sheet Name` (list nomi).
+- Yangi list qo'shsangiz yoki list nomini o'zgartirsangiz, jadval o'zi to'ladi.
+- Jadval allaqachon bo'lsa, ikkinchisi yasaladi emas: plugin mavjudini aytadi.
+- Loyihada list bo'lmasa, plugin "list topilmadi" deb aytadi va jadval yasamaydi.
 
 ## Kutubxona
 

@@ -101,7 +101,7 @@ namespace ArchHelper
 
             PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")
             {
-                ToolTip = "Jadval yaratish: ichki pardozlash, eshik va derazalar.",
+                ToolTip = "Jadval yaratish: ichki pardozlash, eshik va derazalar, listlar.",
                 LongDescription = "Ro'yxatdan jadval turini tanlang. Revit jadvali (schedule) " +
                     "Project Browser > Schedules/Quantities ichida \"BIM jadvallari\" nomi bilan yasaladi.\n" +
                     "Listga o'zingiz tortasiz.",
@@ -122,6 +122,20 @@ namespace ArchHelper
                     "eshik va deraza markalari.\nOynada \"Jadvalni yaratish\" ni bosing.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
+            });
+
+            tablesButton.AddPushButton(new PushButtonData(
+                "ArchHelperSheetList",
+                "Listlar jadvali",
+                assemblyPath,
+                "ArchHelper.Commands.SheetListCommand")
+            {
+                ToolTip = "Loyihadagi mavjud listlarni o'zi oladi va jadvalga list nomini avtomatik yozadi.",
+                LongDescription = "Alohida ustun: list raqami, list nomi.\n" +
+                    "Qatorlarni qo'lda yozish shart emas: yangi list qo'shsangiz jadval o'zi to'ladi.\n" +
+                    "Jadval Project Browser > Schedules/Quantities ichida \"BIM jadvallari - Listlar\" nomi bilan yasaladi.",
+                Image = RibbonIcons.Sheets(16),
+                LargeImage = RibbonIcons.Sheets(32),
             });
 
             PushButtonData refresh = new PushButtonData(
