@@ -12,6 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
+| `Qavatlarni sozlash` | Mavjud qavatlarni ko'rsatadi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo'shadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali` yoki `Eshik va derazalar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -38,6 +39,24 @@ Tartib: `A-1`, `A-2`, `A-10` — ya'ni sonlar son sifatida solishtiriladi.
 - `PaperFormat = Default` — har sheet o'z varaq o'lchamida chiqadi.
 - `HideCropBoundaries`, `HideScopeBoxes`, `HideReferencePlane`, `HideUnreferencedViewTags` — sheetda ko'rinmas chiziqlar PDF ga tushmaydi.
 - `ColorDepth = Color` — rangli chiqarish. Oq-qora kerak bo'lsa `GrayScale` qiling.
+
+## Qavatlarni sozlash
+
+`Loyiha` panelidagi `Qavatlarni sozlash` tugmasi oynani ochadi:
+
+- yuqorida loyihadagi barcha qavatlar: nomi, balandligi (metr), holati;
+- pastda `Pastdagi qavat` ro'yxati va `Masofa, m` maydoni (standart 3.00 m);
+- `Yangi qavat nomi` maydoni (standart `Qavat N`).
+
+`Qo'shish` tugmasi yangi qavatni tanlangan qavatdan `Masofa` qadar yuqoriga
+qo'yadi. Yana bosilsa, keyingi qavat oxirgi qavatdan shu masofada qo'shiladi:
+shu bilan qavatlar orasidagi masofa bir xil bo'ladi. Qo'shilgan qatorlar
+`yangi` deb belgilanadi va qalin shriftda turadi; kerak bo'lmasa `O'chirish`
+bilan olib tashlanadi.
+
+`Saqlash` bosilganda yangi qavatlar bitta tranzaksiyada loyihaga yoziladi.
+Nom band bo'lsa, oxiriga son qo'shiladi. Oyna `Bekor qilish` bilan yopilsa,
+loyiha o'zgarmaydi.
 
 ## Ichki pardozlash jadvali
 

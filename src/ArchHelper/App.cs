@@ -82,6 +82,21 @@ namespace ArchHelper
             };
             panel.AddItem(sheetsPdf);
 
+            PushButtonData levels = new PushButtonData(
+                "ArchHelperLevels",
+                "Qavatlarni\nsozlash",
+                assemblyPath,
+                "ArchHelper.Commands.LevelsCommand")
+            {
+                ToolTip = "Qavatlar ro'yxatini ko'rsatadi va yangi qavat qo'shadi.",
+                LongDescription = "Qavatlar orasidagi masofani metrda yozasiz va pastdagi qavatni tanlaysiz.\n" +
+                    "Qo'shish tugmasi yangi qavatni shu masofada yuqoriga qo'yadi; bir nechta qavat qo'shish mumkin.\n" +
+                    "Saqlash bosilganda yangi qavatlar loyihaga yoziladi.",
+                Image = RibbonIcons.Levels(16),
+                LargeImage = RibbonIcons.Levels(32),
+            };
+            panel.AddItem(levels);
+
             RibbonPanel tables = application.CreateRibbonPanel(TabName, TablesPanel);
 
             PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")

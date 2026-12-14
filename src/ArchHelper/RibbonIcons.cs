@@ -46,6 +46,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintRefresh));
         }
 
+        /// <summary>Qavatlarni sozlash: ustma-ust qavatlar va oraliq o'lchovi.</summary>
+        public static ImageSource Levels(int size)
+        {
+            return ToSource(Paint(size, PaintLevels));
+        }
+
         /// <summary>Papka belgisi. main = true — asosiy (yuqori) papka.</summary>
         public static Bitmap Folder(int size, bool main)
         {
@@ -185,6 +191,33 @@ namespace ArchHelper
                     new PointF(27 * unit, 8 * unit),
                     new PointF(16 * unit, 13 * unit),
                 });
+            }
+        }
+
+        private static void PaintLevels(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            // Qavat plitalari
+            using (SolidBrush slab = new SolidBrush(DColor.FromArgb(47, 111, 208)))
+            using (SolidBrush body = new SolidBrush(DColor.FromArgb(232, 237, 244)))
+            {
+                graphics.FillRectangle(body, Round(11 * unit, 9 * unit, 16 * unit, 15 * unit));
+                graphics.FillRectangle(slab, Round(8 * unit, 8 * unit, 21 * unit, 2.6F * unit));
+                graphics.FillRectangle(slab, Round(8 * unit, 16 * unit, 21 * unit, 2.6F * unit));
+                graphics.FillRectangle(slab, Round(8 * unit, 24 * unit, 21 * unit, 2.6F * unit));
+            }
+
+            // Oraliq o'lchovi
+            using (Pen arrow = new Pen(DColor.FromArgb(79, 164, 91), Math.Max(1F, 1.8F * unit)))
+            {
+                arrow.StartCap = LineCap.Round;
+                arrow.EndCap = LineCap.Round;
+                graphics.DrawLine(arrow, 4 * unit, 9.5F * unit, 4 * unit, 16.5F * unit);
+                graphics.DrawLine(arrow, 2.5F * unit, 11 * unit, 4 * unit, 9.5F * unit);
+                graphics.DrawLine(arrow, 5.5F * unit, 11 * unit, 4 * unit, 9.5F * unit);
+                graphics.DrawLine(arrow, 2.5F * unit, 15 * unit, 4 * unit, 16.5F * unit);
+                graphics.DrawLine(arrow, 5.5F * unit, 15 * unit, 4 * unit, 16.5F * unit);
             }
         }
 
