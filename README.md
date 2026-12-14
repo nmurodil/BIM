@@ -196,8 +196,9 @@ Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 
 `Devor (pastki)`, `Shift` va `Pol` ustunlarida faqat material nomi emas, balki
 qatlamlar zanjiri turadi. Tartib: asosdan oxirgi qatlamga. Masalan:
-`Suvoq, Grunt, Shpaklyovka, Emulsiya boyoq` yoki
-`Suvoq, Grunt, Gidroizolyatsiya, Plitka kleyi, Keramik plitka, Zatirka`.
+`Штукатурка цементно-песчаная, Грунтовка глубокого проникновения, Шпатлевка стартовая, Шпатлевка финишная, Краска водоэмульсионная` yoki
+`Штукатурка цементно-песчаная, Грунтовка глубокого проникновения, Гидроизоляция обмазочная, Плиточный клей, Керамическая плитка, Затирка для швов`.
+Qatlam nomlari rus tilida.
 Shlifovka kabi material bo'lmagan ish usullari zanjirga kirmaydi. Oyna bu
 zanjirdan material nomini o'zi topadi, shuning uchun tanlov buzilmaydi.
 

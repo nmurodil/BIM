@@ -7,6 +7,7 @@ namespace ArchHelper.Commands
     /// <summary>
     /// Ichki pardozlash materiallari, ularning qatlamlari va me'yor hujjatlari.
     /// Qatlamlar tartibi GOST bo'yicha: asos (eng pastki) birinchi, ustki (ko'rinadigan) qatlam oxirgi.
+    /// Qatlam nomlari ruscha: jadval va spetsifikatsiya rus tilida chiqadi.
     /// Qalinliklar SP 71.13330.2017 va SP 29.13330.2011 talablariga mos olingan.
     /// Sarf — 1 m² uchun o'rtacha qiymat (ishlab chiqaruvchi ko'rsatmasiga qarab farq qiladi).
     /// </summary>
@@ -122,146 +123,149 @@ namespace ArchHelper.Commands
         /// <summary>Devor pardozlari.</summary>
         public static readonly Finish[] Walls =
         {
+            // Ho'l zona: shтукатурка + гидроизоляция + плитка.
             new Finish("KER-1", "Keramik plitka", true, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt - beton-kontakt", 0.2, "SP 71.13330.2017", 0.4),
-                new Layer("Gidroizolyatsiya - 2 qatlam mastika", 1.5, "GOST R 72260-2025", 2.0),
-                new Layer("Plitka kleyi", 5, "GOST 31357-2007", 5.0),
-                new Layer("Keramik plitka", 8, "GOST 13996-2019", 1.03, "m²/m²"),
-                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Гидроизоляция", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Плиточный клей", 5, "GOST 31357-2007", 7.0),
+                new Layer("Керамическая плитка", 8, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Затирка для швов", 0.5, "GOST 31357-2007", 0.4)),
 
             new Finish("KER-2", "Keramogranit", true, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt - beton-kontakt", 0.2, "SP 71.13330.2017", 0.4),
-                new Layer("Gidroizolyatsiya - 2 qatlam mastika", 1.5, "GOST R 72260-2025", 2.0),
-                new Layer("Plitka kleyi - katta format", 7, "GOST 31357-2007", 7.0),
-                new Layer("Keramogranit", 10, "GOST 13996-2019", 1.03, "m²/m²"),
-                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Гидроизоляция", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Плиточный клей для крупного формата", 7, "GOST 31357-2007", 10.0),
+                new Layer("Керамогранит", 10, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Затирка для швов", 0.5, "GOST 31357-2007", 0.4)),
 
-            new Finish("BOY-1", "Yuviladigan boyoq", true, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka - start, 2 qatlam", 2, "GOST 31357-2007", 2.4),
-                new Layer("Shlifovka", 0.3, "SP 71.13330.2017", 0),
-                new Layer("Shpaklyovka - finish", 1, "GOST R 58279-2024", 0.8),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Yuviladigan boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+            // Bo'yoq: shтукатурка + шпатлевка (старт/финиш) + краска.
+            new Finish("KR-1", "Yuviladigan boyoq", true, "SP 71.13330.2017",
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка стартовая", 2, "GOST 31357-2007", 2.4),
+                new Layer("Шлифовка", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Шпатлевка финишная", 1, "GOST R 58279-2024", 1.2),
+                new Layer("Краска моющаяся", 0.2, "GOST 35355-2026", 0.3)),
 
             new Finish("EMU-1", "Emulsiya", false, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka - start, 2 qatlam", 2, "GOST 31357-2007", 2.4),
-                new Layer("Shlifovka", 0.3, "SP 71.13330.2017", 0),
-                new Layer("Shpaklyovka - finish", 1, "GOST R 58279-2024", 0.8),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка стартовая", 2, "GOST 31357-2007", 2.4),
+                new Layer("Шлифовка", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Шпатлевка финишная", 1, "GOST R 58279-2024", 1.2),
+                new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
 
-            new Finish("KR-1", "Suvoq va kraska", false, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Kraska - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+            new Finish("KR-2", "Suvoq va kraska", false, "SP 71.13330.2017",
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
 
             new Finish("DEK-1", "Dekorativ suvoq", false, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka", 1, "GOST R 58279-2024", 0.8),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Dekorativ suvoq - 2 mm dona", 2, "GOST 31357-2007", 3.0)),
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка финишная", 1, "GOST R 58279-2024", 1.2),
+                new Layer("Декоративная штукатурка", 2, "GOST 31357-2007", 3.0)),
 
             new Finish("OBO-1", "Vinil oboy", false, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka - 2 qatlam", 2, "GOST 31357-2007", 2.4),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Oboy kleyi", 0.1, "SP 71.13330.2017", 0.05),
-                new Layer("Vinil oboy", 0.5, "GOST 6810-2002", 1.05, "m²/m²")),
+                new Layer("Штукатурка ЦПС", 15, "GOST 31357-2007", 26),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка стартовая", 2, "GOST 31357-2007", 2.4),
+                new Layer("Шлифовка", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Шпатлевка финишная", 1, "GOST R 58279-2024", 1.2),
+                new Layer("Клей обойный", 0.1, "SP 71.13330.2017", 0.05),
+                new Layer("Обои виниловые", 0.5, "GOST 6810-2002", 1.05, "m²/m²")),
 
             new Finish("GK-1", "Gipsokarton", false, "SP 71.13330.2017",
-                new Layer("Karkas - metall profil, 30 mm", 30, "SP 71.13330.2017", 3.5),
-                new Layer("Shovqin izolyatsiyasi - mineral plita", 50, "SP 71.13330.2017", 1.05, "m²/m²"),
-                new Layer("Gipsokarton - 12.5 mm", 12.5, "GOST 6266-97", 1.05, "m²/m²"),
-                new Layer("Shpaklyovka - boginlar", 1, "GOST R 58279-2024", 0.5),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+                new Layer("Каркас из профиля", 30, "SP 71.13330.2017", 3.5),
+                new Layer("Минеральная плита", 50, "SP 71.13330.2017", 1.05, "m²/m²"),
+                new Layer("Гипсокартонный лист", 12.5, "GOST 6266-97", 1.05, "m²/m²"),
+                new Layer("Шпатлевка по стыкам", 1, "GOST R 58279-2024", 0.5),
+
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
         };
 
         /// <summary>Pol pardozlari.</summary>
         public static readonly Finish[] Floors =
         {
             new Finish("POL-KER", "Keramik plitka", true, "SP 29.13330.2011",
-                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Gidroizolyatsiya - 2 qatlam mastika", 1.5, "GOST R 72260-2025", 2.0),
-                new Layer("Plitka kleyi", 5, "GOST 31357-2007", 5.0),
-                new Layer("Keramik plitka", 9, "GOST 13996-2019", 1.03, "m²/m²"),
-                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
+                new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Гидроизоляция", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Плиточный клей", 5, "GOST 31357-2007", 7.0),
+                new Layer("Керамическая плитка", 9, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Затирка для швов", 0.5, "GOST 31357-2007", 0.4)),
 
             new Finish("POL-KERG", "Keramogranit", true, "SP 29.13330.2011",
-                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Plitka kleyi - katta format", 7, "GOST 31357-2007", 7.0),
-                new Layer("Keramogranit", 10, "GOST 13996-2019", 1.03, "m²/m²"),
-                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
+                new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Гидроизоляция", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Плиточный клей для крупного формата", 7, "GOST 31357-2007", 10.0),
+                new Layer("Керамогранит", 10, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Затирка для швов", 0.5, "GOST 31357-2007", 0.4)),
 
             new Finish("POL-LAM", "Laminat", false, "SP 29.13330.2011",
-                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka - tekislash", 2, "GOST 31357-2007", 2.4),
-                new Layer("Podlojka - 3 mm", 3, "SP 29.13330.2011", 1.05, "m²/m²"),
-                new Layer("Laminat - 8 mm", 8, "GOST 32304-2013", 1.05, "m²/m²")),
+                new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка выравнивающая", 2, "GOST 31357-2007", 2.4),
+                new Layer("Подложка", 3, "SP 29.13330.2011", 1.05, "m²/m²"),
+                new Layer("Ламинат", 8, "GOST 32304-2013", 1.05, "m²/m²")),
 
             new Finish("POL-LIN", "Linoleum", false, "SP 29.13330.2011",
-                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka - tekislash", 2, "GOST 31357-2007", 2.4),
-                new Layer("Linoleum kleyi", 0.5, "SP 71.13330.2017", 0.4),
-                new Layer("Linoleum - 3 mm", 3, "GOST 7251-2016", 1.05, "m²/m²")),
+                new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка выравнивающая", 2, "GOST 31357-2007", 2.4),
+                new Layer("Клей для линолеума", 0.5, "SP 71.13330.2017", 0.4),
+                new Layer("Линолеум", 3, "GOST 7251-2016", 1.05, "m²/m²")),
 
             new Finish("POL-PAR", "Parket", false, "SP 29.13330.2011",
-                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Fanera - 12 mm", 12, "SP 29.13330.2011", 1.05, "m²/m²"),
-                new Layer("Parket kleyi", 1, "SP 71.13330.2017", 1.0),
-                new Layer("Parket - 15 mm", 15, "GOST 862.1-2020", 1.03, "m²/m²"),
-                new Layer("Lak - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+                new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Фанера", 12, "SP 29.13330.2011", 1.05, "m²/m²"),
+                new Layer("Клей паркетный", 1, "SP 71.13330.2017", 1.0),
+                new Layer("Паркет", 15, "GOST 862.1-2020", 1.03, "m²/m²"),
+                new Layer("Лак паркетный", 0.2, "GOST 35355-2026", 0.3)),
 
             new Finish("POL-NAL", "Nalivnoy pol", false, "SP 29.13330.2011",
-                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Nalivnoy pol - 3 mm", 3, "GOST 31357-2007", 5.0)),
+                new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Наливной пол", 3, "GOST 31357-2007", 5.0)),
         };
 
         /// <summary>Shift pardozlari.</summary>
         public static readonly Finish[] Ceilings =
         {
             new Finish("SHF-EMU", "Emulsiya", false, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 10, "GOST 31357-2007", 17),
-                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Shpaklyovka - start, 2 qatlam", 2, "GOST 31357-2007", 2.4),
-                new Layer("Shlifovka", 0.3, "SP 71.13330.2017", 0),
-                new Layer("Shpaklyovka - finish", 1, "GOST R 58279-2024", 0.8),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+                new Layer("Штукатурка ЦПС", 10, "GOST 31357-2007", 17),
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Шпатлевка стартовая", 2, "GOST 31357-2007", 2.4),
+                new Layer("Шлифовка", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Шпатлевка финишная", 1, "GOST R 58279-2024", 1.2),
+                new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
 
             new Finish("SHF-OSM", "Osma shift", false, "SP 71.13330.2017",
-                new Layer("Osma karkas - metall profil", 60, "SP 71.13330.2017", 3.5),
-                new Layer("Osma panel - 8 mm", 8, "SP 71.13330.2017", 1.05, "m²/m²")),
+                new Layer("Каркас подвесного потолка", 60, "SP 71.13330.2017", 3.5),
+                new Layer("Потолочная плита", 8, "SP 71.13330.2017", 1.05, "m²/m²")),
 
             new Finish("SHF-GK", "Gipsokarton", false, "SP 71.13330.2017",
-                new Layer("Karkas - metall profil", 40, "SP 71.13330.2017", 3.5),
-                new Layer("Gipsokarton - 12.5 mm", 12.5, "GOST 6266-97", 1.05, "m²/m²"),
-                new Layer("Shpaklyovka - boginlar", 1, "GOST R 58279-2024", 0.5),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+                new Layer("Каркас из профиля", 40, "SP 71.13330.2017", 3.5),
+                new Layer("Гипсокартонный лист", 12.5, "GOST 6266-97", 1.05, "m²/m²"),
+                new Layer("Шпатлевка по стыкам", 1, "GOST R 58279-2024", 0.5),
+
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
 
             new Finish("SHF-KR", "Suvoq va kraska", false, "SP 71.13330.2017",
-                new Layer("Suvoq - tsement-qum, tekislash", 10, "GOST 31357-2007", 17),
-                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
-                new Layer("Kraska - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+                new Layer("Штукатурка ЦПС", 10, "GOST 31357-2007", 17),
+                
+                new Layer("Грунтовка", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
 
             new Finish("SHF-PVX", "PVX panel", true, "SP 71.13330.2017",
-                new Layer("Karkas - metall profil", 30, "SP 71.13330.2017", 3.5),
-                new Layer("PVX panel - 10 mm", 10, "SP 71.13330.2017", 1.05, "m²/m²")),
+                new Layer("Каркас из профиля", 30, "SP 71.13330.2017", 3.5),
+                new Layer("Панель ПВХ", 10, "SP 71.13330.2017", 1.05, "m²/m²")),
         };
 
         /// <summary>Xona turi bo'yicha shablonlar. Sanuzelda 1.5 m plitka, tepasi yuviladigan boyoq.</summary>
@@ -337,7 +341,7 @@ namespace ArchHelper.Commands
                 string name = LayerName(layer.Name);
 
                 // Shlifovka - ish usuli, material emas.
-                if (name.Length == 0 || name == "Shlifovka")
+                if (name.Length == 0 || name == "Shlifovka" || name == "Шлифовка")
                 {
                     continue;
                 }
@@ -353,11 +357,24 @@ namespace ArchHelper.Commands
             return string.Join(", ", names);
         }
 
-        /// <summary>Qatlam nomidan qisqa nom: "Shpaklyovka - start, 2 qatlam" -> "Shpaklyovka".</summary>
+        /// <summary>Qatlam nomidan qisqa nom: "Шпатлевка стартовая" -> "Шпатлевка стартовая".</summary>
         private static string LayerName(string name)
         {
             int index = name.IndexOf(" - ", StringComparison.Ordinal);
             return (index > 0 ? name.Substring(0, index) : name).Trim();
+        }
+
+        /// <summary>Zanjirning oxirgi qatlami: ko'rinadigan material nomi.</summary>
+        public static string LastLayer(string text)
+        {
+            string value = (text ?? string.Empty).Trim();
+            if (value.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            string[] parts = value.Split(',');
+            return parts[parts.Length - 1].Trim();
         }
 
         /// <summary>Jadval matnidan pardoz turini topadi.
@@ -385,14 +402,27 @@ namespace ArchHelper.Commands
             }
 
             // Eski qiymat yoki qo'lda yozilgan matn: oxirgi qatlam nomi bo'yicha.
-            string[] parts = value.Split(',');
-            string last = parts[parts.Length - 1].Trim();
+            // Ruscha zanjirda oxirgi qatlam - materialning o'zi.
+            string last = LastLayer(value);
 
             foreach (Finish item in list)
             {
                 if (string.Equals(item.Name, last, StringComparison.CurrentCultureIgnoreCase))
                 {
                     return item;
+                }
+
+                if (string.Equals(LastLayer(Chain(item)), last, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return item;
+                }
+
+                foreach (Layer layer in item.Layers)
+                {
+                    if (string.Equals(LayerName(layer.Name), last, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        return item;
+                    }
                 }
             }
 

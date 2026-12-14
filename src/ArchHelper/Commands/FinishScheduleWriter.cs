@@ -34,6 +34,9 @@ namespace ArchHelper.Commands
                 FinishParams.Ensure(doc, out note);
                 FinishParams.Write(doc, rows);
 
+                // Eski jadval har qanday holatda o'chiriladi.
+                RemoveLegacy(doc);
+
                 ViewSchedule schedule = Prepare(doc);
 
                 transaction.Commit();
@@ -63,8 +66,6 @@ namespace ArchHelper.Commands
         /// <summary>Jadval bormi: ustunlari to'liq bo'lsa o'shani qaytaradi, aks holda yangidan yasaydi.</summary>
         private static ViewSchedule Prepare(Document doc)
         {
-            RemoveLegacy(doc);
-
             ViewSchedule? existing = Find(doc);
 
             if (existing is not null && Ready(doc, existing))
@@ -143,18 +144,21 @@ namespace ArchHelper.Commands
         /// <summary>Eski nomdagi jadvalni o'chiradi: ikkita bir xil jadval qolmasin.</summary>
         private static void RemoveLegacy(Document doc)
         {
-            foreach (ViewSchedule item in new FilteredElementCollector(doc)
-                         .OfClass(typeof(ViewSchedule))
-                         .Cast<ViewSchedule>())
-            {
-                if (!LegacyNames.Any(name => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase)))
-                {
-                    continue;
-                }
+            // Avval ro'yxat yig'iladi, keyin o'chiriladi: o'chirish paytida
+            // kollektor bo'ylab yurish Revit xatosini beradi.
+            List<ElementId> legacy = new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewSchedule))
+                .Cast<ViewSchedule>()
+                .Where(item => LegacyNames.Any(name =>
+                    string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase)))
+                .Select(item => item.Id)
+                .ToList();
 
+            foreach (ElementId id in legacy)
+            {
                 try
                 {
-                    doc.Delete(item.Id);
+                    doc.Delete(id);
                 }
                 catch (Exception)
                 {
