@@ -126,11 +126,28 @@ namespace ArchHelper.Commands
             return prefix + digits + suffix;
         }
 
-        /// <summary>Yangi list yasaydi: nom va raqam beriladi.</summary>
-        public static string CreateSheet(Document doc, string name, string number)
+        /// <summary>Loyihadagi bo'limlar (Sheet Collection) nomlari.</summary>
+        public static List<string> CollectionNames(Document doc)
+        {
+            return new FilteredElementCollector(doc)
+                .OfClass(typeof(SheetCollection))
+                .Cast<SheetCollection>()
+                .Select(collection => collection.Name)
+                .Where(name => name.Length > 0)
+                .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Yangi list yasaydi.
+        /// collectionName: bo'lim nomi (bo'sh bo'lsa bo'limsiz list).
+        /// templateSheetId: namuna list; uning shtampi olinadi. 0 — birinchi shtamp.
+        /// </summary>
+        public static string CreateSheet(Document doc, string name, string number, string collectionName, long templateSheetId)
         {
             string sheetName = (name ?? string.Empty).Trim();
             string sheetNumber = (number ?? string.Empty).Trim();
+            string collection = (collectionName ?? string.Empty).Trim();
 
             if (sheetName.Length == 0)
             {
@@ -142,7 +159,9 @@ namespace ArchHelper.Commands
                 return "List raqami bo'sh. Raqam yozing.";
             }
 
-            if (Taken(doc, sheetNumber))
+            ElementId existing = FindCollection(doc, collection);
+
+            if (Taken(doc, sheetNumber, existing))
             {
                 return "Bu raqam band: " + sheetNumber + ". Boshqa raqam yozing.";
             }
@@ -153,13 +172,27 @@ namespace ArchHelper.Commands
             {
                 transaction.Start();
 
-                ViewSheet sheet = ViewSheet.Create(doc, TitleBlock(doc));
+                ElementId collectionId = existing;
+
+                if (collectionId == ElementId.InvalidElementId && collection.Length > 0)
+                {
+                    collectionId = SheetCollection.Create(doc, collection).Id;
+                }
+
+                ViewSheet sheet = ViewSheet.Create(doc, TitleBlock(doc, templateSheetId));
                 sheet.SheetNumber = sheetNumber;
                 sheet.Name = sheetName;
 
+                if (collectionId != ElementId.InvalidElementId)
+                {
+                    sheet.SheetCollectionId = collectionId;
+                }
+
                 transaction.Commit();
 
-                return "List qo'shildi: " + sheetNumber + " — " + sheetName + "\n" +
+                string place = collection.Length > 0 ? "Bo'lim: " + collection + ".\n" : "Bo'limsiz list.\n";
+
+                return "List qo'shildi: " + sheetNumber + " — " + sheetName + "\n" + place +
                        "Project Browser ichida ko'rinadi.";
             }
             catch (Exception ex)
@@ -173,18 +206,49 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Bu raqam loyihada bormi.</summary>
-        public static bool Taken(Document doc, string number)
+        /// <summary>Bu raqam shu bo'limda bormi.</summary>
+        public static bool Taken(Document doc, string number, ElementId collectionId)
         {
+            ElementId target = collectionId ?? ElementId.InvalidElementId;
+
             return new FilteredElementCollector(doc)
                 .OfClass(typeof(ViewSheet))
                 .Cast<ViewSheet>()
-                .Any(sheet => string.Equals(sheet.SheetNumber, number, StringComparison.OrdinalIgnoreCase));
+                .Any(sheet => string.Equals(sheet.SheetNumber, number, StringComparison.OrdinalIgnoreCase) &&
+                              (sheet.SheetCollectionId ?? ElementId.InvalidElementId) == target);
         }
 
-        /// <summary>Loyihadagi birinchi list shtampini oladi.</summary>
-        private static ElementId TitleBlock(Document doc)
+        /// <summary>Bo'lim nomi bo'yicha mavjud bo'limni topadi.</summary>
+        private static ElementId FindCollection(Document doc, string name)
         {
+            if (name.Length == 0)
+            {
+                return ElementId.InvalidElementId;
+            }
+
+            foreach (SheetCollection collection in new FilteredElementCollector(doc).OfClass(typeof(SheetCollection)).Cast<SheetCollection>())
+            {
+                if (string.Equals(collection.Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return collection.Id;
+                }
+            }
+
+            return ElementId.InvalidElementId;
+        }
+
+        /// <summary>Namuna listning shtampi; namuna yo'q bo'lsa birinchi shtamp.</summary>
+        private static ElementId TitleBlock(Document doc, long templateSheetId)
+        {
+            if (templateSheetId > 0)
+            {
+                if (doc.GetElement(new ElementId(templateSheetId)) is ViewSheet template &&
+                    template.SheetTitleBlockId != ElementId.InvalidElementId)
+                {
+                    return template.SheetTitleBlockId;
+                }
+            }
+
             return new FilteredElementCollector(doc)
                 .OfCategory(BuiltInCategory.OST_TitleBlocks)
                 .WhereElementIsElementType()

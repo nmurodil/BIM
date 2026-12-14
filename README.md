@@ -205,13 +205,21 @@ Qoidalar:
 
 `Loyiha` > `Listlar` > `List qo'shish` yangi list (sheet) yasaydi.
 
-1. Oyna **list nomini** so'raydi: nomni yozasiz.
-2. `List raqami` maydoni oldingi listlarga qarab o'zi to'ladi: oxirgi list `03`
-   bo'lsa `04`, oxirgi list `A-01` bo'lsa `A-02` yoziladi. Nol soni (xona soni)
-   va harf qismi saqlanadi.
-3. Pastdagi ro'yxatda loyihadagi listlar ko'rinadi: qaysi nom va raqam band
-   ekanini shu yerdan bilasiz.
-4. `Qo'shish` bosilsa list loyihaga yoziladi va Project Browser ichida ko'rinadi.
+Oyna 4 narsani so'raydi:
+
+1. **List nomi** — nomni yozasiz.
+2. **List raqami** — oldingi listlarga qarab o'zi to'ladi: oxirgi list `03` bo'lsa
+   `04`, oxirgi list `A-01` bo'lsa `A-02` yoziladi. Nol soni (xona soni) va harf
+   qismi saqlanadi.
+3. **Qaysi bo'limga qo'shilsin** — ro'yxatda loyihadagi bo'limlar (Sheet
+   Collection) turadi. `(bo'limsiz)` tanlansa list bo'limsiz qoladi,
+   `(Yangi bo'lim...)` tanlansa yangi bo'lim nomini yozasiz.
+4. **Qaysi listdan namuna olinsin** — ro'yxatda mavjud listlar turadi. Tanlangan
+   listning shtampi (title block) yangi listga o'tadi. `(bo'sh list ...)` tanlansa
+   loyihadagi birinchi shtamp olinadi.
+
+Pastdagi ro'yxatda loyihadagi listlar ko'rinadi: qaysi nom va raqam band ekanini
+shu yerdan bilasiz. `Qo'shish` bosilsa list loyihaga yoziladi.
 
 Qoidalar:
 
@@ -219,8 +227,9 @@ Qoidalar:
 - Raqam band bo'lsa, oyna o'sha raqamni qabul qilmaydi va qizil yozuv bilan
   aytadi.
 - Raqamni qo'lda o'zgartirsangiz ham bo'ladi.
-- Yangi list mavjud listlarning shtampini (title block) oladi. Loyihada shtamp
-  bo'lmasa, list shtampsiz yasaladi.
+- Bo'lim loyihada bo'lmasa, plugin uni o'zi yasaydi va listni o'sha bo'limga
+  qo'yadi.
+- Loyihada shtamp bo'lmasa, list shtampsiz yasaladi.
 
 ## Listlar jadvali
 

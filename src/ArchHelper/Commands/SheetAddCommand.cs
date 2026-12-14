@@ -6,8 +6,8 @@ using Autodesk.Revit.UI;
 namespace ArchHelper.Commands
 {
     /// <summary>
-    /// List qo'shish: oyna list nomini so'raydi, raqam oldingi listlarga
-    /// qarab o'zi taklif qilinadi (masalan 03 dan keyin 04).
+    /// List qo'shish: oyna list nomini, bo'limni (Sheet Collection) va namuna listni
+    /// so'raydi. Raqam oldingi listlarga qarab o'zi taklif qilinadi (03 dan keyin 04).
     /// </summary>
     [Transaction(TransactionMode.Manual)]
     public class SheetAddCommand : IExternalCommand
@@ -23,19 +23,23 @@ namespace ArchHelper.Commands
 
             List<SheetNumberRow> rows = SheetNumbering.Collect(doc);
             string next = SheetNumbering.NextNumber(rows);
+            List<string> collections = SheetNumbering.CollectionNames(doc);
 
-            bool add;
-
-            using (SheetAddForm form = new SheetAddForm(rows, next))
+            using (SheetAddForm form = new SheetAddForm(rows, next, collections))
             {
-                add = form.ShowDialog() == System.Windows.Forms.DialogResult.OK;
-
-                if (!add)
+                if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                 {
                     return Result.Cancelled;
                 }
 
-                TaskDialog.Show("BIM - List qo'shish", SheetNumbering.CreateSheet(doc, form.SheetName, form.SheetNumber));
+                string result = SheetNumbering.CreateSheet(
+                    doc,
+                    form.SheetName,
+                    form.SheetNumber,
+                    form.CollectionName,
+                    form.TemplateSheetId);
+
+                TaskDialog.Show("BIM - List qo'shish", result);
             }
 
             return Result.Succeeded;
