@@ -242,7 +242,15 @@ namespace ArchHelper.Commands
             {
                 transaction.Start();
 
-                ViewSheet sheet = ViewSheet.Create(doc, TitleBlock(doc, templateSheetId));
+                ElementId titleBlockId = TitleBlock(doc, template);
+
+                if (titleBlockId == ElementId.InvalidElementId)
+                {
+                    transaction.RollBack();
+                    return "Loyihada shtamp (title block) turi yo'q. Shtamp yuklab, qayta urinib ko'ring.";
+                }
+
+                ViewSheet sheet = ViewSheet.Create(doc, titleBlockId);
                 sheet.SheetNumber = sheetNumber;
                 sheet.Name = sheetName;
 
@@ -378,22 +386,61 @@ namespace ArchHelper.Commands
             return ElementId.InvalidElementId;
         }
 
-        /// <summary>Namuna listning shtampi; namuna yo'q bo'lsa birinchi shtamp.</summary>
-        private static ElementId TitleBlock(Document doc, long templateSheetId)
+        /// <summary>
+        /// Shtamp turi (TitleBlock type) Id si.
+        /// Avval namuna listning shtampi, keyin loyihadagi birinchi shtamp turi.
+        /// Topilmasa InvalidElementId.
+        /// </summary>
+        private static ElementId TitleBlock(Document doc, ViewSheet? template)
         {
-            if (templateSheetId > 0)
+            if (template is not null)
             {
-                if (doc.GetElement(new ElementId(templateSheetId)) is ViewSheet template &&
-                    template.SheetTitleBlockId != ElementId.InvalidElementId)
+                ElementId blockId = template.SheetTitleBlockId;
+
+                if (blockId is not null && blockId != ElementId.InvalidElementId)
                 {
-                    return template.SheetTitleBlockId;
+                    // Shtamp nusxasi bo'lsa, uning turini olamiz.
+                    Element? block = doc.GetElement(blockId);
+
+                    if (block is FamilyInstance instance && IsTitleBlockType(doc, instance.GetTypeId()))
+                    {
+                        return instance.GetTypeId();
+                    }
+
+                    if (IsTitleBlockType(doc, blockId))
+                    {
+                        return blockId;
+                    }
                 }
             }
 
-            return new FilteredElementCollector(doc)
-                .OfCategory(BuiltInCategory.OST_TitleBlocks)
-                .WhereElementIsElementType()
-                .FirstElementId();
+            foreach (ElementId id in new FilteredElementCollector(doc)
+                         .OfCategory(BuiltInCategory.OST_TitleBlocks)
+                         .WhereElementIsElementType()
+                         .ToElementIds())
+            {
+                if (IsTitleBlockType(doc, id))
+                {
+                    return id;
+                }
+            }
+
+            return ElementId.InvalidElementId;
+        }
+
+        /// <summary>Id shtamp turiga (TitleBlock type) to'g'ri keladimi.</summary>
+        private static bool IsTitleBlockType(Document doc, ElementId? id)
+        {
+            if (id is null || id == ElementId.InvalidElementId)
+            {
+                return false;
+            }
+
+            Element? element = doc.GetElement(id);
+
+            return element is ElementType &&
+                   element.Category is not null &&
+                   element.Category.Id == new ElementId(BuiltInCategory.OST_TitleBlocks);
         }
 
         /// <summary>Raqamlarni Revitga yozadi.</summary>
