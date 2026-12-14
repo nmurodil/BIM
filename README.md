@@ -16,7 +16,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Listlar` | Ro'yxatdan list amalini tanlaydi: `Tartiblash` yoki `List qo'shish` |
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
 | `List qo'shish` | Oxirgi listdan nusxa olib yangi list yasaydi: faqat nomi va raqami boshqa bo'ladi |
-| `Pardozlash` | Har xona uchun pardozni tanlaydi: chapda xonalar, o'ngda devor (pastki/yuqori zona), pol va shift. Qatlamlar GOST tartibida ko'rinadi |
+| `Pardozlash` | Har xona uchun pardozni tanlaydi: chapda xonalar va filtr, o'ngda xona turi shabloni, devor (pastki/yuqori zona), pol va shift. Qatlamlar qalinligi, sarfi va GOST/SP me'yori bilan ko'rinadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -94,27 +94,48 @@ ko'rinishdagi chizmalar ham o'chadi. Qavatning o'zi loyihada qoladi. Keyin
 ## Pardozlash
 
 `Arxitektura` > `Pardozlash` barcha xonalarni **chapda ustun** qilib ko'rsatadi.
+Ro'yxat ustidagi maydon xonani nomi yoki raqami bo'yicha filtrlaydi.
 Xonani tanlasangiz, o'ng tomonda pardoz menyusi ochiladi:
 
+- `Xona turi (shablon)` — tayyor to'plam: `Sanuzel (1.5 m plitka)`, `Oshxona (0.6 m fartuk)`,
+  `Yashash xonasi`, `Yotoqxona`, `Koridor`, `Ofis`, `Texnik xona`. Shablon tanlansa
+  darhol qo'llanadi. Xona nomi bo'yicha mos shablon o'zi tanlanadi
+  (masalan `Sanuzel 1` uchun sanuzel shabloni).
 - `Pastki zona materiali` — devor pastki qismi (masalan `Keramik plitka`).
 - `Pastki zona balandligi, m` — pastki zona qancha baland (masalan sanuzelda `1.5`).
   `Butun devor` tugmasi balandlikni xona balandligiga teng qiladi.
-- `Yuqori zona materiali` — zonadan tepadagi qism (masalan `Emulsiya`).
+- `Yuqori zona materiali` — zonadan tepadagi qism (masalan `Yuviladigan boyoq`).
 - `Pol` va `Shift` — ro'yxatdan tanlanadi.
 
 Pastda tanlangan materialning **qatlamlari GOST tartibida** ko'rinadi: asos (suvoq)
-dan boshlanib, ustki qatlam (plitka, bo'yoq) bilan tugaydi. Masalan keramik plitka:
+dan boshlanib, ustki qatlam (plitka, bo'yoq) bilan tugaydi. Har qatlamda qalinligi,
+1 m² ga sarfi va me'yor hujjati yoziladi. Masalan keramik plitka:
 
-1. Suvoq (GOST 28013)
-2. Grunt
-3. Gidroizolyatsiya (GOST 30547)
-4. Plitka kleyi (GOST 31357)
-5. Keramik plitka (GOST 6787)
-6. Zatirka (GOST 31357)
+```
+1. Suvoq - tsement-qum, tekislash - 15 mm, 26 kg/m2 (GOST 31357-2007)
+2. Grunt - beton-kontakt - 0.2 mm, 0.4 kg/m2 (SP 71.13330.2017)
+3. Gidroizolyatsiya - 2 qatlam mastika - 1.5 mm, 2 kg/m2 (GOST R 72260-2025)
+4. Plitka kleyi - 5 mm, 5 kg/m2 (GOST 31357-2007)
+5. Keramik plitka - 8 mm, 1.03 m2/m2 (GOST 13996-2019)
+6. Zatirka - fuga - 0.5 mm, 0.4 kg/m2 (GOST 31357-2007)
+   Jami qalinlik 30.2 mm - 34 kg/m2 + 1.03 m2/m2 - xona uchun 300 kg + 9 m2
+```
+
+Pastda zona yuzalari ham ko'rinadi: pastki zona (0 - 1.5 m) va yuqori zona
+(1.5 - 3 m) har biri o'z m² bilan. Har zona uchun material miqdori shu yuzadan
+hisoblanadi.
+
+Tekshiruv: xona ho'l bo'lsa (nomida `sanuzel`, `vann`, `hojatxona`, `dush`) va
+tanlangan devor yoki pol materiali ho'l xonaga mos bo'lmasa, pastda
+`DIQQAT:` yozuvi chiqadi. Zona balandligi xona balandligidan katta bo'lsa ham
+ogohlantirish chiqadi.
 
 Tugmalar:
 
-- `Saqlash` — xona sozlamasi yozuvga tushadi, ro'yxatda `✓` belgisi chiqadi.
+- `Saqlash` — xona sozlamasi yozuvga tushadi, ro'yxatda `*` belgisi chiqadi.
+- `Barchaga` — tanlangan xona sozlamasi ro'yxatdagi hamma xonaga ko'chadi.
+- `Spetsifikatsiya (CSV)` — xonalar va qatlam qalinliklari CSV faylga yoziladi.
+  Excelda nuqta-vergul bilan ajraladi, o'zbek harflari to'g'ri chiqadi.
 - `Jadvalni yangilash` — o'zgargan xonalar xona parametrlariga yoziladi va
 `Ichki pardozlash jadvali` qayta yasaladi. Shuning uchun material jadvalda
 avtomatik ko'rinadi.
@@ -124,6 +145,30 @@ Zona ishlashi: pastki material `BIM Devor` parametriga, yuqori material
 `BIM Devor yuqori` parametriga, zona balandligi `BIM Devor zona` parametriga
 yoziladi. Pol `BIM Pol`, shift `BIM Shift` parametriga tushadi. Barcha xona
 parametrlari plugin o'zi qo'shadi (umumiy parametr fayli), qo'lda yaratish shart emas.
+
+### Qaysi me'yor hujjatlar ishlatiladi
+
+Qatlam tarkibi, qalinligi va sarf quyidagi hujjatlarga bog'langan:
+
+| Hujjat | Nimani beradi |
+|---|---|
+| `SP 71.13330.2017` | Ichki pardozlash ishlari: suvoq, shpaklyovka, bo'yoq, plitka, oboy |
+| `SP 29.13330.2011` | Pol: styajka (20 mm dan kam emas), tekislash qatlami |
+| `GOST 31189-2015` | Quruq qurilish aralashmalarining turlari |
+| `GOST 31357-2007` | Tsement asosidagi quruq aralashma: suvoq, kley, styajka, fuga |
+| `GOST R 58279-2024` | Gips asosidagi shpaklyovka va suvoq aralashmasi |
+| `GOST 13996-2019` | Keramik plitka (eski `GOST 6787-2001` o'rniga) |
+| `GOST R 72260-2025` | Ho'l xona gidroizolyatsiyasi (bir qatlam 0.5 - 1.0 mm) |
+| `GOST 6266-97` | Gipsokarton list |
+| `GOST 6810-2002` | Oboy |
+| `GOST 7251-2016` | PVX linoleum |
+| `GOST 32304-2013` | Laminat |
+| `GOST 862.1-2020` | Parket |
+| `GOST 35355-2026` | Suv dispersiyali bo'yoq |
+
+Qalinlik va sarf o'rtacha qiymat: aniq miqdor ishlab chiqaruvchining
+texnik hujjatiga qarab farq qiladi. `SP 71.13330.2017` (7.4.15-band) kley
+qatlami ishlab chiqaruvchi ko'rsatgan qiymatdan oshmasligini talab qiladi.
 
 ## Ichki pardozlash jadvali
 

@@ -1,26 +1,120 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ArchHelper.Commands
 {
     /// <summary>
-    /// Ichki pardozlash materiallari va ularning qatlamlari.
-    /// Qatlamlar tartibi GOST bo'yicha: eng pastki qatlam (asos) birinchi, eng ustki qatlam (ko'rinadigan) oxirgi.
+    /// Ichki pardozlash materiallari, ularning qatlamlari va me'yor hujjatlari.
+    /// Qatlamlar tartibi GOST bo'yicha: asos (eng pastki) birinchi, ustki (ko'rinadigan) qatlam oxirgi.
+    /// Qalinliklar SP 71.13330.2017 va SP 29.13330.2011 talablariga mos olingan.
+    /// Sarf — 1 m² uchun o'rtacha qiymat (ishlab chiqaruvchi ko'rsatmasiga qarab farq qiladi).
     /// </summary>
     internal static class FinishCatalog
     {
-        /// <summary>Bitta pardoz turi: nomi va qatlamlari.</summary>
-        public sealed class Finish
+        /// <summary>Bitta qatlam: nomi, qalinligi, me'yor hujjati va 1 m² ga sarf.</summary>
+        public sealed class Layer
         {
-            public Finish(string name, params string[] layers)
+            public Layer(string name, double thickness, string norm, double consumption, string unit = "kg/m²")
             {
                 Name = name;
-                Layers = layers;
+                Thickness = thickness;
+                Norm = norm;
+                Consumption = consumption;
+                Unit = unit;
             }
 
             public string Name { get; }
 
+            /// <summary>Qatlam qalinligi, mm.</summary>
+            public double Thickness { get; }
+
+            /// <summary>Me'yor hujjati (GOST yoki SP).</summary>
+            public string Norm { get; }
+
+            /// <summary>1 m² ga sarf (Unit birligida).</summary>
+            public double Consumption { get; }
+
+            /// <summary>Sarf birligi: kg/m² yoki m²/m².</summary>
+            public string Unit { get; }
+
+            public string Line(int index)
+            {
+                return index.ToString() + ". " + Name + " - " + Thickness.ToString("0.#") + " mm, " +
+                       Consumption.ToString("0.##") + " " + Unit + " (" + Norm + ")";
+            }
+        }
+
+        /// <summary>Bitta pardoz turi: kodi, nomi, qatlamlari va qo'llanish cheklovi.</summary>
+        public sealed class Finish
+        {
+            public Finish(string code, string name, bool wet, string norm, params Layer[] layers)
+            {
+                Code = code;
+                Name = name;
+                Wet = wet;
+                Norm = norm;
+                Layers = layers;
+            }
+
+            /// <summary>Jadval va spetsifikatsiya uchun qisqa kod, masalan KER-1.</summary>
+            public string Code { get; }
+
+            public string Name { get; }
+
+            /// <summary>Ho'l xonada (sanuzel, oshxona) ishlatsa bo'ladimi.</summary>
+            public bool Wet { get; }
+
+            /// <summary>Ish turi bo'yicha asosiy me'yor hujjati.</summary>
+            public string Norm { get; }
+
             /// <summary>Qatlamlar: asosdan ustki qatlamga qarab.</summary>
-            public string[] Layers { get; }
+            public Layer[] Layers { get; }
+
+            /// <summary>Umumiy qalinlik, mm.</summary>
+            public double Thickness => Layers.Sum(layer => layer.Thickness);
+
+            /// <summary>1 m² ga ketadigan quruq aralashma va bo'yoq, kg.</summary>
+            public double Kilograms => Layers.Where(layer => layer.Unit == "kg/m²").Sum(layer => layer.Consumption);
+
+            /// <summary>1 m² ga ketadigan list, plitka va rulon material, m².</summary>
+            public double Squares => Layers.Where(layer => layer.Unit == "m²/m²").Sum(layer => layer.Consumption);
+
+            public string Title => Name + " (" + Code + ")";
+
+            public override string ToString() => Name;
+        }
+
+        /// <summary>Xona turi bo'yicha tayyor shablon.</summary>
+        public sealed class Preset
+        {
+            public Preset(string name, string[] keys, double zone, string wallBottom, string wallUpper,
+                string floor, string ceiling)
+            {
+                Name = name;
+                Keys = keys;
+                Zone = zone;
+                WallBottom = wallBottom;
+                WallUpper = wallUpper;
+                Floor = floor;
+                Ceiling = ceiling;
+            }
+
+            public string Name { get; }
+
+            /// <summary>Xona nomida uchraydigan kalit so'zlar (o'zbek va rus tilida).</summary>
+            public string[] Keys { get; }
+
+            /// <summary>Pastki zona balandligi, m.</summary>
+            public double Zone { get; }
+
+            public string WallBottom { get; }
+
+            public string WallUpper { get; }
+
+            public string Floor { get; }
+
+            public string Ceiling { get; }
 
             public override string ToString() => Name;
         }
@@ -28,116 +122,178 @@ namespace ArchHelper.Commands
         /// <summary>Devor pardozlari.</summary>
         public static readonly Finish[] Walls =
         {
-            new Finish("Keramik plitka",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt - beton-kontakt",
-                "3. Gidroizolyatsiya - sanuzel uchun (GOST 30547)",
-                "4. Plitka kleyi (GOST 31357)",
-                "5. Keramik plitka (GOST 6787)",
-                "6. Zatirka - fuga (GOST 31357)"),
+            new Finish("KER-1", "Keramik plitka", true, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt - beton-kontakt", 0.2, "SP 71.13330.2017", 0.4),
+                new Layer("Gidroizolyatsiya - 2 qatlam mastika", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Plitka kleyi", 5, "GOST 31357-2007", 5.0),
+                new Layer("Keramik plitka", 8, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
 
-            new Finish("Emulsiya",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt - chuqur kirish",
-                "3. Shpaklyovka - 2 qatlam (GOST 31357)",
-                "4. Shlifovka",
-                "5. Grunt",
-                "6. Emulsiya bo'yoq - 2 qatlam (GOST 28196)"),
+            new Finish("KER-2", "Keramogranit", true, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt - beton-kontakt", 0.2, "SP 71.13330.2017", 0.4),
+                new Layer("Gidroizolyatsiya - 2 qatlam mastika", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Plitka kleyi - katta format", 7, "GOST 31357-2007", 7.0),
+                new Layer("Keramogranit", 10, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
 
-            new Finish("Suvoq va kraska",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt",
-                "3. Kraska - 2 qatlam (GOST 28196)"),
+            new Finish("BOY-1", "Yuviladigan boyoq", true, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka - start, 2 qatlam", 2, "GOST 31357-2007", 2.4),
+                new Layer("Shlifovka", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Shpaklyovka - finish", 1, "GOST R 58279-2024", 0.8),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Yuviladigan boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
 
-            new Finish("Dekorativ suvoq",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt",
-                "3. Shpaklyovka (GOST 31357)",
-                "4. Grunt",
-                "5. Dekorativ suvoq"),
+            new Finish("EMU-1", "Emulsiya", false, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka - start, 2 qatlam", 2, "GOST 31357-2007", 2.4),
+                new Layer("Shlifovka", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Shpaklyovka - finish", 1, "GOST R 58279-2024", 0.8),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
 
-            new Finish("Vinil oboy",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt",
-                "3. Shpaklyovka (GOST 31357)",
-                "4. Grunt",
-                "5. Oboy kleyi",
-                "6. Vinil oboy (GOST 6810)"),
+            new Finish("KR-1", "Suvoq va kraska", false, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Kraska - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
 
-            new Finish("Gipsokarton",
-                "1. Karkas - metall profil",
-                "2. Shovqin izolyatsiyasi",
-                "3. Gipsokarton (GOST 6266)",
-                "4. Shpaklyovka - bo'g'inlar (GOST 31357)",
-                "5. Grunt",
-                "6. Emulsiya bo'yoq (GOST 28196)"),
+            new Finish("DEK-1", "Dekorativ suvoq", false, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka", 1, "GOST R 58279-2024", 0.8),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Dekorativ suvoq - 2 mm dona", 2, "GOST 31357-2007", 3.0)),
+
+            new Finish("OBO-1", "Vinil oboy", false, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 15, "GOST 31357-2007", 26),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka - 2 qatlam", 2, "GOST 31357-2007", 2.4),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Oboy kleyi", 0.1, "SP 71.13330.2017", 0.05),
+                new Layer("Vinil oboy", 0.5, "GOST 6810-2002", 1.05, "m²/m²")),
+
+            new Finish("GK-1", "Gipsokarton", false, "SP 71.13330.2017",
+                new Layer("Karkas - metall profil, 30 mm", 30, "SP 71.13330.2017", 3.5),
+                new Layer("Shovqin izolyatsiyasi - mineral plita", 50, "SP 71.13330.2017", 1.05, "m²/m²"),
+                new Layer("Gipsokarton - 12.5 mm", 12.5, "GOST 6266-97", 1.05, "m²/m²"),
+                new Layer("Shpaklyovka - boginlar", 1, "GOST R 58279-2024", 0.5),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
         };
 
         /// <summary>Pol pardozlari.</summary>
         public static readonly Finish[] Floors =
         {
-            new Finish("Keramik plitka",
-                "1. Styajka - tekislash (GOST 31357)",
-                "2. Grunt",
-                "3. Gidroizolyatsiya - ho'l xona uchun (GOST 30547)",
-                "4. Plitka kleyi (GOST 31357)",
-                "5. Keramik plitka (GOST 6787)",
-                "6. Zatirka - fuga (GOST 31357)"),
+            new Finish("POL-KER", "Keramik plitka", true, "SP 29.13330.2011",
+                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Gidroizolyatsiya - 2 qatlam mastika", 1.5, "GOST R 72260-2025", 2.0),
+                new Layer("Plitka kleyi", 5, "GOST 31357-2007", 5.0),
+                new Layer("Keramik plitka", 9, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
 
-            new Finish("Keratmogranit",
-                "1. Styajka (GOST 31357)",
-                "2. Grunt",
-                "3. Plitka kleyi (GOST 31357)",
-                "4. Keramogranit (GOST 6787)",
-                "5. Zatirka - fuga (GOST 31357)"),
+            new Finish("POL-KERG", "Keramogranit", true, "SP 29.13330.2011",
+                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Plitka kleyi - katta format", 7, "GOST 31357-2007", 7.0),
+                new Layer("Keramogranit", 10, "GOST 13996-2019", 1.03, "m²/m²"),
+                new Layer("Zatirka - fuga", 0.5, "GOST 31357-2007", 0.4)),
 
-            new Finish("Laminat",
-                "1. Styajka - tekislash (GOST 31357)",
-                "2. Grunt",
-                "3. Podlojka - 3 mm",
-                "4. Laminat (GOST 32304)"),
+            new Finish("POL-LAM", "Laminat", false, "SP 29.13330.2011",
+                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka - tekislash", 2, "GOST 31357-2007", 2.4),
+                new Layer("Podlojka - 3 mm", 3, "SP 29.13330.2011", 1.05, "m²/m²"),
+                new Layer("Laminat - 8 mm", 8, "GOST 32304-2013", 1.05, "m²/m²")),
 
-            new Finish("Linoleum",
-                "1. Styajka - tekislash (GOST 31357)",
-                "2. Grunt",
-                "3. Shpaklyovka (GOST 31357)",
-                "4. Linoleum (GOST 7251)"),
+            new Finish("POL-LIN", "Linoleum", false, "SP 29.13330.2011",
+                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka - tekislash", 2, "GOST 31357-2007", 2.4),
+                new Layer("Linoleum kleyi", 0.5, "SP 71.13330.2017", 0.4),
+                new Layer("Linoleum - 3 mm", 3, "GOST 7251-2016", 1.05, "m²/m²")),
 
-            new Finish("Parket",
-                "1. Styajka - tekislash (GOST 31357)",
-                "2. Grunt",
-                "3. Parket kleyi",
-                "4. Parket (GOST 862.1)",
-                "5. Lak - 2 qatlam"),
+            new Finish("POL-PAR", "Parket", false, "SP 29.13330.2011",
+                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Fanera - 12 mm", 12, "SP 29.13330.2011", 1.05, "m²/m²"),
+                new Layer("Parket kleyi", 1, "SP 71.13330.2017", 1.0),
+                new Layer("Parket - 15 mm", 15, "GOST 862.1-2020", 1.03, "m²/m²"),
+                new Layer("Lak - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+
+            new Finish("POL-NAL", "Nalivnoy pol", false, "SP 29.13330.2011",
+                new Layer("Styajka - tsement-qum, 40 mm", 40, "SP 29.13330.2011", 72),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Nalivnoy pol - 3 mm", 3, "GOST 31357-2007", 5.0)),
         };
 
         /// <summary>Shift pardozlari.</summary>
         public static readonly Finish[] Ceilings =
         {
-            new Finish("Emulsiya",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt",
-                "3. Shpaklyovka (GOST 31357)",
-                "4. Shlifovka",
-                "5. Grunt",
-                "6. Emulsiya bo'yoq - 2 qatlam (GOST 28196)"),
+            new Finish("SHF-EMU", "Emulsiya", false, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 10, "GOST 31357-2007", 17),
+                new Layer("Grunt - chuqur kirish", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Shpaklyovka - start, 2 qatlam", 2, "GOST 31357-2007", 2.4),
+                new Layer("Shlifovka", 0.3, "SP 71.13330.2017", 0),
+                new Layer("Shpaklyovka - finish", 1, "GOST R 58279-2024", 0.8),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
 
-            new Finish("Osma shift",
-                "1. Karkas - metall profil",
-                "2. Shovqin izolyatsiyasi",
-                "3. Osma panel (GOST bo'yicha)"),
+            new Finish("SHF-OSM", "Osma shift", false, "SP 71.13330.2017",
+                new Layer("Osma karkas - metall profil", 60, "SP 71.13330.2017", 3.5),
+                new Layer("Osma panel - 8 mm", 8, "SP 71.13330.2017", 1.05, "m²/m²")),
 
-            new Finish("Gipsokarton",
-                "1. Karkas - metall profil",
-                "2. Gipsokarton (GOST 6266)",
-                "3. Shpaklyovka - bo'g'inlar (GOST 31357)",
-                "4. Grunt",
-                "5. Emulsiya bo'yoq (GOST 28196)"),
+            new Finish("SHF-GK", "Gipsokarton", false, "SP 71.13330.2017",
+                new Layer("Karkas - metall profil", 40, "SP 71.13330.2017", 3.5),
+                new Layer("Gipsokarton - 12.5 mm", 12.5, "GOST 6266-97", 1.05, "m²/m²"),
+                new Layer("Shpaklyovka - boginlar", 1, "GOST R 58279-2024", 0.5),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Emulsiya boyoq - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
 
-            new Finish("Suvoq va kraska",
-                "1. Suvoq - tekislash (GOST 28013)",
-                "2. Grunt",
-                "3. Kraska - 2 qatlam (GOST 28196)"),
+            new Finish("SHF-KR", "Suvoq va kraska", false, "SP 71.13330.2017",
+                new Layer("Suvoq - tsement-qum, tekislash", 10, "GOST 31357-2007", 17),
+                new Layer("Grunt", 0.2, "SP 71.13330.2017", 0.3),
+                new Layer("Kraska - 2 qatlam", 0.2, "GOST 35355-2026", 0.3)),
+
+            new Finish("SHF-PVX", "PVX panel", true, "SP 71.13330.2017",
+                new Layer("Karkas - metall profil", 30, "SP 71.13330.2017", 3.5),
+                new Layer("PVX panel - 10 mm", 10, "SP 71.13330.2017", 1.05, "m²/m²")),
+        };
+
+        /// <summary>Xona turi bo'yicha shablonlar. Sanuzelda 1.5 m plitka, tepasi yuviladigan boyoq.</summary>
+        public static readonly Preset[] Presets =
+        {
+            new Preset("Sanuzel (1.5 m plitka)",
+                new[] { "sanuzel", "vann", "van", "hojat", "tuvalet", "dush", "санузел", "ванн", "туалет", "душ" },
+                1.5, "Keramik plitka", "Yuviladigan boyoq", "Keramik plitka", "PVX panel"),
+
+            new Preset("Oshxona (0.6 m fartuk)",
+                new[] { "oshxona", "osh", "кухн" },
+                0.6, "Keramik plitka", "Yuviladigan boyoq", "Keramogranit", "Emulsiya"),
+
+            new Preset("Yashash xonasi",
+                new[] { "yashash", "mehmon", "zal", "living", "гостин", "зал", " living" },
+                0, "Emulsiya", "Emulsiya", "Laminat", "Emulsiya"),
+
+            new Preset("Yotoqxona",
+                new[] { "yotoq", "bolalar", "спальн", "детск" },
+                0, "Vinil oboy", "Vinil oboy", "Laminat", "Emulsiya"),
+
+            new Preset("Koridor",
+                new[] { "koridor", "dahliz", "hol", "коридор", "холл", "прихож" },
+                0, "Dekorativ suvoq", "Dekorativ suvoq", "Keramogranit", "Emulsiya"),
+
+            new Preset("Ofis",
+                new[] { "ofis", "kabinet", "офис", "кабинет" },
+                0, "Emulsiya", "Emulsiya", "Linoleum", "Osma shift"),
+
+            new Preset("Texnik xona",
+                new[] { "texnik", "ombor", "kran", "щит", "техн", "склад" },
+                0, "Suvoq va kraska", "Suvoq va kraska", "Nalivnoy pol", "Suvoq va kraska"),
         };
 
         /// <summary>Ro'yxatdagi nomlar: combo uchun.</summary>
@@ -166,7 +322,7 @@ namespace ArchHelper.Commands
             return null;
         }
 
-        /// <summary>Qatlamlarni matn qilib qaytaradi.</summary>
+        /// <summary>Qatlamlarni o'qish uchun matn qilib qaytaradi.</summary>
         public static string LayersText(Finish? finish)
         {
             if (finish is null)
@@ -174,7 +330,89 @@ namespace ArchHelper.Commands
                 return "Qatlamlar yo'q.";
             }
 
-            return string.Join("\r\n", finish.Layers);
+            List<string> lines = new List<string>();
+            for (int index = 0; index < finish.Layers.Length; index++)
+            {
+                lines.Add(finish.Layers[index].Line(index + 1));
+            }
+
+            return string.Join("\r\n", lines);
+        }
+
+        /// <summary>Jami qalinlik va 1 m² ga sarf.</summary>
+        public static string TotalText(Finish? finish)
+        {
+            if (finish is null)
+            {
+                return string.Empty;
+            }
+
+            string text = "Jami qalinlik " + finish.Thickness.ToString("0.#") + " mm";
+
+            if (finish.Kilograms > 0)
+            {
+                text += " - " + finish.Kilograms.ToString("0.#") + " kg/m²";
+            }
+
+            if (finish.Squares > 0)
+            {
+                text += " + " + finish.Squares.ToString("0.##") + " m²/m²";
+            }
+
+            return text;
+        }
+
+        /// <summary>Xona yuzasi uchun material miqdori.</summary>
+        public static string QuantityText(Finish? finish, double area)
+        {
+            if (finish is null || area <= 0)
+            {
+                return string.Empty;
+            }
+
+            string text = "Xona uchun";
+
+            if (finish.Kilograms > 0)
+            {
+                text += " " + (finish.Kilograms * area).ToString("0.#") + " kg";
+            }
+
+            if (finish.Squares > 0)
+            {
+                text += " + " + (finish.Squares * area).ToString("0.##") + " m²";
+            }
+
+            return text;
+        }
+
+        /// <summary>Xona nomiga qarab shablon. Topilmasa null.</summary>
+        public static Preset? Detect(string roomName)
+        {
+            string name = (roomName ?? string.Empty).ToLowerInvariant();
+
+            if (name.Length == 0)
+            {
+                return null;
+            }
+
+            foreach (Preset preset in Presets)
+            {
+                foreach (string key in preset.Keys)
+                {
+                    if (name.Contains(key.Trim(), StringComparison.Ordinal))
+                    {
+                        return preset;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Nom bo'yicha shablon.</summary>
+        public static Preset? PresetByName(string name)
+        {
+            return Presets.FirstOrDefault(preset => preset.Name == name);
         }
     }
 }

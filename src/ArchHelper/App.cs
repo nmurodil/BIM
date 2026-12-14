@@ -145,11 +145,13 @@ namespace ArchHelper
                 assemblyPath,
                 "ArchHelper.Commands.FinishDesignCommand")
             {
-                ToolTip = "Xonalar ro'yxati va har xona uchun devor, pol, shift pardozini tanlash.",
-                LongDescription = "Chapda barcha xonalar turadi. Xonani tanlasangiz, o'ngda pardoz menyusi ochiladi.\n" +
-                    "Devor ikki zonaga bo'linadi: pastki (masalan sanuzelda 1.5 m plitka) va yuqori (emulsiya).\n" +
-                    "Qatlamlar GOST tartibida ko'rsatiladi.\n" +
-                    "Saqlangan qiymat xona parametriga yoziladi va \"Ichki pardozlash jadvali\" da o'zi ko'rinadi.",
+                ToolTip = "Xonalar ro'yxati, tayyor shablonlar va har xona uchun devor, pol, shift pardozini tanlash.",
+                LongDescription = "Chapda barcha xonalar turadi, yuqoridagi maydon filtrlaydi. Xonani tanlasangiz o'ngda pardoz menyusi ochiladi.\n" +
+                    "Shablon: Sanuzel (1.5 m plitka), Oshxona, Yashash xonasi, Ofis va boshqa tayyor to'plamlar.\n" +
+                    "Devor ikki zonaga bo'linadi: pastki (plitka) va yuqori (boyoq).\n" +
+                    "Qatlamlar GOST tartibida: qalinlik, 1 m2 ga sarf va me'yor hujjati bilan.\n" +
+                    "Ho'l xona uchun noto'g'ri material tanlansa ogohlantirish chiqadi.\n" +
+                    "Spetsifikatsiya CSV faylga chiqadi. Saqlangan qiymat xona parametriga yozilib, \"Ichki pardozlash jadvali\" da ko'rinadi.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             };
