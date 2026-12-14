@@ -78,7 +78,7 @@ namespace ArchHelper.Commands
 
             List<LevelRow> pending;
 
-            using (LevelsForm form = new LevelsForm(rows, activeLevelId, row => ActivateLevel(uidoc, row)))
+            using (LevelsForm form = new LevelsForm(rows, activeLevelId, row => ActivateLevel(uidoc, row), row => RemovePlanView(uidoc, row)))
             {
                 if (form.ShowDialog() != DialogResult.OK)
                 {
@@ -175,6 +175,59 @@ namespace ArchHelper.Commands
             }
         }
 
+        /// <summary>Qavatning reja ko'rinishini Project Browser'dan olib tashlaydi (o'chiradi).</summary>
+        private static string? RemovePlanView(UIDocument uidoc, LevelRow row)
+        {
+            if (row.LevelId is null)
+            {
+                return "Bu qavat hali saqlanmagan.";
+            }
+
+            Document doc = uidoc.Document;
+            Level? level = doc.GetElement(new ElementId(row.LevelId.Value)) as Level;
+            if (level is null)
+            {
+                return "Qavat topilmadi. Oynani yangilang.";
+            }
+
+            ViewPlan? view = FindPlanView(doc, level);
+            if (view is null)
+            {
+                return "Bu qavatning reja ko'rinishi yo'q.";
+            }
+
+            try
+            {
+                if (uidoc.ActiveView.Id == view.Id)
+                {
+                    ViewPlan? other = new FilteredElementCollector(doc)
+                        .OfClass(typeof(ViewPlan))
+                        .Cast<ViewPlan>()
+                        .FirstOrDefault(candidate => !candidate.IsTemplate
+                            && candidate.ViewType == ViewType.FloorPlan
+                            && candidate.Id.Value != view.Id.Value);
+
+                    if (other is null)
+                    {
+                        return "Boshqa reja ko'rinishi yo'q, shuning uchun o'chirib bo'lmaydi.";
+                    }
+
+                    uidoc.ActiveView = other;
+                }
+
+                using Transaction transaction = new Transaction(doc, "BIM qavat ko'rinishi o'chirish");
+                transaction.Start();
+                doc.Delete(view.Id);
+                transaction.Commit();
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return "Ko'rinish o'chirilmadi: " + ex.Message;
+            }
+        }
+
         /// <summary>Qavatning mavjud reja ko'rinishi.</summary>
         private static ViewPlan? FindPlanView(Document doc, Level level)
         {
@@ -192,7 +245,14 @@ namespace ArchHelper.Commands
         /// <summary>Reja ko'rinishi yo'q bo'lsa yangisini yaratadi (yangi qavatlar uchun).</summary>
         private static ViewPlan? CreatePlanView(Document doc, Level level)
         {
-            ViewFamilyType? type = new FilteredElementCollector(doc)
+            ViewFamilyType? type = null;
+            ElementId? preferred = PreferredPlanTypeId(doc);
+            if (preferred is not null && doc.GetElement(preferred) is ViewFamilyType preferredType)
+            {
+                type = preferredType;
+            }
+
+            type ??= new FilteredElementCollector(doc)
                 .OfClass(typeof(ViewFamilyType))
                 .Cast<ViewFamilyType>()
                 .FirstOrDefault(candidate => candidate.ViewFamily == ViewFamily.FloorPlan);
@@ -218,6 +278,24 @@ namespace ArchHelper.Commands
 
             transaction.Commit();
             return view;
+        }
+
+        /// <summary>
+        /// Loyihada qavat rejalari qaysi "Tip vida" bilan yasalgan bo'lsa, o'shani tanlaydi.
+        /// Shu bilan yangi ko'rinish Project Browser'da o'sha guruhga tushadi.
+        /// </summary>
+        private static ElementId? PreferredPlanTypeId(Document doc)
+        {
+            return new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewPlan))
+                .Cast<ViewPlan>()
+                .Where(view => !view.IsTemplate
+                    && view.ViewType == ViewType.FloorPlan
+                    && view.GenLevel is not null)
+                .GroupBy(view => view.GetTypeId().Value)
+                .OrderByDescending(group => group.Count())
+                .Select(group => group.First().GetTypeId())
+                .FirstOrDefault(id => id is not null && id != ElementId.InvalidElementId);
         }
 
         /// <summary>Ko'rinish nomi takrorlanmasin.</summary>

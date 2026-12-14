@@ -64,8 +64,18 @@ Ro'yxatdan qavatni tanlab `Faollashtirish` tugmasini bosing (yoki qatorga ikki
 marta bosing). Shu qavatning reja ko'rinishi ochiladi va aktiv bo'ladi — View
 bo'limiga kirish shart emas. Ro'yxatda aktiv qavat `faol` deb belgilanadi.
 
-Qavatning reja ko'rinishi bo'lmasa, plugin uni o'zi yasaydi. Yangi qo'shilgan
-qavat hali saqlanmagan bo'lsa, avval `Saqlash` ni bosing.
+Qavatning reja ko'rinishi bo'lmasa, plugin uni o'zi yasaydi. Yangi ko'rinish
+loyihada qavat rejalari qanday "tip vid" bilan yasalgan bo'lsa, o'sha tip bilan
+yasaladi. Shuning uchun u Project Browser'da mavjud rejalar turgan guruhga
+tushadi (masalan, `Plany etazhey (PE_Model)`). Yangi qo'shilgan qavat hali
+saqlanmagan bo'lsa, avval `Saqlash` ni bosing.
+
+### Ko'rinishni olib tashlash
+
+Qavatni tanlab `Olib tashlash` tugmasini bosing: shu qavatning reja ko'rinishi
+Project Browser'dan o'chadi. Tasdiq oynasi chiqadi, chunki ko'rinishdagi
+chizmalar ham o'chadi. Qavatning o'zi loyihada qoladi. Keyin `Faollashtirish`
+bosilsa, ko'rinish yana yasaladi.
 
 ## Ichki pardozlash jadvali
 

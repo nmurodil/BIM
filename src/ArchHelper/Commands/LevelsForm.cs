@@ -29,17 +29,24 @@ namespace ArchHelper.Commands
         private readonly Button _addButton = new Button();
         private readonly Button _removeButton = new Button();
         private readonly Button _activateButton = new Button();
+        private readonly Button _clearButton = new Button();
         private readonly Button _saveButton = new Button();
         private readonly Label _summary = new Label();
 
         private readonly List<LevelRow> _existing;
         private readonly List<LevelRow> _pending = new List<LevelRow>();
         private readonly Func<LevelRow, string?> _activate;
+        private readonly Func<LevelRow, string?> _removeView;
 
-        internal LevelsForm(IReadOnlyList<LevelRow> existing, long? activeLevelId, Func<LevelRow, string?> activate)
+        internal LevelsForm(
+            IReadOnlyList<LevelRow> existing,
+            long? activeLevelId,
+            Func<LevelRow, string?> activate,
+            Func<LevelRow, string?> removeView)
         {
             _existing = existing.ToList();
             _activate = activate;
+            _removeView = removeView;
 
             foreach (LevelRow row in _existing)
             {
@@ -194,13 +201,24 @@ namespace ArchHelper.Commands
             _activateButton.Text = "Faollashtirish";
             _activateButton.Left = 18;
             _activateButton.Top = 502;
-            _activateButton.Width = 150;
+            _activateButton.Width = 140;
             _activateButton.Height = 34;
             _activateButton.BackColor = Color.FromArgb(232, 240, 250);
             _activateButton.ForeColor = Color.FromArgb(28, 74, 128);
             _activateButton.FlatStyle = FlatStyle.Flat;
             _activateButton.FlatAppearance.BorderColor = Color.FromArgb(176, 200, 228);
             _activateButton.Click += (sender, args) => ActivateSelected();
+
+            _clearButton.Text = "Olib tashlash";
+            _clearButton.Left = 166;
+            _clearButton.Top = 502;
+            _clearButton.Width = 132;
+            _clearButton.Height = 34;
+            _clearButton.BackColor = Color.FromArgb(245, 245, 245);
+            _clearButton.ForeColor = Color.FromArgb(60, 70, 80);
+            _clearButton.FlatStyle = FlatStyle.Flat;
+            _clearButton.FlatAppearance.BorderColor = Color.FromArgb(200, 200, 200);
+            _clearButton.Click += (sender, args) => RemoveSelectedView();
 
             _summary.Left = 20;
             _summary.Top = 460;
@@ -250,6 +268,7 @@ namespace ArchHelper.Commands
             Controls.Add(_summary);
             Controls.Add(line);
             Controls.Add(_activateButton);
+            Controls.Add(_clearButton);
             Controls.Add(_saveButton);
             Controls.Add(cancelButton);
 
@@ -414,6 +433,52 @@ namespace ArchHelper.Commands
 
             FillList();
             SetStatus("Faollashtirildi: " + row.Name);
+        }
+
+        /// <summary>Tanlangan qavatning reja ko'rinishini Project Browser'dan olib tashlaydi.</summary>
+        private void RemoveSelectedView()
+        {
+            if (_list.SelectedItems.Count == 0)
+            {
+                SetStatus("Avval ro'yxatdan qavat tanlang.");
+                return;
+            }
+
+            if (_list.SelectedItems[0].Tag is not LevelRow row)
+            {
+                return;
+            }
+
+            if (row.LevelId is null)
+            {
+                SetStatus("Bu qavat hali saqlanmagan.");
+                return;
+            }
+
+            DialogResult answer = MessageBox.Show(
+                this,
+                "\"" + row.Name + "\" qavatining reja ko'rinishi (Project Browser'dan) o'chiriladi." + Environment.NewLine +
+                    "Ko'rinishdagi chizmalar ham o'chadi. Davom etasizmi?",
+                "BIM - Qavatlarni sozlash",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+
+            if (answer != DialogResult.Yes)
+            {
+                return;
+            }
+
+            string? error = _removeView(row);
+            if (error is not null)
+            {
+                SetStatus(error);
+                return;
+            }
+
+            row.IsActive = false;
+            FillList();
+            SetStatus("Ko'rinish olib tashlandi: " + row.Name);
         }
 
         private void SetStatus(string text)
