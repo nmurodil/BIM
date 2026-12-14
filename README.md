@@ -194,7 +194,15 @@ Parametr bo'sh bo'lsa `—` turadi.
 Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 `Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
 
-Teshiklar (eshik va deraza) faqat devor maydoni, plintus va otkos hisobida
+Maydonlar shunday hisoblanadi:
+
+- **Shift yuzasi** — xonaning o'z yuzasi.
+- **Pol yuzasi** — xona yuzasi + eshik osti. Eshik osti = eshik kengligi x devor
+  qalinligi. Ikkita xona orasidagi eshik osti **bir marta** hisoblanadi: uni
+  ro'yxatda birinchi turgan xona oladi, qo'shni xona olmaydi. Shu sababli pol
+  yuzasi shift yuzasidan katta bo'ladi.
+
+Teshiklar (eshik va deraza) devor maydoni, plintus va otkos hisobida
 ishtirok etadi. Ular uchun alohida jadval: `Eshik va derazalar jadvali`.
 
 Tugmalar:

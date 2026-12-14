@@ -18,6 +18,9 @@ namespace ArchHelper.Commands
         /// <summary>Parametr topilmasa ishlatiladigan balandlik (fut).</summary>
         private const double FallbackHeightFeet = 3.0 * 3.280839895;
 
+        /// <summary>Devor qalinligi topilmasa: 0.2 m (fut).</summary>
+        private const double FallbackWallThicknessFeet = 0.2 / 0.3048;
+
         private static readonly string[] CeilingNames = { "Отделка потолка", "Ceiling Finish", "Отделка потолка (код)", "Потолок" };
 
         // "BIM Devor" va "BIM Pol" birinchi turadi: oynada qo'lda yozilgan pardoz keyingi safar ham ko'rinadi.
@@ -37,21 +40,59 @@ namespace ArchHelper.Commands
 
             Dictionary<ElementId, List<OpeningInfo>> openings = CollectOpenings(doc);
 
-            List<FinishRow> rows = new List<FinishRow>();
+            List<RoomShape> shapes = new List<RoomShape>();
             foreach (Room room in rooms)
             {
-                double height = GetRoomHeight(room);
-                double perimeter = GetWallPerimeter(doc, room, out HashSet<ElementId> walls);
+                shapes.Add(new RoomShape
+                {
+                    Room = room,
+                    Height = GetRoomHeight(room),
+                    Perimeter = GetWallPerimeter(doc, room, out HashSet<ElementId> walls),
+                    Walls = walls,
+                });
+            }
+
+            // Eshik osti yuzasi faqat bir marta hisoblanadi: xonalar orasidagi eshik
+            // ro'yxatda birinchi turgan xonaga yoziladi, qo'shni xona olmaydi.
+            Dictionary<ElementId, ElementId> doorRoom = new Dictionary<ElementId, ElementId>();
+            foreach (RoomShape shape in shapes)
+            {
+                foreach (ElementId wallId in shape.Walls)
+                {
+                    if (!openings.TryGetValue(wallId, out List<OpeningInfo>? list))
+                    {
+                        continue;
+                    }
+
+                    foreach (OpeningInfo opening in list)
+                    {
+                        if (!opening.IsDoor || doorRoom.ContainsKey(opening.Id))
+                        {
+                            continue;
+                        }
+
+                        doorRoom[opening.Id] = shape.Room.Id;
+                    }
+                }
+            }
+
+            List<FinishRow> rows = new List<FinishRow>();
+            foreach (RoomShape shape in shapes)
+            {
+                Room room = shape.Room;
+                double height = shape.Height;
+                double perimeter = shape.Perimeter;
 
                 double holes = 0;
                 double plintus = perimeter;
                 double otkos = 0;
+                double threshold = 0;
 
                 // Markalarni foydalanuvchi o'zi qo'yadi; plugin ularni o'qiydi.
                 List<string> doorMarks = new List<string>();
                 List<string> windowMarks = new List<string>();
 
-                foreach (ElementId wallId in walls)
+                foreach (ElementId wallId in shape.Walls)
                 {
                     if (!openings.TryGetValue(wallId, out List<OpeningInfo>? list))
                     {
@@ -72,12 +113,22 @@ namespace ArchHelper.Commands
                         {
                             // Eshik orqasida plintus bo'lmaydi.
                             plintus -= opening.Width;
+
+                            // Eshik osti yuzasi: kenglik x devor qalinligi.
+                            // Eshikni faqat bitta xona hisoblaydi.
+                            if (doorRoom.TryGetValue(opening.Id, out ElementId? owner) && owner is not null && owner.Equals(room.Id))
+                            {
+                                threshold += opening.Width * WallThickness(doc, wallId);
+                            }
                         }
                     }
                 }
 
                 double wallArea = Math.Max(0, (perimeter * height) - holes) * SquareFeetToSquareMeters;
-                double floorArea = room.Area * SquareFeetToSquareMeters;
+
+                // Shift yuzasi - xonaning o'zi; pol yuzasi - xona + eshik osti.
+                double ceilingArea = room.Area * SquareFeetToSquareMeters;
+                double floorArea = ceilingArea + (threshold * SquareFeetToSquareMeters);
 
                 rows.Add(new FinishRow
                 {
@@ -88,9 +139,10 @@ namespace ArchHelper.Commands
                     CeilingFinish = ReadFinish(room, CeilingNames),
                     WallFinish = ReadFinish(room, WallNames),
                     FloorFinish = ReadFinish(room, FloorNames),
-                    CeilingArea = floorArea,
+                    CeilingArea = ceilingArea,
                     WallArea = wallArea,
                     FloorArea = floorArea,
+                    ThresholdArea = threshold * SquareFeetToSquareMeters,
                     Height = height * 0.3048,
                     PlintusLength = Math.Max(0, plintus) * 0.3048,
                     OtkosLength = otkos * 0.3048,
@@ -293,6 +345,47 @@ namespace ArchHelper.Commands
             return 0;
         }
 
+        /// <summary>Devor qalinligi (fut): eshik osti yuzasi uchun.</summary>
+        private static double WallThickness(Document doc, ElementId wallId)
+        {
+            Element? element = doc.GetElement(wallId);
+
+            if (element is Wall wall)
+            {
+                try
+                {
+                    if (wall.Width > 0.01)
+                    {
+                        return wall.Width;
+                    }
+                }
+                catch (Exception)
+                {
+                    // Qalinlik o'qilmadi.
+                }
+            }
+
+            Parameter? parameter = element?.get_Parameter(BuiltInParameter.WALL_ATTR_WIDTH_PARAM);
+            if (parameter is not null && parameter.StorageType == StorageType.Double && parameter.AsDouble() > 0.01)
+            {
+                return parameter.AsDouble();
+            }
+
+            return FallbackWallThicknessFeet;
+        }
+
+        /// <summary>Xona o'lchamlari: keyingi hisob uchun.</summary>
+        private sealed class RoomShape
+        {
+            public Room Room { get; set; } = null!;
+
+            public double Height { get; set; }
+
+            public double Perimeter { get; set; }
+
+            public HashSet<ElementId> Walls { get; set; } = new HashSet<ElementId>();
+        }
+
         /// <summary>Devor bo'yicha teshiklar: devor id -> eshik/deraza o'lchamlari (fut).</summary>
         private static Dictionary<ElementId, List<OpeningInfo>> CollectOpenings(Document doc)
         {
@@ -313,6 +406,7 @@ namespace ArchHelper.Commands
                     }
 
                     OpeningInfo opening = OpeningSize(doc, element, isDoor);
+                    opening.Id = element.Id;
                     opening.Mark = Mark(element, doc.GetElement(element.GetTypeId()));
 
                     if (opening.Area <= 0)
@@ -472,6 +566,9 @@ namespace ArchHelper.Commands
 
         private struct OpeningInfo
         {
+            /// <summary>Eshik yoki deraza elementining id raqami.</summary>
+            public ElementId Id { get; set; }
+
             public double Width { get; set; }
 
             /// <summary>Modeldagi marka (Марка).</summary>

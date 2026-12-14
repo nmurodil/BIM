@@ -104,6 +104,8 @@ namespace ArchHelper.Commands
                     Level = row.Level,
                     WallArea = row.WallArea,
                     FloorArea = row.FloorArea,
+                    CeilingArea = row.CeilingArea,
+                    ThresholdArea = row.ThresholdArea,
                     Height = row.Height,
                     WallBottom = bottom,
                     WallUpper = upper.Length > 0 ? upper : bottom,

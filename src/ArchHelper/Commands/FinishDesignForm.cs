@@ -24,8 +24,14 @@ namespace ArchHelper.Commands
         /// <summary>Devor yuzasi, m².</summary>
         public double WallArea { get; set; }
 
-        /// <summary>Pol (va shift) yuzasi, m².</summary>
+        /// <summary>Pol yuzasi, m²: xona yuzasi + eshik osti.</summary>
         public double FloorArea { get; set; }
+
+        /// <summary>Shift yuzasi, m²: xona yuzasi.</summary>
+        public double CeilingArea { get; set; }
+
+        /// <summary>Eshik osti maydoni, m². Pol yuzasiga qo'shilgan.</summary>
+        public double ThresholdArea { get; set; }
 
         /// <summary>Xona balandligi, m.</summary>
         public double Height { get; set; }
@@ -498,7 +504,10 @@ namespace ArchHelper.Commands
             _roomTitle.Text = row.Number + "  " + row.Name;
             _roomInfo.Text = (row.Level.Length > 0 ? row.Level + " • " : string.Empty) +
                              "Devor yuzasi " + M(row.WallArea) + " m² • pol " + M(row.FloorArea) +
-                             " m² • balandlik " + M(row.Height) + " m";
+                             " m² • shift " + M(row.CeilingArea) + " m² • balandlik " +
+                             M(row.Height) + " m" + (row.ThresholdArea > 0.005
+                                 ? " • eshik osti " + M(row.ThresholdArea) + " m²"
+                                 : string.Empty);
 
             _wallBottom.SelectedItem = CatalogName(FinishCatalog.Walls, row.WallBottom);
             _wallUpper.SelectedItem = CatalogName(FinishCatalog.Walls, row.WallUpper);
@@ -666,8 +675,8 @@ namespace ArchHelper.Commands
 
             StringBuilder text = new StringBuilder();
             text.AppendLine("Xona raqami;Xona nomi;Qavat;Devor (pastki);Zona, m;Devor (yuqori);" +
-                            "Devor yuzasi, m2;Devor qatlami, mm;Pol;Pol yuzasi, m2;Pol qatlami, mm;" +
-                            "Shift;Shift qatlami, mm");
+                            "Devor yuzasi, m2;Devor qatlami, mm;Pol;Pol yuzasi, m2;Eshik osti, m2;" +
+                            "Pol qatlami, mm;Shift;Shift yuzasi, m2;Shift qatlami, mm");
 
             foreach (FinishDesignRow row in _rooms)
             {
@@ -688,8 +697,10 @@ namespace ArchHelper.Commands
                     Csv(Thickness(wallBottom, wallUpper, row)),
                     Csv(row.Floor),
                     Csv(row.FloorArea.ToString("0.##", CultureInfo.CurrentCulture)),
+                    Csv(row.ThresholdArea.ToString("0.##", CultureInfo.CurrentCulture)),
                     Csv(floor?.Thickness.ToString("0.#", CultureInfo.CurrentCulture) ?? string.Empty),
                     Csv(row.Ceiling),
+                    Csv(row.CeilingArea.ToString("0.##", CultureInfo.CurrentCulture)),
                     Csv(ceiling?.Thickness.ToString("0.#", CultureInfo.CurrentCulture) ?? string.Empty),
                 }));
             }
@@ -774,7 +785,7 @@ namespace ArchHelper.Commands
             text.AppendLine("SHIFT: " + row.Ceiling);
             text.AppendLine(FinishCatalog.LayersText(ceiling));
             text.AppendLine("   " + FinishCatalog.TotalText(ceiling) + " • " +
-                            FinishCatalog.QuantityText(ceiling, row.FloorArea));
+                            FinishCatalog.QuantityText(ceiling, row.CeilingArea));
 
             foreach (string warning in Warnings(row, bottom, upper, floor))
             {

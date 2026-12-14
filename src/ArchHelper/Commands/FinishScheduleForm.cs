@@ -33,8 +33,11 @@ namespace ArchHelper.Commands
         /// <summary>Devor maydoni, m².</summary>
         public double WallArea { get; set; }
 
-        /// <summary>Pol maydoni, m².</summary>
+        /// <summary>Pol maydoni, m²: xona yuzasi + eshik osti yuzasi.</summary>
         public double FloorArea { get; set; }
+
+        /// <summary>Eshik osti (ostona) maydoni, m². Pol maydoniga qo'shilgan.</summary>
+        public double ThresholdArea { get; set; }
 
         /// <summary>Xona balandligi, m.</summary>
         public double Height { get; set; }
