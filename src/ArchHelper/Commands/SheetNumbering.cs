@@ -291,10 +291,16 @@ namespace ArchHelper.Commands
 
                 string name = definition.Name ?? string.Empty;
 
-                if (name.Length == 0 || name.IndexOf("номер", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                // ElementId parametrlar (shtamp turi, bo'lim) alohida yoziladi:
+                // ularni nusxalash xato beradi.
+                if (name.Length == 0 || parameter.StorageType == StorageType.ElementId ||
+                    name.IndexOf("номер", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     name.IndexOf("имя", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     name.IndexOf("number", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    name.IndexOf("name", StringComparison.OrdinalIgnoreCase) >= 0)
+                    name.IndexOf("name", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("titleblock", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("shtamp", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("штамп", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     continue;
                 }
@@ -318,9 +324,6 @@ namespace ArchHelper.Commands
                             break;
                         case StorageType.Double:
                             other.Set(parameter.AsDouble());
-                            break;
-                        case StorageType.ElementId:
-                            other.Set(parameter.AsElementId());
                             break;
                     }
                 }
