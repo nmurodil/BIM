@@ -28,15 +28,23 @@ namespace ArchHelper.Commands
         private readonly TextBox _nameBox = new TextBox();
         private readonly Button _addButton = new Button();
         private readonly Button _removeButton = new Button();
+        private readonly Button _activateButton = new Button();
         private readonly Button _saveButton = new Button();
         private readonly Label _summary = new Label();
 
         private readonly List<LevelRow> _existing;
         private readonly List<LevelRow> _pending = new List<LevelRow>();
+        private readonly Func<LevelRow, string?> _activate;
 
-        internal LevelsForm(IReadOnlyList<LevelRow> existing)
+        internal LevelsForm(IReadOnlyList<LevelRow> existing, long? activeLevelId, Func<LevelRow, string?> activate)
         {
             _existing = existing.ToList();
+            _activate = activate;
+
+            foreach (LevelRow row in _existing)
+            {
+                row.IsActive = activeLevelId is not null && row.LevelId == activeLevelId;
+            }
 
             Text = "BIM - Qavatlarni sozlash";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -81,7 +89,7 @@ namespace ArchHelper.Commands
 
             Label subtitle = new Label
             {
-                Text = "Qavatlar orasidagi masofani yozing va yangi qavat qo'shing.",
+                Text = "Qavatni tanlab faollashtiring yoki masofani yozib yangi qavat qo'shing.",
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Muted,
                 AutoSize = true,
@@ -115,6 +123,7 @@ namespace ArchHelper.Commands
             _list.Columns.Add("Qavat nomi", 256);
             _list.Columns.Add("Balandlik, m", 124);
             _list.Columns.Add("Holat", 100);
+            _list.DoubleClick += (sender, args) => ActivateSelected();
 
             Panel card = new Panel
             {
@@ -182,6 +191,17 @@ namespace ArchHelper.Commands
             card.Controls.Add(_addButton);
             card.Controls.Add(_removeButton);
 
+            _activateButton.Text = "Faollashtirish";
+            _activateButton.Left = 18;
+            _activateButton.Top = 502;
+            _activateButton.Width = 150;
+            _activateButton.Height = 34;
+            _activateButton.BackColor = Color.FromArgb(232, 240, 250);
+            _activateButton.ForeColor = Color.FromArgb(28, 74, 128);
+            _activateButton.FlatStyle = FlatStyle.Flat;
+            _activateButton.FlatAppearance.BorderColor = Color.FromArgb(176, 200, 228);
+            _activateButton.Click += (sender, args) => ActivateSelected();
+
             _summary.Left = 20;
             _summary.Top = 460;
             _summary.Width = 540;
@@ -229,6 +249,7 @@ namespace ArchHelper.Commands
             Controls.Add(card);
             Controls.Add(_summary);
             Controls.Add(line);
+            Controls.Add(_activateButton);
             Controls.Add(_saveButton);
             Controls.Add(cancelButton);
 
@@ -323,7 +344,7 @@ namespace ArchHelper.Commands
             int number = 1;
             foreach (LevelRow row in _existing)
             {
-                AddRow(number++, row, "mavjud", false);
+                AddRow(number++, row, row.IsActive ? "faol" : "mavjud", row.IsActive);
             }
 
             foreach (LevelRow row in _pending)
@@ -357,6 +378,47 @@ namespace ArchHelper.Commands
             }
 
             _list.Items.Add(item);
+        }
+
+        /// <summary>Tanlangan qavatni aktiv qiladi; oyna ochiq qoladi.</summary>
+        private void ActivateSelected()
+        {
+            if (_list.SelectedItems.Count == 0)
+            {
+                SetStatus("Avval ro'yxatdan qavat tanlang.");
+                return;
+            }
+
+            if (_list.SelectedItems[0].Tag is not LevelRow row)
+            {
+                return;
+            }
+
+            if (row.IsActive)
+            {
+                SetStatus("Bu qavat allaqachon faol: " + row.Name);
+                return;
+            }
+
+            string? error = _activate(row);
+            if (error is not null)
+            {
+                SetStatus(error);
+                return;
+            }
+
+            foreach (LevelRow existing in _existing)
+            {
+                existing.IsActive = existing == row;
+            }
+
+            FillList();
+            SetStatus("Faollashtirildi: " + row.Name);
+        }
+
+        private void SetStatus(string text)
+        {
+            _summary.Text = text;
         }
 
         private void UpdateSummary()

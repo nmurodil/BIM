@@ -20,6 +20,12 @@ namespace ArchHelper.Commands
 
         public bool IsNew { get; set; }
 
+        /// <summary>Revit element id (metr). Yangi qavat uchun null.</summary>
+        public long? LevelId { get; set; }
+
+        /// <summary>Hozir aktiv bo'lgan qavat.</summary>
+        public bool IsActive { get; set; }
+
         public override string ToString()
         {
             return Name + " — " + Elevation.ToString("0.00", CultureInfo.InvariantCulture) + " m";
@@ -36,8 +42,9 @@ namespace ArchHelper.Commands
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            Document? doc = commandData.Application.ActiveUIDocument?.Document;
-            if (doc is null)
+            UIDocument? uidoc = commandData.Application.ActiveUIDocument;
+            Document? doc = uidoc?.Document;
+            if (uidoc is null || doc is null)
             {
                 TaskDialog.Show("BIM", "Ochiq loyiha topilmadi. Avval loyihani oching.");
                 return Result.Cancelled;
@@ -55,15 +62,23 @@ namespace ArchHelper.Commands
                 .OrderBy(level => level.Elevation)
                 .ToList();
 
+            long? activeLevelId = null;
+            if (uidoc.ActiveView is ViewPlan activePlan && activePlan.GenLevel is not null)
+            {
+                activeLevelId = activePlan.GenLevel.Id.Value;
+            }
+
             List<LevelRow> rows = levels.Select(level => new LevelRow
             {
                 Name = level.Name,
                 Elevation = ToMeters(level.Elevation),
+                LevelId = level.Id.Value,
+                IsActive = level.Id.Value == activeLevelId,
             }).ToList();
 
             List<LevelRow> pending;
 
-            using (LevelsForm form = new LevelsForm(rows))
+            using (LevelsForm form = new LevelsForm(rows, activeLevelId, row => ActivateLevel(uidoc, row)))
             {
                 if (form.ShowDialog() != DialogResult.OK)
                 {
@@ -122,6 +137,112 @@ namespace ArchHelper.Commands
                     string.Join(Environment.NewLine, lines));
 
             return Result.Succeeded;
+        }
+
+        /// <summary>Tanlangan qavatning reja ko'rinishini aktiv qiladi. Xato bo'lsa matn qaytaradi.</summary>
+        private static string? ActivateLevel(UIDocument uidoc, LevelRow row)
+        {
+            if (row.LevelId is null)
+            {
+                return "Bu qavat hali saqlanmagan. Avval \"Saqlash\" ni bosing.";
+            }
+
+            Document doc = uidoc.Document;
+            Level? level = doc.GetElement(new ElementId(row.LevelId.Value)) as Level;
+            if (level is null)
+            {
+                return "Qavat topilmadi. Oynani yangilang.";
+            }
+
+            try
+            {
+                ViewPlan? view = FindPlanView(doc, level) ?? CreatePlanView(doc, level);
+                if (view is null)
+                {
+                    return "Bu qavat uchun reja ko'rinishi topilmadi.";
+                }
+
+                if (uidoc.ActiveView.Id != view.Id)
+                {
+                    uidoc.ActiveView = view;
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return "Qavat faollashtirilmadi: " + ex.Message;
+            }
+        }
+
+        /// <summary>Qavatning mavjud reja ko'rinishi.</summary>
+        private static ViewPlan? FindPlanView(Document doc, Level level)
+        {
+            return new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewPlan))
+                .Cast<ViewPlan>()
+                .Where(view => !view.IsTemplate
+                    && view.ViewType == ViewType.FloorPlan
+                    && view.GenLevel is not null
+                    && view.GenLevel.Id.Value == level.Id.Value)
+                .OrderBy(view => view.Name, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+        }
+
+        /// <summary>Reja ko'rinishi yo'q bo'lsa yangisini yaratadi (yangi qavatlar uchun).</summary>
+        private static ViewPlan? CreatePlanView(Document doc, Level level)
+        {
+            ViewFamilyType? type = new FilteredElementCollector(doc)
+                .OfClass(typeof(ViewFamilyType))
+                .Cast<ViewFamilyType>()
+                .FirstOrDefault(candidate => candidate.ViewFamily == ViewFamily.FloorPlan);
+
+            if (type is null)
+            {
+                return null;
+            }
+
+            using Transaction transaction = new Transaction(doc, "BIM qavat ko'rinishi");
+            transaction.Start();
+
+            ViewPlan view = ViewPlan.Create(doc, type.Id, level.Id);
+
+            try
+            {
+                view.Name = UniqueViewName(doc, level.Name);
+            }
+            catch (Exception)
+            {
+                // Nom band bo'lsa Revit o'z nomini beradi.
+            }
+
+            transaction.Commit();
+            return view;
+        }
+
+        /// <summary>Ko'rinish nomi takrorlanmasin.</summary>
+        private static string UniqueViewName(Document doc, string name)
+        {
+            HashSet<string> used = new HashSet<string>(
+                new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Select(view => view.Name),
+                StringComparer.OrdinalIgnoreCase);
+
+            string baseName = string.IsNullOrWhiteSpace(name) ? "Reja" : name.Trim();
+            if (!used.Contains(baseName))
+            {
+                return baseName;
+            }
+
+            for (int number = 2; number < 1000; number++)
+            {
+                string candidate = baseName + " " + number;
+                if (!used.Contains(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return baseName;
         }
 
         /// <summary>Nom band bo'lsa oxiriga son qo'shadi.</summary>

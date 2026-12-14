@@ -12,7 +12,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 |---|---|
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
-| `Qavatlarni sozlash` | Mavjud qavatlarni ko'rsatadi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo'shadi |
+| `Qavatlarni sozlash` | Mavjud qavatlarni ko'rsatadi, tanlangan qavatni faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo'shadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali` yoki `Eshik va derazalar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -57,6 +57,15 @@ bilan olib tashlanadi.
 `Saqlash` bosilganda yangi qavatlar bitta tranzaksiyada loyihaga yoziladi.
 Nom band bo'lsa, oxiriga son qo'shiladi. Oyna `Bekor qilish` bilan yopilsa,
 loyiha o'zgarmaydi.
+
+### Qavatni faollashtirish
+
+Ro'yxatdan qavatni tanlab `Faollashtirish` tugmasini bosing (yoki qatorga ikki
+marta bosing). Shu qavatning reja ko'rinishi ochiladi va aktiv bo'ladi — View
+bo'limiga kirish shart emas. Ro'yxatda aktiv qavat `faol` deb belgilanadi.
+
+Qavatning reja ko'rinishi bo'lmasa, plugin uni o'zi yasaydi. Yangi qo'shilgan
+qavat hali saqlanmagan bo'lsa, avval `Saqlash` ni bosing.
 
 ## Ichki pardozlash jadvali
 
