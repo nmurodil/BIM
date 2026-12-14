@@ -93,8 +93,11 @@ namespace ArchHelper.Commands
                 }
 
                 double zone = Number(room, FinishParams.WallZone);
-                string bottom = row.WallFinish.Length > 0 ? row.WallFinish : "Emulsiya";
-                string upper = Text(room, FinishParams.WallUpper);
+
+                // Parametrda qatlamlar zanjiri turadi; oynaga material nomi kerak.
+                string bottom = Name(FinishCatalog.Walls,
+                    row.WallFinish.Length > 0 ? row.WallFinish : "Emulsiya");
+                string upper = Name(FinishCatalog.Walls, Text(room, FinishParams.WallUpper));
 
                 rows.Add(new FinishDesignRow
                 {
@@ -110,14 +113,23 @@ namespace ArchHelper.Commands
                     WallBottom = bottom,
                     WallUpper = upper.Length > 0 ? upper : bottom,
                     ZoneHeight = zone,
-                    Floor = row.FloorFinish.Length > 0 ? row.FloorFinish : "Laminat",
-                    Ceiling = Text(room, FinishParams.CeilingKind) is string ceiling && ceiling.Length > 0
+                    Floor = Name(FinishCatalog.Floors,
+                        row.FloorFinish.Length > 0 ? row.FloorFinish : "Laminat"),
+                    Ceiling = Name(FinishCatalog.Ceilings, Text(room, FinishParams.CeilingKind)) is string ceiling &&
+                              ceiling.Length > 0
                         ? ceiling
                         : "Emulsiya",
                 });
             }
 
             return rows;
+        }
+
+        /// <summary>Jadval matnidan (qatlamlar zanjiri ham bo'lishi mumkin) material nomi.</summary>
+        private static string Name(FinishCatalog.Finish[] list, string text)
+        {
+            FinishCatalog.Finish? finish = FinishCatalog.Resolve(list, text);
+            return finish is not null ? finish.Name : (text ?? string.Empty).Trim();
         }
 
         private static string Text(Element element, string name)

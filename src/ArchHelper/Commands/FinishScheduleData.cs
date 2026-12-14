@@ -21,7 +21,8 @@ namespace ArchHelper.Commands
         /// <summary>Devor qalinligi topilmasa: 0.2 m (fut).</summary>
         private const double FallbackWallThicknessFeet = 0.2 / 0.3048;
 
-        private static readonly string[] CeilingNames = { "Отделка потолка", "Ceiling Finish", "Отделка потолка (код)", "Потолок" };
+        // "BIM Shift" birinchi turadi: u yerda qatlamlar zanjiri saqlanadi.
+        private static readonly string[] CeilingNames = { "BIM Shift", "Отделка потолка", "Ceiling Finish", "Отделка потолка (код)", "Потолок" };
 
         // "BIM Devor" va "BIM Pol" birinchi turadi: oynada qo'lda yozilgan pardoz keyingi safar ham ko'rinadi.
         private static readonly string[] WallNames = { "BIM Devor", "Отделка стен", "Wall Finish", "Отделка стен (код)", "Стены" };

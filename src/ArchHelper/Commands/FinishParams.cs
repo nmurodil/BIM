@@ -215,15 +215,23 @@ namespace ArchHelper.Commands
                     continue;
                 }
 
-                SetText(room, WallKind, row.WallFinish);
+                SetText(room, WallKind, Chain(FinishCatalog.Walls, row.WallFinish));
                 SetNumber(room, WallArea, row.WallArea * FeetPerMeter * FeetPerMeter);
-                SetText(room, FloorKind, row.FloorFinish);
+                SetText(room, FloorKind, Chain(FinishCatalog.Floors, row.FloorFinish));
                 SetNumber(room, FloorArea, row.FloorArea * FeetPerMeter * FeetPerMeter);
-                SetText(room, CeilingKind, row.CeilingFinish);
+                SetText(room, CeilingKind, Chain(FinishCatalog.Ceilings, row.CeilingFinish));
                 SetNumber(room, CeilingArea, row.CeilingArea * FeetPerMeter * FeetPerMeter);
                 SetNumber(room, Plintus, row.PlintusLength * FeetPerMeter);
                 SetNumber(room, Otkos, row.OtkosLength * FeetPerMeter);
             }
+        }
+
+        /// <summary>Pardoz nomi bo'yicha qatlamlar zanjiri. Topilmasa nom o'zi qaytadi.</summary>
+        private static string Chain(FinishCatalog.Finish[] list, string name)
+        {
+            FinishCatalog.Finish? finish = FinishCatalog.Resolve(list, name);
+            string chain = FinishCatalog.Chain(finish);
+            return chain.Length > 0 ? chain : name;
         }
 
         /// <summary>"Pardozlash" oynasidagi qiymatlarni xona parametrlariga yozadi.</summary>
@@ -236,11 +244,14 @@ namespace ArchHelper.Commands
                     continue;
                 }
 
-                SetText(room, WallKind, row.WallBottom);
-                SetText(room, WallUpper, row.ZoneHeight > 0 ? row.WallUpper : string.Empty);
+                // Jadvalda faqat material nomi emas, balki qatlamlar zanjiri turadi:
+                // masalan "Suvoq, Grunt, Shpaklyovka, Emulsiya".
+                SetText(room, WallKind, Chain(FinishCatalog.Walls, row.WallBottom));
+                SetText(room, WallUpper,
+                    row.ZoneHeight > 0 ? Chain(FinishCatalog.Walls, row.WallUpper) : string.Empty);
                 SetNumber(room, WallZone, row.ZoneHeight * FeetPerMeter);
-                SetText(room, FloorKind, row.Floor);
-                SetText(room, CeilingKind, row.Ceiling);
+                SetText(room, FloorKind, Chain(FinishCatalog.Floors, row.Floor));
+                SetText(room, CeilingKind, Chain(FinishCatalog.Ceilings, row.Ceiling));
             }
         }
 

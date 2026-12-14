@@ -194,6 +194,13 @@ Parametr bo'sh bo'lsa `—` turadi.
 Pardoz kodini jadvaldagi katakda qo'lda yozish mumkin. Yuqoridagi
 `Barcha xonalar uchun` maydonlari bilan kodni hamma xonaga birdan qo'llash mumkin.
 
+`Devor (pastki)`, `Shift` va `Pol` ustunlarida faqat material nomi emas, balki
+qatlamlar zanjiri turadi. Tartib: asosdan oxirgi qatlamga. Masalan:
+`Suvoq, Grunt, Shpaklyovka, Emulsiya boyoq` yoki
+`Suvoq, Grunt, Gidroizolyatsiya, Plitka kleyi, Keramik plitka, Zatirka`.
+Shlifovka kabi material bo'lmagan ish usullari zanjirga kirmaydi. Oyna bu
+zanjirdan material nomini o'zi topadi, shuning uchun tanlov buzilmaydi.
+
 Maydonlar shunday hisoblanadi:
 
 - **Shift yuzasi** — xonaning o'z yuzasi.

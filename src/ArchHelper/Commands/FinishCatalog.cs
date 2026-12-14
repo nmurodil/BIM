@@ -322,6 +322,83 @@ namespace ArchHelper.Commands
             return null;
         }
 
+        /// <summary>Jadval uchun qatlamlar zanjiri: asosdan oxirgi qatlamga qadar, takrorlanmaydi.</summary>
+        public static string Chain(Finish? finish)
+        {
+            if (finish is null)
+            {
+                return string.Empty;
+            }
+
+            List<string> names = new List<string>();
+
+            foreach (Layer layer in finish.Layers)
+            {
+                string name = LayerName(layer.Name);
+
+                // Shlifovka - ish usuli, material emas.
+                if (name.Length == 0 || name == "Shlifovka")
+                {
+                    continue;
+                }
+
+                if (names.Any(item => string.Equals(item, name, StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    continue;
+                }
+
+                names.Add(name);
+            }
+
+            return string.Join(", ", names);
+        }
+
+        /// <summary>Qatlam nomidan qisqa nom: "Shpaklyovka - start, 2 qatlam" -> "Shpaklyovka".</summary>
+        private static string LayerName(string name)
+        {
+            int index = name.IndexOf(" - ", StringComparison.Ordinal);
+            return (index > 0 ? name.Substring(0, index) : name).Trim();
+        }
+
+        /// <summary>Jadval matnidan pardoz turini topadi.
+        /// Matn qatlamlar zanjiri bo'lsa ham, oddiy nom bo'lsa ham ishlaydi.</summary>
+        public static Finish? Resolve(Finish[] list, string text)
+        {
+            string value = (text ?? string.Empty).Trim();
+            if (value.Length == 0)
+            {
+                return null;
+            }
+
+            Finish? exact = Find(list, value);
+            if (exact is not null)
+            {
+                return exact;
+            }
+
+            foreach (Finish item in list)
+            {
+                if (string.Equals(Chain(item), value, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return item;
+                }
+            }
+
+            // Eski qiymat yoki qo'lda yozilgan matn: oxirgi qatlam nomi bo'yicha.
+            string[] parts = value.Split(',');
+            string last = parts[parts.Length - 1].Trim();
+
+            foreach (Finish item in list)
+            {
+                if (string.Equals(item.Name, last, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return item;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>Qatlamlarni o'qish uchun matn qilib qaytaradi.</summary>
         public static string LayersText(Finish? finish)
         {
