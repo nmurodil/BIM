@@ -306,12 +306,19 @@ namespace ArchHelper.Commands
                 Size = new Size(110, 30),
                 Location = new Point(ClientSize.Width - 126, 15),
             };
-            close.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             close.Click += (sender, args) => Close();
 
             bottom.Controls.Add(save);
             bottom.Controls.Add(table);
             bottom.Controls.Add(close);
+
+            // Oyna o'lchami o'zgarganda tugma o'ng chetda qoladi.
+            bottom.Resize += (sender, args) =>
+            {
+                close.Left = Math.Max(340, bottom.Width - close.Width - 14);
+                close.BringToFront();
+            };
+            close.BringToFront();
 
             AcceptButton = table;
             CancelButton = close;
@@ -352,7 +359,7 @@ namespace ArchHelper.Commands
             string number = (string.IsNullOrEmpty(row.Number) ? "-" : row.Number).PadRight(4);
             string name = row.Name.Length > 18 ? row.Name.Substring(0, 18) : row.Name;
 
-            return (row.Done ? "✓ " : "  ") + number + " " + name.PadRight(19) + row.Floor;
+            return (row.Done ? "* " : "  ") + number + " " + name.PadRight(19) + row.Floor;
         }
 
         private FinishDesignRow? Current => _list.SelectedIndex >= 0 && _list.SelectedIndex < _rooms.Count
