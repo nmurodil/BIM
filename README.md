@@ -15,7 +15,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Qavatlarni sozlash` | Qavatlarni katak bilan belgilab bir vaqtda faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo.shadi |
 | `Listlar` | Ro'yxatdan list amalini tanlaydi: `Tartiblash` yoki `List qo'shish` |
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
-| `List qo'shish` | Yangi list yasaydi: list nomini so'raydi, raqamni oldingi listlarga qarab o'zi tanlaydi |
+| `List qo'shish` | Oxirgi listdan nusxa olib yangi list yasaydi: faqat nomi va raqami boshqa bo'ladi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -205,22 +205,19 @@ Qoidalar:
 
 `Loyiha` > `Listlar` > `List qo'shish` yangi list (sheet) yasaydi.
 
-Oyna 4 narsani so'raydi:
+Plugin oxirgi tartib raqamdagi listni namuna oladi. Yangi list o'sha listning
+ostiga tushadi. Faqat nomi va raqami boshqa bo'ladi: shtamp, bo'lim (Sheet
+Collection), `Раздел проекта` va boshqa parametrlar o'sha listdan olinadi.
+
+Oyna 2 narsani so'raydi:
 
 1. **List nomi** — nomni yozasiz.
-2. **List raqami** — oldingi listlarga qarab o'zi to'ladi: oxirgi list `03` bo'lsa
-   `04`, oxirgi list `A-01` bo'lsa `A-02` yoziladi. Nol soni (xona soni) va harf
-   qismi saqlanadi.
-3. **Qaysi bo'limga qo'shilsin** — ro'yxatda loyihadagi bo'limlar turadi:
-   `AR`, `Betlik` kabi. Bo'limlar listning `Раздел проекта` parametridan va
-   Sheet Collection nomlaridan olinadi. `(bo'limsiz)` tanlansa list bo'limsiz
-   qoladi, `(Yangi bo'lim...)` tanlansa yangi bo'lim nomini yozasiz.
-4. **Qaysi listdan namuna olinsin** — ro'yxatda mavjud listlar turadi. Tanlangan
-   listning shtampi (title block) yangi listga o'tadi. `(bo'sh list ...)` tanlansa
-   loyihadagi birinchi shtamp olinadi.
+2. **List raqami** — oxirgi listning raqamidan keyingi raqam o'zi yoziladi:
+   oxirgi list `03` bo'lsa `04`, `A-01` bo'lsa `A-02`. Nol soni va harf qismi
+   saqlanadi.
 
-Pastdagi ro'yxatda loyihadagi listlar ko'rinadi: qaysi nom va raqam band ekanini
-shu yerdan bilasiz. `Qo'shish` bosilsa list loyihaga yoziladi.
+Oynada namuna list ko'rinadi: `03   Plan   (AR)`. Pastdagi ro'yxatda loyihadagi
+listlar turadi. `Qo'shish` bosilsa list loyihaga yoziladi.
 
 Qoidalar:
 
@@ -228,11 +225,8 @@ Qoidalar:
 - Raqam band bo'lsa, oyna o'sha raqamni qabul qilmaydi va qizil yozuv bilan
   aytadi.
 - Raqamni qo'lda o'zgartirsangiz ham bo'ladi.
-- Tanlangan bo'lim listning `Раздел проекта` parametriga yoziladi, shuning uchun
-  list Project Browser da o'sha bo'lim ichida turadi.
-- Bo'lim loyihada bo'lmasa, plugin uni Sheet Collection sifatida o'zi yasaydi.
-- Raqam takrorlanishi faqat shu bo'lim ichida tekshiriladi.
-- Loyihada shtamp bo'lmasa, list shtampsiz yasaladi.
+- Yangi list Project Browser da namuna listning bo'limi ichida turadi.
+- Loyihada list bo'lmasa, birinchi shtamp bilan bo'sh list yasaladi.
 
 ## Listlar jadvali
 

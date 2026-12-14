@@ -209,15 +209,13 @@ namespace ArchHelper.Commands
 
         /// <summary>
         /// Yangi list yasaydi.
-        /// collectionName: bo'lim nomi (bo'sh bo'lsa bo'limsiz list).
-        /// templateSheetId: namuna list; uning shtampi olinadi. 0 — birinchi shtamp.
+        /// templateSheetId: namuna list (oxirgi list). Uning shtampi, bo'limi va
+        /// parametrlari olinadi. 0 — list yo'q, bo'sh list yasaladi.
         /// </summary>
-        public static string CreateSheet(Document doc, string name, string number, string sectionName, long templateSheetId)
+        public static string CreateSheet(Document doc, string name, string number, long templateSheetId)
         {
             string sheetName = (name ?? string.Empty).Trim();
             string sheetNumber = (number ?? string.Empty).Trim();
-            string collection = (sectionName ?? string.Empty).Trim();
-            string? sectionParameter = SectionParameterName(doc);
 
             if (sheetName.Length == 0)
             {
@@ -229,9 +227,11 @@ namespace ArchHelper.Commands
                 return "List raqami bo'sh. Raqam yozing.";
             }
 
-            ElementId existing = FindCollection(doc, collection);
+            ViewSheet? template = templateSheetId > 0
+                ? doc.GetElement(new ElementId(templateSheetId)) as ViewSheet
+                : null;
 
-            if (Taken(doc, sheetNumber, collection))
+            if (template is not null && string.Equals(template.SheetNumber, sheetNumber, StringComparison.OrdinalIgnoreCase))
             {
                 return "Bu raqam band: " + sheetNumber + ". Boshqa raqam yozing.";
             }
@@ -242,40 +242,29 @@ namespace ArchHelper.Commands
             {
                 transaction.Start();
 
-                ElementId collectionId = existing;
-
-                if (collectionId == ElementId.InvalidElementId && collection.Length > 0)
-                {
-                    collectionId = SheetCollection.Create(doc, collection).Id;
-                }
-
                 ViewSheet sheet = ViewSheet.Create(doc, TitleBlock(doc, templateSheetId));
                 sheet.SheetNumber = sheetNumber;
                 sheet.Name = sheetName;
 
-                if (collectionId != ElementId.InvalidElementId)
+                // Oxirgi listdan nusxa: bo'lim, parametrlar, shtamp.
+                if (template is not null)
                 {
-                    sheet.SheetCollectionId = collectionId;
-                }
+                    CopyParameters(template, sheet);
 
-                // Project Browser "Раздел проекта" bo'yicha guruhlaydi: parametrga yozamiz.
-                if (collection.Length > 0 && sectionParameter is not null)
-                {
-                    Parameter? parameter = sheet.LookupParameter(sectionParameter);
-
-                    if (parameter is not null && !parameter.IsReadOnly && parameter.StorageType == StorageType.String)
+                    if (template.SheetCollectionId != ElementId.InvalidElementId)
                     {
-                        parameter.Set(collection);
+                        sheet.SheetCollectionId = template.SheetCollectionId;
                     }
                 }
 
                 transaction.Commit();
 
-                string place = collection.Length > 0 ? "Bo'lim: " + collection + ".\n" : "Bo'limsiz list.\n";
+                string source = template is null
+                    ? string.Empty
+                    : "Namuna: " + template.SheetNumber + " — " + template.Name + "\n";
 
-
-                return "List qo'shildi: " + sheetNumber + " — " + sheetName + "\n" + place +
-                       "Project Browser ichida ko'rinadi.";
+                return "List qo'shildi: " + sheetNumber + " — " + sheetName + "\n" + source +
+                       "Project Browser ichida turadi.";
             }
             catch (Exception ex)
             {
@@ -285,6 +274,60 @@ namespace ArchHelper.Commands
                 }
 
                 return "List qo'shilmadi: " + ex.Message;
+            }
+        }
+
+        /// <summary>Namuna listning yoziladigan parametrlarini yangi listga ko'chiradi.</summary>
+        private static void CopyParameters(ViewSheet source, ViewSheet target)
+        {
+            foreach (Parameter parameter in source.Parameters)
+            {
+                Definition? definition = parameter.Definition;
+
+                if (definition is null || parameter.IsReadOnly)
+                {
+                    continue;
+                }
+
+                string name = definition.Name ?? string.Empty;
+
+                if (name.Length == 0 || name.IndexOf("номер", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("имя", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("number", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    name.IndexOf("name", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+
+                Parameter? other = target.get_Parameter(definition) ?? target.LookupParameter(name);
+
+                if (other is null || other.IsReadOnly || other.StorageType != parameter.StorageType)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    switch (parameter.StorageType)
+                    {
+                        case StorageType.String:
+                            other.Set(parameter.AsString() ?? string.Empty);
+                            break;
+                        case StorageType.Integer:
+                            other.Set(parameter.AsInteger());
+                            break;
+                        case StorageType.Double:
+                            other.Set(parameter.AsDouble());
+                            break;
+                        case StorageType.ElementId:
+                            other.Set(parameter.AsElementId());
+                            break;
+                    }
+                }
+                catch (Exception)
+                {
+                    // Ba'zi parametrlar yangi listda yozilmaydi: o'tkazib yuboramiz.
+                }
             }
         }
 
