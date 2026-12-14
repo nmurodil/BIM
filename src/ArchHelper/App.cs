@@ -97,6 +97,21 @@ namespace ArchHelper
             };
             panel.AddItem(levels);
 
+            PushButtonData numbering = new PushButtonData(
+                "ArchHelperSheetNumber",
+                "Tartiblash",
+                assemblyPath,
+                "ArchHelper.Commands.SheetNumberCommand")
+            {
+                ToolTip = "Listlar raqamini tartib bilan qayta yozadi: 00 listdan keyingi listlar tanlangan raqamdan boshlanadi.",
+                LongDescription = "Oyna birinchi list qanday raqamlanishini so'raydi: 1, 2, 3 ... yoki 01, 02, 03 ... yoki boshqa (A-01).\n" +
+                    "\"00\" raqamli list (betlik) o'zgarmaydi, undan keyingi listlar tartib bo'yicha raqamlanadi.\n" +
+                    "Ro'yxatda har listning yangi raqami darhol ko'rinadi.",
+                Image = RibbonIcons.Sort(16),
+                LargeImage = RibbonIcons.Sort(32),
+            };
+            panel.AddItem(numbering);
+
             RibbonPanel tables = application.CreateRibbonPanel(TabName, TablesPanel);
 
             PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")

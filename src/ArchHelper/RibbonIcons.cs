@@ -28,6 +28,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintPage));
         }
 
+        /// <summary>Tartiblash: list va pastga qarab raqamlar tartibi.</summary>
+        public static ImageSource Sort(int size)
+        {
+            return ToSource(Paint(size, PaintSort));
+        }
+
         /// <summary>Listlar jadvali: list va uning qatorlari.</summary>
         public static ImageSource Sheets(int size)
         {
@@ -143,6 +149,39 @@ namespace ArchHelper
                 {
                     graphics.DrawString("PDF", font, white, Round(4 * unit, 24 * unit, 17 * unit, 7 * unit), format);
                 }
+            }
+        }
+
+        private static void PaintSort(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+
+            // Pastga qarab strelka: tartib
+            using (Pen shaft = new Pen(DColor.FromArgb(79, 164, 91), Math.Max(1.4F, 2.2F * unit)))
+            {
+                shaft.StartCap = LineCap.Round;
+                shaft.EndCap = LineCap.Round;
+                graphics.DrawLine(shaft, 4 * unit, 6 * unit, 4 * unit, 24 * unit);
+            }
+
+            using (SolidBrush head = new SolidBrush(DColor.FromArgb(79, 164, 91)))
+            {
+                graphics.FillPolygon(head, new[]
+                {
+                    new PointF(1.5F * unit, 22 * unit),
+                    new PointF(6.5F * unit, 22 * unit),
+                    new PointF(4 * unit, 28 * unit),
+                });
+            }
+
+            // Raqamlar turadigan qatorlar
+            using (SolidBrush row = new SolidBrush(DColor.FromArgb(47, 111, 208)))
+            using (SolidBrush page = new SolidBrush(DColor.FromArgb(236, 240, 246)))
+            {
+                graphics.FillRectangle(page, Round(9 * unit, 4 * unit, 20 * unit, 22 * unit));
+                graphics.FillRectangle(row, Round(12 * unit, 7 * unit, 14 * unit, 3.4F * unit));
+                graphics.FillRectangle(row, Round(12 * unit, 14 * unit, 14 * unit, 3.4F * unit));
+                graphics.FillRectangle(row, Round(12 * unit, 21 * unit, 14 * unit, 3.4F * unit));
             }
         }
 

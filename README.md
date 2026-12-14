@@ -13,6 +13,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Kutubxona` | Papkadagi oilalarni (mebel, santexnika, eshik...) katta rasmi bilan ko'rsatadi, tanlanganini loyihaga yuklaydi |
 | `Sheets PDF` | Barcha sheetlarni **bitta PDF** faylga chiqaradi, tartib sheet raqami bo'yicha |
 | `Qavatlarni sozlash` | Qavatlarni katak bilan belgilab bir vaqtda faollashtiradi, qavatlar orasidagi masofani sozlaydi va yangi qavat qo.shadi |
+| `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -173,6 +174,30 @@ yangilanadi. Jadval yo'q bo'lsa yoki eski turda bo'lsa, qayta yasaladi.
 `Xulosa` varaqida har pardoz turi bo'yicha maydon yig'iladi:
 `Отделка`, `Элемент` (Потолок, Стены, Пол), `Помещений`, `Площадь, м²`.
 Pastda pol, devor va shift umumiy maydoni ko'rinadi.
+
+## Listlarni tartiblash
+
+`Loyiha` > `Tartiblash` listlar raqamini tartib bilan qayta yozadi.
+
+1. Oyna **birinchi list qanday raqamlansin** deb so'raydi:
+   `1, 2, 3 ...` yoki `01, 02, 03 ...` yoki `Boshqa:` (raqamni o'zingiz
+   yozasiz, masalan `A-01`).
+2. Ro'yxatda har listning hozirgi raqami, yangi raqami va nomi darhol ko'rinadi.
+3. `Tartiblash` bosilsa raqamlar loyihaga yoziladi.
+
+Qoidalar:
+
+- `00` raqamli list (betlik) o'zgarmaydi.
+- Qolgan listlar hozirgi raqami tartibida turadi (`9` `10` dan oldin, `A-2`
+  `A-10` dan oldin) va tanlangan raqamdan boshlab ketma-ket raqamlanadi.
+- `01` tanlansa ikki xona saqlanadi: `01`, `02`, `03` ... `10`.
+- `Boshqa` da yozilgan matndagi raqam boshlanish bo'ladi, oldidagi matn
+  (masalan `A-`) hamma listga qo'shiladi va undan keyingi raqam o'sha joyda
+  o'zgaradi: `A-01`, `A-02`, `A-03` ...
+- Raqam takrorlanmasligi uchun plugin avval vaqtinchalik raqam qo'yadi, keyin
+  yakuniy raqamni yozadi.
+- List bo'lmasa yoki raqam o'zgarmasa, oyna `Tartiblash` tugmasini o'chiq tutadi
+  va sababini pastda yozadi.
 
 ## Listlar jadvali
 
