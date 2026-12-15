@@ -218,7 +218,7 @@ namespace ArchHelper.Commands
                 _grid.Rows[index].Tag = row;
 
                 // Chizma raqamlari sig'ishi uchun qator balandligi qatlam soniga qarab.
-                _grid.Rows[index].Height = Math.Max(62, Math.Max(row.LayerCount, 1) * 13 + 20);
+                _grid.Rows[index].Height = Math.Max(64, Math.Max(row.LayerCount, 1) * 13 + 26);
             }
         }
 
@@ -240,42 +240,42 @@ namespace ArchHelper.Commands
             e.Handled = true;
         }
 
-        /// <summary>Pol qatlamlari qirqimi: pastda mavjud pol, tepada pardoz qatlamlari.</summary>
+        /// <summary>Pol qirqimi rasmdagidek: shtrixli plita, nuqtali qatlam, ustki qatlam
+        /// va vertikal strelka ustida 1..N raqamlar (1 - eng ustki qatlam).</summary>
         private static void DrawSection(Graphics graphics, Rectangle bounds, int layers)
         {
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            int left = bounds.Left + 6;
-            int stackWidth = 32;
-            int bottom = bounds.Bottom - 6;
-            int stackHeight = Math.Min(34, Math.Max(16, bounds.Height / 3));
-            int top = bottom - stackHeight;
-
-            // Qatlam balandliklari: pastki qavat (mavjud pol) qalinroq.
             int count = Math.Max(2, layers);
-            float baseHeight = Math.Max(5F, stackHeight * 0.28F);
-            float finishHeight = (stackHeight - baseHeight) / (count - 1);
+            int width = 50;
+            int left = bounds.Left + 8;
+            int bottom = bounds.Bottom - 6;
+            int sectionHeight = 32;
 
-            Pen edge = new Pen(Color.FromArgb(70, 75, 85), 1F);
-            Color[] fills =
+            if (bounds.Height < (count * 10) + sectionHeight + 10)
             {
-                Color.FromArgb(140, 105, 70),
-                Color.FromArgb(205, 185, 145),
-                Color.FromArgb(180, 198, 220),
-                Color.FromArgb(226, 220, 205),
-                Color.FromArgb(200, 200, 200),
-                Color.FromArgb(214, 214, 214),
-            };
-
-            // Mavjud pol (eng pastki qatlam) - kulrang, shtrix bilan.
-            RectangleF baseRect = new RectangleF(left, bottom - baseHeight, stackWidth, baseHeight);
-
-            using (SolidBrush baseBrush = new SolidBrush(Color.FromArgb(205, 205, 205)))
-            {
-                graphics.FillRectangle(baseBrush, baseRect);
+                sectionHeight = Math.Max(20, bounds.Height - (count * 10) - 10);
             }
 
-            using (Pen hatch = new Pen(Color.FromArgb(120, 120, 120), 1F))
+            int top = bottom - sectionHeight;
+            int center = left + (width / 2);
+
+            Pen edge = new Pen(Color.FromArgb(55, 60, 70), 1F);
+            Pen thin = new Pen(Color.FromArgb(90, 95, 105), 1F);
+
+            float baseHeight = Math.Max(7F, sectionHeight * 0.30F);
+            float coverHeight = 4F;
+            float baseTop = bottom - baseHeight;
+            float coverBottom = top + coverHeight;
+
+            // Eng pastki qavat: mavjud pol plitasi (shtrixli).
+            RectangleF baseRect = new RectangleF(left, baseTop, width, baseHeight);
+            using (SolidBrush fill = new SolidBrush(Color.FromArgb(206, 206, 206)))
+            {
+                graphics.FillRectangle(fill, baseRect);
+            }
+
+            using (Pen hatch = new Pen(Color.FromArgb(110, 110, 110), 1F))
             {
                 Region old = graphics.Clip;
                 graphics.SetClip(baseRect);
@@ -290,47 +290,77 @@ namespace ArchHelper.Commands
 
             graphics.DrawRectangle(edge, baseRect.X, baseRect.Y, baseRect.Width, baseRect.Height);
 
-            // Pardoz qatlamlari: pastdan tepaga.
-            float y = baseRect.Top;
-            for (int index = 0; index < count - 1; index++)
+            // O'rta qavat: nuqtali to'ldirish (styajka, shag'al).
+            RectangleF middleRect = new RectangleF(left, coverBottom, width, Math.Max(3F, baseTop - coverBottom));
+            using (SolidBrush fill = new SolidBrush(Color.FromArgb(238, 237, 232)))
             {
-                float height = Math.Max(2F, finishHeight);
-                RectangleF layerRect = new RectangleF(left, y - height, stackWidth, height);
-
-                using (SolidBrush brush = new SolidBrush(fills[index % fills.Length]))
-                {
-                    graphics.FillRectangle(brush, layerRect);
-                }
-
-                graphics.DrawRectangle(edge, layerRect.X, layerRect.Y, layerRect.Width, layerRect.Height);
-                y -= height;
+                graphics.FillRectangle(fill, middleRect);
             }
 
-            int stackTop = (int)Math.Round(y);
-
-            // O'ng tomonda raqamli strelka: 1 - ustki qatlam, oxirgisi - mavjud pol.
-            int leaderX = left + stackWidth + 10;
-            float labelStep = count > 1
-                ? Math.Min(12F, (stackTop - bounds.Top - 10F) / (count - 1))
-                : 12F;
-            float labelY = stackTop - 4F;
-
-            using (Pen leader = new Pen(Color.FromArgb(40, 45, 55), 1F))
-            using (Font font = new Font("Segoe UI", 7.5F, FontStyle.Regular))
-            using (SolidBrush ink = new SolidBrush(Color.FromArgb(30, 35, 45)))
+            using (SolidBrush speck = new SolidBrush(Color.FromArgb(105, 105, 105)))
             {
-                float topLabelY = labelY - (labelStep * (count - 1));
-                graphics.DrawLine(leader, leaderX, topLabelY - 5F, leaderX, stackTop - 4F);
+                int row = 0;
+                for (float y = middleRect.Top + 3F; y < middleRect.Bottom - 1F; y += 4F, row++)
+                {
+                    for (float x = middleRect.Left + (row % 2 == 0 ? 3F : 5F); x < middleRect.Right - 1F; x += 4F)
+                    {
+                        graphics.FillRectangle(speck, x, y, 1.2F, 1.2F);
+                    }
+                }
+            }
+
+            graphics.DrawRectangle(thin, middleRect.X, middleRect.Y, middleRect.Width, middleRect.Height);
+
+            // Ustki pardoz qatlami.
+            RectangleF coverRect = new RectangleF(left, top, width, coverHeight);
+            using (SolidBrush fill = new SolidBrush(Color.FromArgb(95, 100, 112)))
+            {
+                graphics.FillRectangle(fill, coverRect);
+            }
+
+            graphics.DrawRectangle(edge, coverRect.X, coverRect.Y, coverRect.Width, coverRect.Height);
+
+            // Pastki o'rtada uzilish belgisi.
+            PointF[] zigzag =
+            {
+                new PointF(center - 5F, bottom),
+                new PointF(center - 1F, bottom - 3F),
+                new PointF(center + 2F, bottom - 0.5F),
+                new PointF(center + 5F, bottom - 3F),
+            };
+            graphics.DrawLines(edge, zigzag);
+
+            // Vertikal strelka: raqamlar 1 dan N gacha tepaga qarab.
+            float space = top - bounds.Top - 20F;
+            float step = count > 1 ? Math.Clamp(space / (count - 1), 6F, 11F) : 11F;
+            float tickY = top - 7F;
+            float topTick = tickY - (step * (count - 1));
+            float x = center;
+
+            using (Font font = new Font("Segoe UI", step >= 9F ? 7.5F : 6.5F, FontStyle.Regular))
+            using (SolidBrush ink = new SolidBrush(Color.FromArgb(25, 30, 40)))
+            using (SolidBrush paper = new SolidBrush(Color.White))
+            using (StringFormat format = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center,
+            })
+            {
+                graphics.DrawLine(thin, x, topTick, x, top - 1F);
 
                 for (int number = 1; number <= count; number++)
                 {
-                    float cy = labelY - (labelStep * (number - 1));
-                    graphics.DrawLine(leader, leaderX, cy, leaderX + 5F, cy);
-                    graphics.DrawString(number.ToString(), font, ink, leaderX + 7F, cy - 7F);
+                    float y = tickY - (step * (number - 1));
+                    graphics.DrawLine(edge, x - 7F, y, x + 7F, y);
+
+                    RectangleF textRect = new RectangleF(x - 7F, y - step, 14F, step);
+                    graphics.FillRectangle(paper, textRect);
+                    graphics.DrawString(number.ToString(), font, ink, textRect, format);
                 }
             }
 
             edge.Dispose();
+            thin.Dispose();
         }
 
         private void ExportCsv()
