@@ -120,8 +120,8 @@ namespace ArchHelper.Commands
             public override string ToString() => Name;
         }
 
-        /// <summary>Devor pardozlari.</summary>
-        public static readonly Finish[] Walls =
+        /// <summary>Devor pardozlari (asosiy katalog).</summary>
+        private static readonly Finish[] BuiltinWalls =
         {
             // Ho'l zona: shтукатурка + гидроизоляция + плитка.
             new Finish("KER-1", "Keramik plitka", true, "SP 71.13330.2017",
@@ -187,8 +187,8 @@ namespace ArchHelper.Commands
                 new Layer("Краска водоэмульсионная", 0.2, "GOST 35355-2026", 0.3)),
         };
 
-        /// <summary>Pol pardozlari.</summary>
-        public static readonly Finish[] Floors =
+        /// <summary>Pol pardozlari (asosiy katalog).</summary>
+        private static readonly Finish[] BuiltinFloors =
         {
             new Finish("POL-KER", "Keramik plitka", true, "SP 29.13330.2011",
                 new Layer("Стяжка ЦПС", 40, "SP 29.13330.2011", 72),
@@ -234,8 +234,8 @@ namespace ArchHelper.Commands
                 new Layer("Наливной пол", 3, "GOST 31357-2007", 5.0)),
         };
 
-        /// <summary>Shift pardozlari.</summary>
-        public static readonly Finish[] Ceilings =
+        /// <summary>Shift pardozlari (asosiy katalog).</summary>
+        private static readonly Finish[] BuiltinCeilings =
         {
             new Finish("SHF-EMU", "Emulsiya", false, "SP 71.13330.2017",
                 new Layer("Штукатурка ЦПС", 10, "GOST 31357-2007", 17),
@@ -299,6 +299,47 @@ namespace ArchHelper.Commands
                 new[] { "texnik", "ombor", "kran", "щит", "техн", "склад" },
                 0, "Suvoq va kraska", "Suvoq va kraska", "Nalivnoy pol", "Suvoq va kraska"),
         };
+
+        /// <summary>Devor pardozlari: asosiy katalog + foydalanuvchi qo'lda kiritgan sastavlar.</summary>
+        public static Finish[] Walls { get; private set; } = BuiltinWalls;
+
+        /// <summary>Pol pardozlari: asosiy katalog + foydalanuvchi qo'lda kiritgan sastavlar.</summary>
+        public static Finish[] Floors { get; private set; } = BuiltinFloors;
+
+        /// <summary>Shift pardozlari: asosiy katalog + foydalanuvchi qo'lda kiritgan sastavlar.</summary>
+        public static Finish[] Ceilings { get; private set; } = BuiltinCeilings;
+
+        static FinishCatalog()
+        {
+            ReloadCustom();
+        }
+
+        /// <summary>Qo'lda kiritilgan sastavlarni katalogga qo'shadi (qayta o'qiladi).</summary>
+        public static void ReloadCustom()
+        {
+            Walls = WithCustom(BuiltinWalls, CustomFinishStore.Wall);
+            Floors = WithCustom(BuiltinFloors, CustomFinishStore.Floor);
+            Ceilings = WithCustom(BuiltinCeilings, CustomFinishStore.Ceiling);
+        }
+
+        private static Finish[] WithCustom(Finish[] builtin, string surface)
+        {
+            List<Finish> list = new List<Finish>(builtin);
+
+            foreach (CustomFinishStore.FinishData data in CustomFinishStore.Items(surface))
+            {
+                Finish finish = CustomFinishStore.ToFinish(data);
+                if (finish.Layers.Length == 0 || finish.Name.Trim().Length == 0)
+                {
+                    continue;
+                }
+
+                list.RemoveAll(item => string.Equals(item.Name, finish.Name, StringComparison.CurrentCultureIgnoreCase));
+                list.Add(finish);
+            }
+
+            return list.ToArray();
+        }
 
         /// <summary>Ro'yxatdagi nomlar: combo uchun.</summary>
         public static string[] Names(Finish[] list)

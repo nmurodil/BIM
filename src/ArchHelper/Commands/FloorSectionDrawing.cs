@@ -136,7 +136,8 @@ namespace ArchHelper.Commands
 
             for (int number = 1; number <= count; number++)
             {
-                float y = tickY - (step * (number - 1));
+                // Sastavdagi kabi: 1 - eng yuqori qatlam, oxirgi raqam - eng pastki.
+                float y = tickY - (step * (count - number));
 
                 // Chiziqcha: faqat vertikal chiziqdan o'ngga.
                 graphics.DrawLine(edge, x, y, x + tickLength, y);

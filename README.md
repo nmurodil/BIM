@@ -93,6 +93,12 @@ ko'rinishdagi chizmalar ham o'chadi. Qavatning o'zi loyihada qoladi. Keyin
 
 ## Pardozlash
 
+Oynadagi `Sastav qo'lda` tugmasi yangi sastav yaratadi: sirt (devor, pol, shift),
+nom va qatlamlar (`Qatlam nomi`, `Qalinlik, mm`). Qatlamlar soni cheklanmagan.
+Saqlangan sastavlar ro'yxatga qo'shiladi va shu kompyuterda saqlanadi
+(`%APPDATA%\Autodesk\BIM\custom-finishes.json`). Pol jadvalida rasm qatlamlar
+soniga qarab o'zi moslashadi.
+
 `Arxitektura` > `Pardozlash` barcha xonalarni **chapda ustun** qilib ko'rsatadi.
 Ro'yxat ustidagi maydon xonani nomi yoki raqami bo'yicha filtrlaydi.
 Xonani tanlasangiz, o'ng tomonda pardoz menyusi ochiladi:
@@ -256,7 +262,8 @@ Ustunlar:
 - `Satx` — shartli belgi, birinchi harflar: `R` (linoleum), `KGr` (keramogranit),
   `K` (keramik plitka), `L` (laminat), `P` (parket), `N` (nalivnoy pol).
 - `Chizma` — pol qatlamlari qirqimi: pastda mavjud pol, tepada pardoz
-  qatlamlari, markazda raqamli strelka (`1, 2, 3, ...`). Oynada chizma chiziladi.
+  qatlamlari, o'ngda raqamli strelka. Raqamlar sastav bilan bir xil:
+  `1` — eng yuqori qatlam, oxirgi raqam — eng pastki (mavjud pol). Oynada chizma chiziladi.
   Revit jadvalida shu ustunga rasm qo'yiladi (`BIM Pol chizma rasm` parametri):
   rasm jadvalni varaqqa (sheet) qo'yganda ko'rinadi. Revit jadval ko'rinishining
   o'zida rasm o'rniga fayl nomi turadi. Rasm parametri bog'lanmasa, ustunga

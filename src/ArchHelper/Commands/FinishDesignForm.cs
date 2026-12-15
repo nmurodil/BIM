@@ -379,10 +379,18 @@ namespace ArchHelper.Commands
             };
             all.Click += (sender, args) => ApplyToAll();
 
+            Button custom = new Button
+            {
+                Text = "Sastav qo'lda",
+                Location = new Point(252, 15),
+                Size = new Size(140, 30),
+            };
+            custom.Click += (sender, args) => OpenCustom();
+
             Button csv = new Button
             {
                 Text = "Spetsifikatsiya (CSV)",
-                Location = new Point(252, 15),
+                Location = new Point(400, 15),
                 Size = new Size(160, 30),
             };
             csv.Click += (sender, args) => ExportCsv();
@@ -390,7 +398,7 @@ namespace ArchHelper.Commands
             Button table = new Button
             {
                 Text = "Jadvalni yangilash",
-                Location = new Point(420, 15),
+                Location = new Point(568, 15),
                 Size = new Size(170, 30),
                 BackColor = Color.FromArgb(46, 111, 183),
                 ForeColor = Color.White,
@@ -416,6 +424,7 @@ namespace ArchHelper.Commands
 
             bottom.Controls.Add(save);
             bottom.Controls.Add(all);
+            bottom.Controls.Add(custom);
             bottom.Controls.Add(csv);
             bottom.Controls.Add(table);
             bottom.Controls.Add(close);
@@ -435,6 +444,41 @@ namespace ArchHelper.Commands
             Controls.Add(left);
             Controls.Add(bottom);
             Controls.Add(header);
+        }
+
+        /// <summary>Qo'lda sastav kiritish oynasi: devor, pol, shift uchun.</summary>
+        private void OpenCustom()
+        {
+            Changed();
+
+            using (FinishCustomForm dialog = new FinishCustomForm())
+            {
+                dialog.ShowDialog(this);
+            }
+
+            FinishCatalog.ReloadCustom();
+            ReloadNames();
+            SelectRoom();
+        }
+
+        /// <summary>Ro'yxatlarga qo'lda kiritilgan sastavlarni qo'shadi.</summary>
+        private void ReloadNames()
+        {
+            _loading = true;
+
+            string[] walls = FinishCatalog.Names(FinishCatalog.Walls);
+            _wallBottom.Items.Clear();
+            _wallBottom.Items.AddRange(walls);
+            _wallUpper.Items.Clear();
+            _wallUpper.Items.AddRange(walls);
+
+            _floor.Items.Clear();
+            _floor.Items.AddRange(FinishCatalog.Names(FinishCatalog.Floors));
+
+            _ceiling.Items.Clear();
+            _ceiling.Items.AddRange(FinishCatalog.Names(FinishCatalog.Ceilings));
+
+            _loading = false;
         }
 
         private static Label Caption(string text, int x, int y)

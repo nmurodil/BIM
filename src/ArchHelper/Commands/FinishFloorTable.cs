@@ -91,15 +91,18 @@ namespace ArchHelper.Commands
 
         private static FloorTableRow Create(string key, FinishCatalog.Finish? finish)
         {
-            int layers = (finish?.Layers.Length ?? 1) + 1;
+            // Qo'lda kiritilgan sastavda "Существующий пол" bo'lsa, takror qo'shilmaydi.
+            bool hasExisting = finish is not null && finish.Layers.Any(layer =>
+                layer.Name.IndexOf("уществующ", StringComparison.OrdinalIgnoreCase) >= 0);
+            int layers = (finish?.Layers.Length ?? 1) + (hasExisting ? 0 : 1);
 
             return new FloorTableRow
             {
                 Key = key,
                 Symbol = Symbol(finish, key),
-                Drawing = string.Join(", ", Enumerable.Range(1, layers)),
-                LayerCount = layers,
-                Composition = Composition(finish, key),
+                Drawing = string.Join(", ", Enumerable.Range(1, Math.Max(1, layers))),
+                LayerCount = Math.Max(1, layers),
+                Composition = Composition(finish, key, hasExisting),
             };
         }
 
@@ -153,7 +156,7 @@ namespace ArchHelper.Commands
         }
 
         /// <summary>Ruscha qatlamlar sastavi: ustki qatlamdan pastki qatlamga, raqamlangan.</summary>
-        private static string Composition(FinishCatalog.Finish? finish, string key)
+        private static string Composition(FinishCatalog.Finish? finish, string key, bool hasExisting)
         {
             List<string> parts = new List<string>();
 
@@ -171,7 +174,10 @@ namespace ArchHelper.Commands
                 }
             }
 
-            parts.Add("Существующий пол, состав");
+            if (!hasExisting)
+            {
+                parts.Add("Существующий пол, состав");
+            }
 
             // Har bir qatlam alohida qatorda turadi: o'qish oson bo'ladi.
             return string.Join("\r\n", parts.Select((part, index) => (index + 1).ToString() + ". " + part + "."));
