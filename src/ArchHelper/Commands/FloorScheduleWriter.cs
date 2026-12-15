@@ -34,6 +34,23 @@ namespace ArchHelper.Commands
         /// <summary>Xona qiymatlarini yozadi va Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc, IReadOnlyList<FinishRow> rows)
         {
+            // Yozish paytida updater o'chirib turiladi: u tranzaksiya ichida
+            // qayta yozib, Revit tranzaksiyani bekor qiladi.
+            bool wasPaused = BimUpdater.Paused;
+            BimUpdater.Paused = true;
+
+            try
+            {
+                return CreateCore(doc, rows);
+            }
+            finally
+            {
+                BimUpdater.Paused = wasPaused;
+            }
+        }
+
+        private static string CreateCore(Document doc, IReadOnlyList<FinishRow> rows)
+        {
             // 1. Yangi parametrlarni alohida tranzaksiyada yaratib bog'laymiz.
             // Bog'langan parametrlar keyingi tranzaksiyada xonalarda ko'rinadi.
             string note = string.Empty;

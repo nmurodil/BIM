@@ -292,7 +292,7 @@ namespace ArchHelper.Commands
         }
 
         /// <summary>Xona parametrlariga qiymatlarni yozadi.</summary>
-        public static void Write(Document doc, IReadOnlyList<FinishRow> rows)
+        public static void Write(Document doc, IReadOnlyList<FinishRow> rows, bool allowImages = true)
         {
             foreach (FinishRow row in rows)
             {
@@ -312,13 +312,13 @@ namespace ArchHelper.Commands
             }
 
             WriteMatrix(doc, rows);
-            WriteFloorTable(doc, rows);
+            WriteFloorTable(doc, rows, allowImages);
         }
 
         /// <summary>Pol jadvali ustunlari uchun xona qiymatlarini yozadi.
         /// Bir xil sastavdagi xonalarga bir xil matn yoziladi, jami maydon esa
         /// faqat guruhning birinchi xonasida turadi (jadvalda yig'indi chiqadi).</summary>
-        private static void WriteFloorTable(Document doc, IReadOnlyList<FinishRow> rows)
+        private static void WriteFloorTable(Document doc, IReadOnlyList<FinishRow> rows, bool allowImages)
         {
             List<FloorTableRow> table = FinishFloorTable.Build(rows);
             Dictionary<string, FloorTableRow> map =
@@ -333,7 +333,7 @@ namespace ArchHelper.Commands
             Dictionary<int, ElementId> images = new Dictionary<int, ElementId>();
             try
             {
-                images = FloorDrawingImageTypes.Ensure(doc, table.Select(item => item.LayerCount));
+                images = FloorDrawingImageTypes.Ensure(doc, table.Select(item => item.LayerCount), allowImages);
             }
             catch (Exception)
             {

@@ -166,7 +166,7 @@ namespace ArchHelper.Commands
     /// Har bir qatlam soni uchun bitta rasm turi bo'ladi.</summary>
     internal static class FloorDrawingImageTypes
     {
-        public static Dictionary<int, ElementId> Ensure(Document doc, IEnumerable<int> layers)
+        public static Dictionary<int, ElementId> Ensure(Document doc, IEnumerable<int> layers, bool allowCreate = true)
         {
             Dictionary<int, ElementId> result = new Dictionary<int, ElementId>();
 
@@ -185,6 +185,11 @@ namespace ArchHelper.Commands
 
                 if (type is null)
                 {
+                    if (!allowCreate)
+                    {
+                        continue;
+                    }
+
                     string path = FloorSectionDrawing.RenderPng(count);
                     ImageTypeOptions options = new ImageTypeOptions(path, false, ImageTypeSource.Import);
                     type = ImageType.Create(doc, options);

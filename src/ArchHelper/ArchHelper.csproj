@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <!-- Har safar build bo'lganda DLL va manifest Revit Addins papkasiga ko'chiriladi -->
-  <Target Name="InstallToRevit" AfterTargets="Build">
+  <Target Name="InstallToRevit" AfterTargets="Build" Condition="'$(SkipAddinInstall)' != 'true'">
     <MakeDir Directories="$(RevitAddinsFolder)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(RevitAddinsFolder)" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)\ArchHelper.addin" DestinationFolder="$(RevitAddinsFolder)" />

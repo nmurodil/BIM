@@ -19,6 +19,9 @@ namespace ArchHelper.Commands
 
         private static bool _busy;
 
+        /// <summary>Buyruq o'zi yozayotganda updater o'chirib turiladi.</summary>
+        public static bool Paused { get; set; }
+
         private readonly UpdaterId _id;
 
         private BimUpdater(UpdaterId id)
@@ -116,7 +119,7 @@ namespace ArchHelper.Commands
         /// <summary>Revit o'zgarishdan keyin o'zi chaqiradi. Yangi tranzaksiya ochilmaydi.</summary>
         public void Execute(UpdaterData data)
         {
-            if (_busy)
+            if (_busy || Paused)
             {
                 return;
             }
@@ -137,7 +140,9 @@ namespace ArchHelper.Commands
                 if (RoomCount(doc) <= RoomLimit)
                 {
                     List<FinishRow> rows = FinishScheduleData.Collect(doc);
-                    FinishParams.Write(doc, rows);
+
+                    // Rasm faqat buyruqda yaratiladi, updater ichida emas.
+                    FinishParams.Write(doc, rows, false);
                 }
             }
             catch (Exception)
