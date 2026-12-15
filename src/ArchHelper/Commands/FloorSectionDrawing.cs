@@ -119,28 +119,30 @@ namespace ArchHelper.Commands
             // Raqam shrifti: qadamga mos, juda kichik bo'lib ketmaydi.
             float fontSize = Math.Clamp(step * 0.62F, 6.5F, 11F);
             FontStyle style = step >= 11F ? FontStyle.Bold : FontStyle.Regular;
-            float halfTick = Math.Max(6F, Math.Min(12F, width * 0.11F));
+
+            // Chiziqchalar va raqamlar faqat o'ng tomonda turadi.
+            float tickLength = Math.Max(16F, width * 0.42F);
 
             using Font font = new Font("Segoe UI", fontSize, style, GraphicsUnit.Pixel);
             using SolidBrush ink = new SolidBrush(Color.FromArgb(15, 20, 30));
-            using SolidBrush paper = new SolidBrush(Color.White);
             using StringFormat format = new StringFormat
             {
                 Alignment = StringAlignment.Center,
-                LineAlignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Far,
             };
 
+            // Vertikal chiziq: poldan eng yuqoridagi chiziqchagacha ko'tariladi.
             graphics.DrawLine(thin, x, topTick, x, top - 1F);
 
             for (int number = 1; number <= count; number++)
             {
                 float y = tickY - (step * (number - 1));
-                graphics.DrawLine(edge, x - halfTick, y, x + halfTick, y);
 
-                // Raqam chiziq ustida oq fon bilan turadi.
-                float textWidth = Math.Max(15F, halfTick * 2F);
-                RectangleF textRect = new RectangleF(x - (textWidth / 2F), y - step, textWidth, step);
-                graphics.FillRectangle(paper, textRect);
+                // Chiziqcha: faqat vertikal chiziqdan o'ngga.
+                graphics.DrawLine(edge, x, y, x + tickLength, y);
+
+                // Raqam chiziqchaning ustida, vertikal chiziqdan o'ngda.
+                RectangleF textRect = new RectangleF(x + 1F, y - step, tickLength - 1F, step - 1F);
                 graphics.DrawString(number.ToString(), font, ink, textRect, format);
             }
         }
