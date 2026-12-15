@@ -280,9 +280,9 @@ namespace ArchHelper.Commands
                 Region old = graphics.Clip;
                 graphics.SetClip(baseRect);
 
-                for (float x = baseRect.Left - baseRect.Height; x < baseRect.Right; x += 4F)
+                for (float hatchX = baseRect.Left - baseRect.Height; hatchX < baseRect.Right; hatchX += 4F)
                 {
-                    graphics.DrawLine(hatch, x, baseRect.Bottom, x + baseRect.Height, baseRect.Top);
+                    graphics.DrawLine(hatch, hatchX, baseRect.Bottom, hatchX + baseRect.Height, baseRect.Top);
                 }
 
                 graphics.Clip = old;
@@ -302,9 +302,9 @@ namespace ArchHelper.Commands
                 int row = 0;
                 for (float y = middleRect.Top + 3F; y < middleRect.Bottom - 1F; y += 4F, row++)
                 {
-                    for (float x = middleRect.Left + (row % 2 == 0 ? 3F : 5F); x < middleRect.Right - 1F; x += 4F)
+                    for (float dotX = middleRect.Left + (row % 2 == 0 ? 3F : 5F); dotX < middleRect.Right - 1F; dotX += 4F)
                     {
-                        graphics.FillRectangle(speck, x, y, 1.2F, 1.2F);
+                        graphics.FillRectangle(speck, dotX, y, 1.2F, 1.2F);
                     }
                 }
             }
