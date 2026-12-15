@@ -27,6 +27,10 @@ namespace ArchHelper.Commands
         // "BIM Devor" va "BIM Pol" birinchi turadi: oynada qo'lda yozilgan pardoz keyingi safar ham ko'rinadi.
         private static readonly string[] WallNames = { "BIM Devor", "Отделка стен", "Wall Finish", "Отделка стен (код)", "Стены" };
         private static readonly string[] FloorNames = { "BIM Pol", "Отделка пола", "Floor Finish", "Отделка пола (код)", "Пол" };
+        private static readonly string[] UpperNames = { "BIM Devor yuqori", "Отделка стен (верх)", "Wall Finish (upper)", "Стены (верх)" };
+
+        /// <summary>Devor pastki zonasi balandligi parametri (fut).</summary>
+        private const string ZoneName = "BIM Devor zona";
 
         /// <summary>Loyihadagi barcha xonalarni o'qiydi. Xona yo'q bo'lsa bo'sh ro'yxat.</summary>
         public static List<FinishRow> Collect(Document doc)
@@ -131,6 +135,20 @@ namespace ArchHelper.Commands
                 double ceilingArea = room.Area * SquareFeetToSquareMeters;
                 double floorArea = ceilingArea + (threshold * SquareFeetToSquareMeters);
 
+                // Devor zona bo'lsa: pastki va yuqori qism maydoni balandlik nisbatida bo'linadi.
+                string wallUpper = ReadFinish(room, UpperNames);
+                double zone = ReadMeters(room, ZoneName);
+                double wallLowerArea = wallArea;
+                double wallUpperArea = 0;
+                double heightMeters = height * 0.3048;
+
+                if (wallUpper.Length > 0 && zone > 0.01 && heightMeters > 0.01)
+                {
+                    double lowerHeight = Math.Min(zone, heightMeters);
+                    wallLowerArea = wallArea * lowerHeight / heightMeters;
+                    wallUpperArea = wallArea - wallLowerArea;
+                }
+
                 rows.Add(new FinishRow
                 {
                     RoomIdValue = room.Id.Value,
@@ -140,6 +158,10 @@ namespace ArchHelper.Commands
                     CeilingFinish = ReadFinish(room, CeilingNames),
                     WallFinish = ReadFinish(room, WallNames),
                     FloorFinish = ReadFinish(room, FloorNames),
+                    WallUpperFinish = wallUpper,
+                    ZoneHeight = zone,
+                    WallLowerArea = wallLowerArea,
+                    WallUpperArea = wallUpperArea,
                     CeilingArea = ceilingArea,
                     WallArea = wallArea,
                     FloorArea = floorArea,
@@ -182,6 +204,25 @@ namespace ArchHelper.Commands
             }
 
             return string.Empty;
+        }
+
+        /// <summary>Uzunlik parametrini metrda o'qiydi (Revit ichki birligi - fut).</summary>
+        private static double ReadMeters(Element room, string name)
+        {
+            Parameter? parameter = room.LookupParameter(name);
+            if (parameter is null || parameter.StorageType != StorageType.Double)
+            {
+                return 0;
+            }
+
+            try
+            {
+                return parameter.AsDouble() * 0.3048;
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
         }
 
         /// <summary>Pardoz kodini xona parametriga yozadi. Parametr yo'q bo'lsa false.</summary>

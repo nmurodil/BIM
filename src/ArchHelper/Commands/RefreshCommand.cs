@@ -36,9 +36,6 @@ namespace ArchHelper.Commands
                 string openingNote;
                 OpeningParams.Ensure(doc, out openingNote);
 
-                string finishNote;
-                FinishParams.Ensure(doc, out finishNote);
-
                 doc.Regenerate();
 
                 // Eshik va deraza: o'lcham, maydon, qisqa nom, tur, material.
@@ -47,6 +44,9 @@ namespace ArchHelper.Commands
                 // Xona: devor, pol, plintus, otkos.
                 List<FinishRow> rows = FinishScheduleData.Collect(doc);
                 rooms = rows.Count;
+
+                string finishNote;
+                FinishParams.Ensure(doc, rows, out finishNote);
                 FinishParams.Write(doc, rows);
 
                 transaction.Commit();
@@ -73,9 +73,10 @@ namespace ArchHelper.Commands
 
             lines.Add(string.Empty);
 
-            if (FinishScheduleWriter.NeedsRebuild(doc))
+            List<FinishRow> current = FinishScheduleData.Collect(doc);
+            if (FinishScheduleWriter.NeedsRebuild(doc, current))
             {
-                lines.Add(FinishScheduleWriter.Create(doc, FinishScheduleData.Collect(doc)));
+                lines.Add(FinishScheduleWriter.Create(doc, current));
             }
             else
             {

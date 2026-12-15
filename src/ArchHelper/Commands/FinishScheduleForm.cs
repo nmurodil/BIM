@@ -27,6 +27,18 @@ namespace ArchHelper.Commands
 
         public string FloorFinish { get; set; } = string.Empty;
 
+        /// <summary>Devorning yuqori zonasi pardoz sastavi (zona bo'lsa).</summary>
+        public string WallUpperFinish { get; set; } = string.Empty;
+
+        /// <summary>Devorning pastki zonasi balandligi, m.</summary>
+        public double ZoneHeight { get; set; }
+
+        /// <summary>Devorning pastki zonasi maydoni, m².</summary>
+        public double WallLowerArea { get; set; }
+
+        /// <summary>Devorning yuqori zonasi maydoni, m².</summary>
+        public double WallUpperArea { get; set; }
+
         /// <summary>Shift maydoni, m².</summary>
         public double CeilingArea { get; set; }
 
@@ -453,39 +465,85 @@ namespace ArchHelper.Commands
                 return;
             }
 
+            // Excel uchun jadval: xonalar qatorlarda, har bir pardoz sastavi alohida ustunda,
+            // oxirida "Jami" qatori.
+            List<FinishMatrixColumn> columns = FinishMatrix.Columns(_rows);
             StringBuilder text = new StringBuilder();
-            text.AppendLine("№ пом.;Наименование;Этаж;Потолок;S потолка, м²;Стены;S стен, м²;Пол;S пола, м²;Плинтус, м;Откос, м;H, м");
+
+            text.AppendLine("Ichki pardozlash ishlari");
+
+            // 1-satr: yuza turi (Shift, Devor, Pol) birlashgan sarlavha kabi.
+            text.Append(JoinCsv(new[] { "№", "Xona" }));
+            text.Append(";");
+            text.AppendLine(GroupRow(columns));
+
+            // 2-satr: har bir ustunning pardoz sastavi.
+            text.Append(JoinCsv(new[] { string.Empty, string.Empty }));
+            text.Append(";");
+            text.Append(JoinCsv(columns.Select(column => column.Finish)));
+            text.AppendLine(";Plintus, m;Otkos, m");
+
+            Dictionary<FinishMatrixColumn, double> totals =
+                columns.ToDictionary(column => column, column => 0d);
+            double plintusTotal = 0;
+            double otkosTotal = 0;
 
             foreach (FinishRow row in _rows)
             {
-                text.AppendLine(string.Join(";",
-                    row.Number,
-                    row.Name,
-                    row.Level,
-                    Finish(row.CeilingFinish),
-                    Number(row.CeilingArea),
-                    Finish(row.WallFinish),
-                    Number(row.WallArea),
-                    Finish(row.FloorFinish),
-                    Number(row.FloorArea),
-                    Number(row.PlintusLength),
-                    Number(row.OtkosLength),
-                    row.Height.ToString("0.00", CultureInfo.CurrentCulture)));
+                List<string> cells = new List<string> { row.Number, row.Name };
+
+                foreach (FinishMatrixColumn column in columns)
+                {
+                    double area = FinishParams.MatrixArea(row, column);
+                    totals[column] += area;
+                    cells.Add(area > 0 ? Number(area) : string.Empty);
+                }
+
+                cells.Add(Number(row.PlintusLength));
+                cells.Add(Number(row.OtkosLength));
+                plintusTotal += row.PlintusLength;
+                otkosTotal += row.OtkosLength;
+                text.AppendLine(JoinCsv(cells));
             }
 
-            text.AppendLine();
-            text.AppendLine("Отделка;Элемент;Помещений;Площадь, м²");
-
-            foreach (FinishSummaryRow row in _summary)
+            List<string> totalCells = new List<string> { "Jami", string.Empty };
+            foreach (FinishMatrixColumn column in columns)
             {
-                text.AppendLine(string.Join(";", row.Finish, row.Surface, row.Rooms, Number(row.Area)));
+                totalCells.Add(Number(totals[column]));
             }
+
+            totalCells.Add(Number(plintusTotal));
+            totalCells.Add(Number(otkosTotal));
+            text.AppendLine(JoinCsv(totalCells));
 
             File.WriteAllText(dialog.FileName, text.ToString(), new UTF8Encoding(true));
             MessageBox.Show(this, "CSV saqlandi: " + dialog.FileName, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         // ------------------------------------------------------------------ yordamchi
+
+        /// <summary>Yuza turi sarlavhasi: faqat guruhning birinchi ustunida turadi.</summary>
+        private static string GroupRow(List<FinishMatrixColumn> columns)
+        {
+            List<string> cells = new List<string>();
+
+            foreach (FinishMatrixColumn column in columns)
+            {
+                bool first = !columns.Any(other =>
+                    !ReferenceEquals(other, column) &&
+                    other.Surface == column.Surface &&
+                    columns.IndexOf(other) < columns.IndexOf(column));
+
+                cells.Add(first ? column.Heading.Substring(0, column.Heading.IndexOf(':')) : string.Empty);
+            }
+
+            return JoinCsv(cells);
+        }
+
+        private static string JoinCsv(IEnumerable<string> cells)
+        {
+            return string.Join(";", cells.Select(cell => cell.Replace(";", ",")));
+        }
 
         /// <summary>Pardoz turi bo'yicha maydonlarni yig'adi.</summary>
         internal static List<FinishSummaryRow> BuildSummary(List<FinishRow> rows)

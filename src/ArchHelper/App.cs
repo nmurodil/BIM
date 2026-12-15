@@ -176,8 +176,8 @@ namespace ArchHelper
                 "ArchHelper.Commands.FinishScheduleCommand")
             {
                 ToolTip = "Xonalar bo'yicha ichki pardozlash jadvalini ko'rsatadi va Revit jadvalini yaratadi.",
-                LongDescription = "Ustunlar: xona, devor, devor yuzasi, pol, pol yuzasi, plintus, otkos, " +
-                    "eshik va deraza markalari.\nOynada \"Jadvalni yaratish\" ni bosing.",
+                LongDescription = "Ustunlar: xona, Shift sastavi, Devor sastavi, Pol sastavi, plintus, otkos. " +
+                    "Har bir xil pardoz sastavi alohida ustunda turadi, oxirida Jami yuza.\nOynada \"Jadvalni yaratish\" ni bosing.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             });

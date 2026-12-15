@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
@@ -108,9 +110,40 @@ namespace ArchHelper.Commands
         /// <summary>Parametrlarni yaratadi va xona kategoriyasiga bog'laydi.</summary>
         public static bool Ensure(Document doc, out string note)
         {
+            return Ensure(doc, null, out note);
+        }
+
+        /// <summary>Asosiy va jadval ustunlari (har bir pardoz sastavi) uchun parametrlarni yaratadi.</summary>
+        public static bool Ensure(Document doc, IReadOnlyList<FinishRow>? rows, out string note)
+        {
             note = string.Empty;
 
-            if (Ready(doc))
+            List<Item> items = new List<Item>(Items);
+            if (rows is not null)
+            {
+                foreach (FinishMatrixColumn column in FinishMatrix.Columns(rows))
+                {
+                    items.Add(new Item(column.Parameter, MatrixGuid(column.Parameter), SpecTypeId.Area, false));
+                }
+            }
+
+            Room? first = FirstRoom(doc);
+            if (first is null)
+            {
+                return false;
+            }
+
+            bool allThere = true;
+            foreach (Item item in items)
+            {
+                if (first.LookupParameter(item.Name) is null)
+                {
+                    allThere = false;
+                    break;
+                }
+            }
+
+            if (allThere)
             {
                 return true;
             }
@@ -167,7 +200,7 @@ namespace ArchHelper.Commands
 
                 categories.Insert(rooms);
 
-                foreach (Item item in Items)
+                foreach (Item item in items)
                 {
                     Definition? definition = Find(group, item.Name)
                                              ?? CreateDefinition(group, item);
@@ -224,6 +257,72 @@ namespace ArchHelper.Commands
                 SetNumber(room, Plintus, row.PlintusLength * FeetPerMeter);
                 SetNumber(room, Otkos, row.OtkosLength * FeetPerMeter);
             }
+
+            WriteMatrix(doc, rows);
+        }
+
+        /// <summary>Har bir pardoz sastavi ustuniga xona maydonini yozadi.
+        /// Xonada bu sastav bo'lmasa, ustunga 0 yoziladi.</summary>
+        private static void WriteMatrix(Document doc, IReadOnlyList<FinishRow> rows)
+        {
+            List<FinishMatrixColumn> columns = FinishMatrix.Columns(rows);
+            if (columns.Count == 0)
+            {
+                return;
+            }
+
+            foreach (FinishRow row in rows)
+            {
+                if (doc.GetElement(new ElementId(row.RoomIdValue)) is not Room room)
+                {
+                    continue;
+                }
+
+                foreach (FinishMatrixColumn column in columns)
+                {
+                    double area = MatrixArea(row, column);
+                    SetNumber(room, column.Parameter, area * FeetPerMeter * FeetPerMeter);
+                }
+            }
+        }
+
+        /// <summary>Xonadagi shu ustunga mos pardoz maydoni, m².</summary>
+        internal static double MatrixArea(FinishRow row, FinishMatrixColumn column)
+        {
+            string finish = FinishMatrix.Key(column.Finish);
+
+            if (column.Surface == FinishMatrix.Shift)
+            {
+                return string.Equals(FinishMatrix.Key(row.CeilingFinish), finish, StringComparison.CurrentCultureIgnoreCase)
+                    ? row.CeilingArea
+                    : 0;
+            }
+
+            if (column.Surface == FinishMatrix.Floor)
+            {
+                return string.Equals(FinishMatrix.Key(row.FloorFinish), finish, StringComparison.CurrentCultureIgnoreCase)
+                    ? row.FloorArea
+                    : 0;
+            }
+
+            if (column.Surface == FinishMatrix.Wall)
+            {
+                double area = 0;
+
+                if (string.Equals(FinishMatrix.Key(row.WallFinish), finish, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    area += row.WallLowerArea;
+                }
+
+                if (string.Equals(FinishMatrix.Key(row.WallUpperFinish), finish, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    area += row.WallUpperArea;
+                }
+
+                return area;
+            }
+
+            return 0;
         }
 
         /// <summary>Pardoz nomi bo'yicha qatlamlar zanjiri. Topilmasa nom o'zi qaytadi.</summary>
@@ -255,8 +354,9 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Jadvalga qo'shiladigan ustunlar: sarlavha va parametr id raqami.</summary>
-        public static List<(string Header, ElementId Id)> Columns(Document doc)
+        /// <summary>Jadvalga qo'shiladigan ustunlar: sarlavha va parametr id raqami.
+        /// Tartib: №, Xona, Shift sastavlari, Devor sastavlari, Pol sastavlari, Plintus, Otkos.</summary>
+        public static List<(string Header, ElementId Id)> Columns(Document doc, IReadOnlyList<FinishRow> rows)
         {
             List<(string Header, ElementId Id)> columns = new List<(string Header, ElementId Id)>();
             Room? room = FirstRoom(doc);
@@ -285,14 +385,11 @@ namespace ArchHelper.Commands
                 columns.Add(("Xona", roomName));
             }
 
-            columns.Add(("Devor (pastki)", Id(room, WallKind)));
-            columns.Add(("Zona, m", Id(room, WallZone)));
-            columns.Add(("Devor (yuqori)", Id(room, WallUpper)));
-            columns.Add(("Devor yuzasi, m²", Id(room, WallArea)));
-            columns.Add(("Shift", Id(room, CeilingKind)));
-            columns.Add(("Shift yuzasi, m²", Id(room, CeilingArea)));
-            columns.Add(("Pol", Id(room, FloorKind)));
-            columns.Add(("Pol yuzasi, m²", Id(room, FloorArea)));
+            foreach (FinishMatrixColumn column in FinishMatrix.Columns(rows))
+            {
+                columns.Add((column.Heading, Id(room, column.Parameter)));
+            }
+
             columns.Add(("Plintus, m", Id(room, Plintus)));
             columns.Add(("Otkos, m", Id(room, Otkos)));
 
@@ -303,6 +400,15 @@ namespace ArchHelper.Commands
         private static ElementId Id(Room? room, string name)
         {
             return room?.LookupParameter(name)?.Id ?? ElementId.InvalidElementId;
+        }
+
+        /// <summary>Ustun parametri uchun doimiy GUID: nom har doim bir xil GUID beradi.</summary>
+        private static string MatrixGuid(string name)
+        {
+            byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes("ArchHelper|FinishMatrix|" + name));
+            hash[6] = (byte)((hash[6] & 0x0F) | 0x30);
+            hash[8] = (byte)((hash[8] & 0x3F) | 0x80);
+            return new Guid(hash).ToString();
         }
 
         /// <summary>Yangi umumiy parametr yaratadi.</summary>

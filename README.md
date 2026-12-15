@@ -215,16 +215,28 @@ ishtirok etadi. Ular uchun alohida jadval: `Eshik va derazalar jadvali`.
 
 Tugmalar:
 
-- `CSV ga saqlash` — xonalar jadvali va xulosa bitta CSV faylga yoziladi.
+- `CSV ga saqlash` — jadval Excel uchun CSV faylga yoziladi: xonalar qatorlarda,
+har bir pardoz sastavi alohida ustunda, yuza turi (Shift, Devor, Pol) guruh
+sarlavhasida, oxirida `Jami` qatori.
 - `Jadvalni yaratish` — qiymatlar xona parametrlariga yoziladi va Revit jadvali
 (`Ichki pardozlash jadvali`) yasaladi. Jadval Project Browser >
 `Schedules/Quantities` (Jadvallar) ichida turadi; listga o'zingiz tortasiz.
 - `Bekor qilish` — hech narsa yaratilmaydi, oyna yopiladi.
 
-Jadval ustunlari: `№`, `Xona`, `Devor (pastki)`, `Zona, m`, `Devor (yuqori)`,
-`Devor yuzasi, m²`, `Shift`, `Shift yuzasi, m²`, `Pol`, `Pol yuzasi, m²`,
-`Plintus, m`, `Otkos, m`. Shift yuzasi va pol yuzasi alohida ustunda turadi.
-Jadval xona parametrlaridan o'qiydi, shuning uchun model o'zgarsa jadval o'zi yangilanadi.
+Jadval ustunlari: `№`, `Xona`, keyin **har bir xil pardoz sastavi uchun alohida
+ustun** (masalan `Shift, m²: Штукатурка ЦПС, Грунтовка, ...`, `Devor, m²: ...`,
+`Pol, m²: ...`), oxirida `Plintus, m` va `Otkos, m`. Xona qatorida maydon faqat
+shu xonada bo'lgan sastav ustunida turadi, boshqa ustunlarda `0` bo'ladi. Shu
+sababli turli pardozlar bitta katakka qo'shilib ketmaydi. Oxirida `Jami` qatori
+har bir ustun bo'yicha umumiy yuzani yig'adi.
+
+Ustunlar xonalardagi sastavlar bo'yicha har safar yangidan tuziladi: yangi sastav
+qo'shilsa yoki o'zgarsa, jadval qayta yasaladi. Devor zona bo'lsa (masalan
+sanuzelda 1.5 m plitka), devor maydoni pastki va yuqori qismga balandlik
+nisbatida bo'linadi va har biri o'z sastavi ustuniga yoziladi.
+Jadval xona parametrlaridan o'qiydi, shuning uchun model o'zgarsa qiymatlar o'zi yangilanadi.
+Har bir sastav ustuni uchun xonada `BIM Shift 01`, `BIM Devor 01`, `BIM Pol 01`
+kabi parametrlar yaratiladi (nom o'zgarmaydi, qiymat sastavga mos yoziladi).
 
 Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Потолок`,
 `Стены` va `Пол` kataklariga qo'lda yozasiz. Yozilgan matn `BIM Devor` va

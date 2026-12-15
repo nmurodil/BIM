@@ -31,13 +31,13 @@ namespace ArchHelper.Commands
                 transaction.Start();
 
                 string note;
-                FinishParams.Ensure(doc, out note);
+                FinishParams.Ensure(doc, rows, out note);
                 FinishParams.Write(doc, rows);
 
                 // Eski jadval har qanday holatda o'chiriladi.
                 RemoveLegacy(doc);
 
-                ViewSchedule schedule = Prepare(doc);
+                ViewSchedule schedule = Prepare(doc, rows);
 
                 transaction.Commit();
 
@@ -64,11 +64,12 @@ namespace ArchHelper.Commands
         }
 
         /// <summary>Jadval bormi: ustunlari to'liq bo'lsa o'shani qaytaradi, aks holda yangidan yasaydi.</summary>
-        private static ViewSchedule Prepare(Document doc)
+        private static ViewSchedule Prepare(Document doc, IReadOnlyList<FinishRow> rows)
         {
+            List<(string Header, ElementId Id)> columns = FinishParams.Columns(doc, rows);
             ViewSchedule? existing = Find(doc);
 
-            if (existing is not null && Ready(doc, existing))
+            if (existing is not null && Ready(existing, columns))
             {
                 return existing;
             }
@@ -95,13 +96,19 @@ namespace ArchHelper.Commands
 
             ScheduleField? first = null;
 
-            foreach ((string header, ElementId id) in FinishParams.Columns(doc))
+            foreach ((string header, ElementId id) in columns)
             {
                 try
                 {
                     ScheduleField field = definition.AddField(ScheduleFieldType.Instance, id);
                     field.ColumnHeading = header;
                     first ??= field;
+
+                    // Yuza ustunlari uchun "Jami" satrida yig'indi chiqadi.
+                    if (field.CanTotal())
+                    {
+                        field.DisplayType = ScheduleFieldDisplayType.Totals;
+                    }
                 }
                 catch (Exception)
                 {
@@ -134,11 +141,11 @@ namespace ArchHelper.Commands
             return schedule;
         }
 
-        /// <summary>Jadval qayta yasalishi kerakmi: yo'q yoki ustunlari to'liq emas.</summary>
-        public static bool NeedsRebuild(Document doc)
+        /// <summary>Jadval qayta yasalishi kerakmi: yo'q yoki ustunlari hozirgi sastavlarga mos emas.</summary>
+        public static bool NeedsRebuild(Document doc, IReadOnlyList<FinishRow> rows)
         {
             ViewSchedule? existing = Find(doc);
-            return existing is null || !Ready(doc, existing);
+            return existing is null || !Ready(existing, FinishParams.Columns(doc, rows));
         }
 
         /// <summary>Eski nomdagi jadvalni o'chiradi: ikkita bir xil jadval qolmasin.</summary>
@@ -175,13 +182,26 @@ namespace ArchHelper.Commands
                 .FirstOrDefault(item => item.Name == ScheduleName);
         }
 
-        private static bool Ready(Document doc, ViewSchedule schedule)
+        private static bool Ready(ViewSchedule schedule, IReadOnlyList<(string Header, ElementId Id)> columns)
         {
-            int expected = FinishParams.Columns(doc).Count;
-
             try
             {
-                return expected > 0 && schedule.Definition.GetFieldCount() == expected;
+                ScheduleDefinition definition = schedule.Definition;
+                if (columns.Count == 0 || definition.GetFieldCount() != columns.Count)
+                {
+                    return false;
+                }
+
+                for (int index = 0; index < columns.Count; index++)
+                {
+                    ScheduleField field = definition.GetField(index);
+                    if (field.ParameterId != columns[index].Id || field.ColumnHeading != columns[index].Header)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
             }
             catch (Exception)
             {
