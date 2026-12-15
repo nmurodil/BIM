@@ -17,7 +17,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
 | `List qo'shish` | Oxirgi listdan nusxa olib yangi list yasaydi: faqat nomi va raqami boshqa bo'ladi |
 | `Pardozlash` | Har xona uchun pardozni tanlaydi: chapda xonalar va filtr, o'ngda xona turi shabloni, devor (pastki/yuqori zona), pol va shift. Qatlamlar qalinligi, sarfi va GOST/SP me'yori bilan ko'rinadi |
-| `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
+| `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Pol jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
 `Sheets PDF` — varaq va qizil "PDF" yozuvi. Rasmlar kodda chiziladi
@@ -243,6 +243,27 @@ kabi parametrlar yaratiladi (nom o'zgarmaydi, qiymat sastavga mos yoziladi).
 Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Потолок`,
 `Стены` va `Пол` kataklariga qo'lda yozasiz. Yozilgan matn `BIM Devor` va
 `BIM Pol` parametrlariga saqlanadi va keyingi ochilishda ham ko'rinadi.
+
+## Pol jadvali
+
+`Jadvallar` > `Pol jadvali` har bir xil pol sastavi uchun bitta qator yasaydi.
+Avval oyna ko'rinadi, unda `Jadvalni yaratish` bosilsa Revit jadvali (`Pol jadvali`)
+yasaladi. Bir xil pol sastavli barcha xonalar bitta qatorga yig'iladi.
+
+Ustunlar:
+
+- `Xonalar` — shu sastavdagi xonalar raqamlari: `3, 4, 5, ...`
+- `Satx` — shartli belgi, birinchi harflar: `R` (linoleum), `KGr` (keramogranit),
+  `K` (keramik plitka), `L` (laminat), `P` (parket), `N` (nalivnoy pol).
+- `Chizma` — qatlamlar raqamlari: `1, 2, 3, ...` (rasmdagi strelkalar o'rniga).
+- `Pol sastavi` — ruscha qatlamlar ro'yxati, ustki qatlamdan boshlanadi:
+  `1. Покрытие – ... – 3 мм. 2. ... 6. Существующий пол, состав.`
+- `Maydon, m²` — shu sastavdagi barcha xonalarning jami pol yuzasi.
+
+Oynada `CSV ga saqlash` ham bor. Pol qiymatlari xona parametrlariga yoziladi
+(`BIM Pol xonalar`, `BIM Pol belgi`, `BIM Pol chizma`, `BIM Pol sastav`,
+`BIM Pol maydon`), shuning uchun model o'zgarganda jadval qiymatlari o'zi yangilanadi.
+Pol sastavi bo'lmagan xonalar jadvalga kirmaydi.
 
 ## Eshik va derazalar jadvali
 

@@ -47,6 +47,21 @@ namespace ArchHelper.Commands
         /// <summary>Shift yuzasi (m²).</summary>
         public const string CeilingArea = "BIM Shift yuzasi";
 
+        /// <summary>Pol jadvali: shu pol sastavidagi xonalar raqamlari.</summary>
+        public const string FloorRooms = "BIM Pol xonalar";
+
+        /// <summary>Pol jadvali: polning shartli belgisi (R, KGr...).</summary>
+        public const string FloorSymbol = "BIM Pol belgi";
+
+        /// <summary>Pol jadvali: qatlamlar raqamlari (1, 2, 3).</summary>
+        public const string FloorDrawing = "BIM Pol chizma";
+
+        /// <summary>Pol jadvali: ruscha qatlamlar sastavi.</summary>
+        public const string FloorComposition = "BIM Pol sastav";
+
+        /// <summary>Pol jadvali: shu sastavdagi xonalarning jami yuzasi (m²).</summary>
+        public const string FloorTotalArea = "BIM Pol maydon";
+
         /// <summary>Parametrlar guruhi nomi (umumiy parametr faylida).</summary>
         private const string GroupName = "BIM";
 
@@ -85,6 +100,11 @@ namespace ArchHelper.Commands
             new Item(WallZone, "6f2c1d0a-9b31-4a51-8d11-000000000008", SpecTypeId.Length, false),
             new Item(CeilingKind, "6f2c1d0a-9b31-4a51-8d11-000000000009", SpecTypeId.String.Text, true),
             new Item(CeilingArea, "6f2c1d0a-9b31-4a51-8d11-000000000010", SpecTypeId.Area, false),
+            new Item(FloorRooms, "6f2c1d0a-9b31-4a51-8d11-000000000011", SpecTypeId.String.Text, true),
+            new Item(FloorSymbol, "6f2c1d0a-9b31-4a51-8d11-000000000012", SpecTypeId.String.Text, true),
+            new Item(FloorDrawing, "6f2c1d0a-9b31-4a51-8d11-000000000013", SpecTypeId.String.Text, true),
+            new Item(FloorComposition, "6f2c1d0a-9b31-4a51-8d11-000000000014", SpecTypeId.String.Text, true),
+            new Item(FloorTotalArea, "6f2c1d0a-9b31-4a51-8d11-000000000015", SpecTypeId.Area, false),
         };
 
         /// <summary>Parametrlar xona kategoriyasiga bog'langanmi.</summary>
@@ -259,6 +279,48 @@ namespace ArchHelper.Commands
             }
 
             WriteMatrix(doc, rows);
+            WriteFloorTable(doc, rows);
+        }
+
+        /// <summary>Pol jadvali ustunlari uchun xona qiymatlarini yozadi.
+        /// Bir xil sastavdagi xonalarga bir xil matn yoziladi, jami maydon esa
+        /// faqat guruhning birinchi xonasida turadi (jadvalda yig'indi chiqadi).</summary>
+        private static void WriteFloorTable(Document doc, IReadOnlyList<FinishRow> rows)
+        {
+            List<FloorTableRow> table = FinishFloorTable.Build(rows);
+            Dictionary<string, FloorTableRow> map =
+                new Dictionary<string, FloorTableRow>(StringComparer.CurrentCultureIgnoreCase);
+
+            foreach (FloorTableRow item in table)
+            {
+                map[item.Key] = item;
+            }
+
+            foreach (FinishRow row in rows)
+            {
+                if (doc.GetElement(new ElementId(row.RoomIdValue)) is not Room room)
+                {
+                    continue;
+                }
+
+                if (!map.TryGetValue(FinishMatrix.Key(row.FloorFinish), out FloorTableRow? item))
+                {
+                    SetText(room, FloorRooms, string.Empty);
+                    SetText(room, FloorSymbol, string.Empty);
+                    SetText(room, FloorDrawing, string.Empty);
+                    SetText(room, FloorComposition, string.Empty);
+                    SetNumber(room, FloorTotalArea, 0);
+                    continue;
+                }
+
+                SetText(room, FloorRooms, item.Rooms);
+                SetText(room, FloorSymbol, item.Symbol);
+                SetText(room, FloorDrawing, item.Drawing);
+                SetText(room, FloorComposition, item.Composition);
+
+                double area = row.RoomIdValue == item.TotalRoomId ? item.Area : 0;
+                SetNumber(room, FloorTotalArea, area * FeetPerMeter * FeetPerMeter);
+            }
         }
 
         /// <summary>Har bir pardoz sastavi ustuniga xona maydonini yozadi.

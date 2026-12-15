@@ -159,7 +159,7 @@ namespace ArchHelper
 
             PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")
             {
-                ToolTip = "Jadval yaratish: ichki pardozlash, eshik va derazalar, listlar.",
+                ToolTip = "Jadval yaratish: ichki pardozlash, pol, eshik va derazalar, listlar.",
                 LongDescription = "Ro'yxatdan jadval turini tanlang. Revit jadvali (schedule) " +
                     "Project Browser > Schedules/Quantities ichida \"BIM jadvallari\" nomi bilan yasaladi.\n" +
                     "Listga o'zingiz tortasiz.",
@@ -178,6 +178,20 @@ namespace ArchHelper
                 ToolTip = "Xonalar bo'yicha ichki pardozlash jadvalini ko'rsatadi va Revit jadvalini yaratadi.",
                 LongDescription = "Ustunlar: xona, Shift sastavi, Devor sastavi, Pol sastavi, plintus, otkos. " +
                     "Har bir xil pardoz sastavi alohida ustunda turadi, oxirida Jami yuza.\nOynada \"Jadvalni yaratish\" ni bosing.",
+                Image = RibbonIcons.Finish(16),
+                LargeImage = RibbonIcons.Finish(32),
+            });
+
+            tablesButton.AddPushButton(new PushButtonData(
+                "ArchHelperFloorSchedule",
+                "Pol jadvali",
+                assemblyPath,
+                "ArchHelper.Commands.FloorScheduleCommand")
+            {
+                ToolTip = "Har bir xil pol sastavi uchun qator yasaydi: xonalar, belgi, chizma, sastav, jami maydon.",
+                LongDescription = "Ustunlar: Xonalar, Satx (R, KGr...), Chizma (qatlamlar raqami), Pol sastavi, Maydon, m².\n" +
+                    "Bir xil pol sastavli xonalar bitta qatorga yig'iladi, maydon jami bo'lib chiqadi.\n" +
+                    "Oynada \"Jadvalni yaratish\" ni bosing.",
                 Image = RibbonIcons.Finish(16),
                 LargeImage = RibbonIcons.Finish(32),
             });
