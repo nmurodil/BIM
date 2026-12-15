@@ -23,25 +23,24 @@ namespace ArchHelper.Commands
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
             int count = Math.Max(2, layers);
-            float width = Math.Min(56F, Math.Max(36F, bounds.Width * 0.42F));
+            float width = Math.Clamp(bounds.Width * 0.42F, 34F, 120F);
             float left = bounds.Left + ((bounds.Width - width) / 2F);
             float bottom = bounds.Bottom - 5F;
-            float space = 11F;
-            float sectionHeight = 30F;
 
-            if (bounds.Height < (count * space) + sectionHeight + 12F)
-            {
-                sectionHeight = Math.Max(14F, bounds.Height - (count * space) - 12F);
-            }
+            // Bo'lim (plita + qatlamlar) balandligi: qatlamlar va raqamlar sig'ishi kerak.
+            float sectionHeight = Math.Clamp(bounds.Height * 0.20F, 14F, 54F);
+            float maxSection = Math.Max(12F, bounds.Height - (count * 10F) - 20F);
+            sectionHeight = Math.Min(sectionHeight, maxSection);
 
             float top = bottom - sectionHeight;
             float center = left + (width / 2F);
+            float unit = width / 56F;
 
-            using Pen edge = new Pen(Color.FromArgb(55, 60, 70), 1F);
-            using Pen thin = new Pen(Color.FromArgb(90, 95, 105), 1F);
+            using Pen edge = new Pen(Color.FromArgb(35, 40, 50), Math.Max(1F, 1.1F * unit));
+            using Pen thin = new Pen(Color.FromArgb(80, 85, 95), Math.Max(1F, 1F * unit));
 
-            float baseHeight = Math.Max(6F, sectionHeight * 0.30F);
-            float coverHeight = Math.Max(3F, Math.Min(5F, sectionHeight * 0.14F));
+            float baseHeight = Math.Max(6F, sectionHeight * 0.34F);
+            float coverHeight = Math.Clamp(sectionHeight * 0.16F, 3F, 8F);
             float baseTop = bottom - baseHeight;
             float coverBottom = Math.Min(top + coverHeight, baseTop);
 
@@ -52,12 +51,13 @@ namespace ArchHelper.Commands
                 graphics.FillRectangle(fill, baseRect);
             }
 
-            using (Pen hatch = new Pen(Color.FromArgb(110, 110, 110), 1F))
+            using (Pen hatch = new Pen(Color.FromArgb(110, 110, 110), Math.Max(1F, unit)))
             {
                 Region old = graphics.Clip;
                 graphics.SetClip(baseRect);
 
-                for (float hatchX = baseRect.Left - baseRect.Height; hatchX < baseRect.Right; hatchX += 4F)
+                float gap = Math.Max(4F, 5F * unit);
+                for (float hatchX = baseRect.Left - baseRect.Height; hatchX < baseRect.Right; hatchX += gap)
                 {
                     graphics.DrawLine(hatch, hatchX, baseRect.Bottom, hatchX + baseRect.Height, baseRect.Top);
                 }
@@ -76,12 +76,13 @@ namespace ArchHelper.Commands
 
             using (SolidBrush speck = new SolidBrush(Color.FromArgb(105, 105, 105)))
             {
+                float dotGap = Math.Max(4F, 4.5F * unit);
                 int row = 0;
-                for (float y = middleRect.Top + 3F; y < middleRect.Bottom - 1F; y += 4F, row++)
+                for (float y = middleRect.Top + 3F; y < middleRect.Bottom - 1F; y += dotGap, row++)
                 {
-                    for (float dotX = middleRect.Left + (row % 2 == 0 ? 3F : 5F); dotX < middleRect.Right - 1F; dotX += 4F)
+                    for (float dotX = middleRect.Left + (row % 2 == 0 ? 3F : 5F); dotX < middleRect.Right - 1F; dotX += dotGap)
                     {
-                        graphics.FillRectangle(speck, dotX, y, 1.2F, 1.2F);
+                        graphics.FillRectangle(speck, dotX, y, 1.3F, 1.3F);
                     }
                 }
             }
@@ -98,24 +99,30 @@ namespace ArchHelper.Commands
             graphics.DrawRectangle(edge, coverRect.X, coverRect.Y, coverRect.Width, coverRect.Height);
 
             // Pastki o'rtada uzilish belgisi.
+            float zig = Math.Max(4F, 5F * unit);
             PointF[] zigzag =
             {
-                new PointF(center - 5F, bottom),
-                new PointF(center - 1F, bottom - 3F),
-                new PointF(center + 2F, bottom - 0.5F),
-                new PointF(center + 5F, bottom - 3F),
+                new PointF(center - zig, bottom),
+                new PointF(center - (zig * 0.2F), bottom - (zig * 0.6F)),
+                new PointF(center + (zig * 0.4F), bottom - (zig * 0.1F)),
+                new PointF(center + zig, bottom - (zig * 0.6F)),
             };
             graphics.DrawLines(edge, zigzag);
 
             // Vertikal strelka: raqamlar 1 dan N gacha tepaga qarab.
             float room = top - bounds.Top - 12F;
-            float step = count > 1 ? Math.Clamp(room / (count - 1), 6F, 11F) : 11F;
-            float tickY = top - 7F;
+            float step = count > 1 ? Math.Clamp(room / (count - 1), 8F, 20F) : 12F;
+            float tickY = top - Math.Max(7F, 8F * unit);
             float topTick = tickY - (step * (count - 1));
             float x = center;
 
-            using Font font = new Font("Segoe UI", step >= 9F ? 7.5F : 6.5F, FontStyle.Regular);
-            using SolidBrush ink = new SolidBrush(Color.FromArgb(25, 30, 40));
+            // Raqam shrifti: qadamga mos, juda kichik bo'lib ketmaydi.
+            float fontSize = Math.Clamp(step * 0.62F, 6.5F, 11F);
+            FontStyle style = step >= 11F ? FontStyle.Bold : FontStyle.Regular;
+            float halfTick = Math.Max(6F, Math.Min(12F, width * 0.11F));
+
+            using Font font = new Font("Segoe UI", fontSize, style, GraphicsUnit.Pixel);
+            using SolidBrush ink = new SolidBrush(Color.FromArgb(15, 20, 30));
             using SolidBrush paper = new SolidBrush(Color.White);
             using StringFormat format = new StringFormat
             {
@@ -128,9 +135,11 @@ namespace ArchHelper.Commands
             for (int number = 1; number <= count; number++)
             {
                 float y = tickY - (step * (number - 1));
-                graphics.DrawLine(edge, x - 7F, y, x + 7F, y);
+                graphics.DrawLine(edge, x - halfTick, y, x + halfTick, y);
 
-                RectangleF textRect = new RectangleF(x - 7F, y - step, 14F, step);
+                // Raqam chiziq ustida oq fon bilan turadi.
+                float textWidth = Math.Max(15F, halfTick * 2F);
+                RectangleF textRect = new RectangleF(x - (textWidth / 2F), y - step, textWidth, step);
                 graphics.FillRectangle(paper, textRect);
                 graphics.DrawString(number.ToString(), font, ink, textRect, format);
             }
@@ -145,8 +154,9 @@ namespace ArchHelper.Commands
 
             string path = Path.Combine(folder, "pol-chizma-" + count + ".png");
 
-            int width = 170;
-            int height = 24 + (count * 15);
+            // Katta rasm: jadval varag'ida raqamlar aniq ko'rinadi.
+            int width = 260;
+            int height = 90 + (count * 26);
             const float scale = 2F;
 
             using Bitmap bitmap = new Bitmap((int)(width * scale), (int)(height * scale));
@@ -183,16 +193,34 @@ namespace ArchHelper.Commands
                 ImageType? type = existing.FirstOrDefault(item =>
                     string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
 
-                if (type is null)
+                if (!allowCreate)
                 {
-                    if (!allowCreate)
+                    if (type is not null)
                     {
-                        continue;
+                        result[layer] = type.Id;
                     }
 
-                    string path = FloorSectionDrawing.RenderPng(count);
-                    ImageTypeOptions options = new ImageTypeOptions(path, false, ImageTypeSource.Import);
+                    continue;
+                }
+
+                string path = FloorSectionDrawing.RenderPng(count);
+                ImageTypeOptions options = new ImageTypeOptions(path, false, ImageTypeSource.Import);
+
+                if (type is null)
+                {
                     type = ImageType.Create(doc, options);
+                }
+                else
+                {
+                    // Eski rasm o'rniga yangi (katta) chizmani yuklaymiz.
+                    try
+                    {
+                        type.ReloadFrom(options);
+                    }
+                    catch (Exception)
+                    {
+                        // Rasm yangilanmasa, eskisi qoladi.
+                    }
                 }
 
                 result[layer] = type.Id;
