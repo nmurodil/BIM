@@ -29,6 +29,9 @@ namespace ArchHelper.Commands
         /// <summary>Jami yuzani ushlab turgan xona id raqami.</summary>
         public long TotalRoomId { get; set; }
 
+        /// <summary>Qatlamlar soni (chizmada chizish uchun).</summary>
+        public int LayerCount { get; set; }
+
         internal List<string> RoomNumbers { get; } = new List<string>();
     }
 
@@ -95,6 +98,7 @@ namespace ArchHelper.Commands
                 Key = key,
                 Symbol = Symbol(finish, key),
                 Drawing = string.Join(", ", Enumerable.Range(1, layers)),
+                LayerCount = layers,
                 Composition = Composition(finish, key),
             };
         }

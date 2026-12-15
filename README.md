@@ -255,7 +255,10 @@ Ustunlar:
 - `Xonalar` — shu sastavdagi xonalar raqamlari: `3, 4, 5, ...`
 - `Satx` — shartli belgi, birinchi harflar: `R` (linoleum), `KGr` (keramogranit),
   `K` (keramik plitka), `L` (laminat), `P` (parket), `N` (nalivnoy pol).
-- `Chizma` — qatlamlar raqamlari: `1, 2, 3, ...` (rasmdagi strelkalar o'rniga).
+- `Chizma` — oynada pol qatlamlari qirqimi chiziladi: pastda mavjud pol, tepada
+  pardoz qatlamlari, o'ng yonda raqamli strelka (`1, 2, 3, ...`). Revit jadvalida
+  shu ustunga qatlamlar raqamlari matn bo'lib yoziladi (jadval katagida chizma
+  bo'lmaydi).
 - `Pol sastavi` — ruscha qatlamlar ro'yxati, ustki qatlamdan boshlanadi:
   `1. Покрытие – ... – 3 мм. 2. ... 6. Существующий пол, состав.`
 - `Maydon, m²` — shu sastavdagi barcha xonalarning jami pol yuzasi.

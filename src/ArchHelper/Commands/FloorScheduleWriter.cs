@@ -43,14 +43,51 @@ namespace ArchHelper.Commands
         /// <summary>Xona qiymatlarini yozadi va Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc, IReadOnlyList<FinishRow> rows)
         {
+            // 1. Yangi parametrlarni alohida tranzaksiyada yaratib bog'laymiz.
+            // Bog'langan parametrlar keyingi tranzaksiyada xonalarda ko'rinadi.
+            string note = string.Empty;
+            bool ensured;
+
+            using (Transaction paramsTx = new Transaction(doc, "BIM pol jadvali parametrlari"))
+            {
+                try
+                {
+                    paramsTx.Start();
+                    ensured = FinishParams.Ensure(doc, rows, out note);
+                    paramsTx.Commit();
+                }
+                catch (Exception ex)
+                {
+                    if (paramsTx.HasStarted())
+                    {
+                        paramsTx.RollBack();
+                    }
+
+                    return "Pol jadvali yaratilmadi: " + ex.Message;
+                }
+            }
+
+            if (!ensured && note.Length > 0)
+            {
+                return "Pol jadvali yaratilmadi: " + note;
+            }
+
+            try
+            {
+                doc.Regenerate();
+            }
+            catch (Exception)
+            {
+                // Regenerate o'tmasa ham davom etamiz.
+            }
+
+            // 2. Qiymatlarni yozib, jadvalni yasaymiz.
             using Transaction transaction = new Transaction(doc, "BIM pol jadvali");
 
             try
             {
                 transaction.Start();
 
-                string note;
-                FinishParams.Ensure(doc, rows, out note);
                 FinishParams.Write(doc, rows);
 
                 try
@@ -108,9 +145,18 @@ namespace ArchHelper.Commands
                 .Select(name => room.LookupParameter(name)?.Id ?? ElementId.InvalidElementId)
                 .ToArray();
 
-            if (ids.Any(id => id == ElementId.InvalidElementId))
+            List<string> missing = new List<string>();
+            for (int index = 0; index < Parameters.Length; index++)
             {
-                throw new InvalidOperationException("pol jadvali parametrlari yaratilmadi.");
+                if (ids[index] == ElementId.InvalidElementId)
+                {
+                    missing.Add(Parameters[index]);
+                }
+            }
+
+            if (missing.Count > 0)
+            {
+                throw new InvalidOperationException("parametr topilmadi: " + string.Join(", ", missing));
             }
 
             ViewSchedule? existing = Find(doc);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -18,6 +19,7 @@ namespace ArchHelper.Commands
         private readonly int _roomCount;
 
         private readonly DataGridView _grid = new DataGridView();
+        private int _drawingColumnIndex = -1;
 
         public FloorScheduleForm(List<FloorTableRow> rows, int roomCount)
         {
@@ -102,9 +104,9 @@ namespace ArchHelper.Commands
             symbol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             _grid.Columns.Add(symbol);
 
-            DataGridViewTextBoxColumn drawing = AddColumn("Drawing", "Chizma", 75);
-            drawing.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            _grid.Columns.Add(drawing);
+            DataGridViewTextBoxColumn drawing = AddColumn("Drawing", "Chizma", 150);
+            _drawingColumnIndex = _grid.Columns.Add(drawing);
+            _grid.CellPainting += PaintDrawingCell;
 
             DataGridViewTextBoxColumn composition = AddColumn("Composition", "Pol sastavi", 480);
             composition.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
@@ -205,18 +207,130 @@ namespace ArchHelper.Commands
 
             foreach (FloorTableRow row in _rows)
             {
+                // Chizma ustuni bo'sh qoladi: uning o'rniga qatlamli qirqim chiziladi.
                 int index = _grid.Rows.Add(
                     row.Rooms,
                     row.Symbol,
-                    row.Drawing,
+                    string.Empty,
                     row.Composition,
                     Number(row.Area));
 
                 _grid.Rows[index].Tag = row;
 
-                // Sastav uzun bo'lsa, qator balandligi o'zi kattalashadi.
-                _grid.Rows[index].Height = Math.Max(40, _grid.Rows[index].Height);
+                // Chizma raqamlari sig'ishi uchun qator balandligi qatlam soniga qarab.
+                _grid.Rows[index].Height = Math.Max(62, Math.Max(row.LayerCount, 1) * 13 + 20);
             }
+        }
+
+        /// <summary>"Chizma" ustuniga pol qirqimini chizadi: qatlamlar va strelkalar raqamlari.</summary>
+        private void PaintDrawingCell(object? sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex != _drawingColumnIndex || e.RowIndex < 0 || e.Graphics is null)
+            {
+                return;
+            }
+
+            if (_grid.Rows[e.RowIndex].Tag is not FloorTableRow row)
+            {
+                return;
+            }
+
+            e.PaintBackground(e.CellBounds, true);
+            DrawSection(e.Graphics, e.CellBounds, Math.Max(2, row.LayerCount));
+            e.Handled = true;
+        }
+
+        /// <summary>Pol qatlamlari qirqimi: pastda mavjud pol, tepada pardoz qatlamlari.</summary>
+        private static void DrawSection(Graphics graphics, Rectangle bounds, int layers)
+        {
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+            int left = bounds.Left + 6;
+            int stackWidth = 32;
+            int bottom = bounds.Bottom - 6;
+            int stackHeight = Math.Min(34, Math.Max(16, bounds.Height / 3));
+            int top = bottom - stackHeight;
+
+            // Qatlam balandliklari: pastki qavat (mavjud pol) qalinroq.
+            int count = Math.Max(2, layers);
+            float baseHeight = Math.Max(5F, stackHeight * 0.28F);
+            float finishHeight = (stackHeight - baseHeight) / (count - 1);
+
+            Pen edge = new Pen(Color.FromArgb(70, 75, 85), 1F);
+            Color[] fills =
+            {
+                Color.FromArgb(140, 105, 70),
+                Color.FromArgb(205, 185, 145),
+                Color.FromArgb(180, 198, 220),
+                Color.FromArgb(226, 220, 205),
+                Color.FromArgb(200, 200, 200),
+                Color.FromArgb(214, 214, 214),
+            };
+
+            // Mavjud pol (eng pastki qatlam) - kulrang, shtrix bilan.
+            RectangleF baseRect = new RectangleF(left, bottom - baseHeight, stackWidth, baseHeight);
+
+            using (SolidBrush baseBrush = new SolidBrush(Color.FromArgb(205, 205, 205)))
+            {
+                graphics.FillRectangle(baseBrush, baseRect);
+            }
+
+            using (Pen hatch = new Pen(Color.FromArgb(120, 120, 120), 1F))
+            {
+                Region old = graphics.Clip;
+                graphics.SetClip(baseRect);
+
+                for (float x = baseRect.Left - baseRect.Height; x < baseRect.Right; x += 4F)
+                {
+                    graphics.DrawLine(hatch, x, baseRect.Bottom, x + baseRect.Height, baseRect.Top);
+                }
+
+                graphics.Clip = old;
+            }
+
+            graphics.DrawRectangle(edge, baseRect.X, baseRect.Y, baseRect.Width, baseRect.Height);
+
+            // Pardoz qatlamlari: pastdan tepaga.
+            float y = baseRect.Top;
+            for (int index = 0; index < count - 1; index++)
+            {
+                float height = Math.Max(2F, finishHeight);
+                RectangleF layerRect = new RectangleF(left, y - height, stackWidth, height);
+
+                using (SolidBrush brush = new SolidBrush(fills[index % fills.Length]))
+                {
+                    graphics.FillRectangle(brush, layerRect);
+                }
+
+                graphics.DrawRectangle(edge, layerRect.X, layerRect.Y, layerRect.Width, layerRect.Height);
+                y -= height;
+            }
+
+            int stackTop = (int)Math.Round(y);
+
+            // O'ng tomonda raqamli strelka: 1 - ustki qatlam, oxirgisi - mavjud pol.
+            int leaderX = left + stackWidth + 10;
+            float labelStep = count > 1
+                ? Math.Min(12F, (stackTop - bounds.Top - 10F) / (count - 1))
+                : 12F;
+            float labelY = stackTop - 4F;
+
+            using (Pen leader = new Pen(Color.FromArgb(40, 45, 55), 1F))
+            using (Font font = new Font("Segoe UI", 7.5F, FontStyle.Regular))
+            using (SolidBrush ink = new SolidBrush(Color.FromArgb(30, 35, 45)))
+            {
+                float topLabelY = labelY - (labelStep * (count - 1));
+                graphics.DrawLine(leader, leaderX, topLabelY - 5F, leaderX, stackTop - 4F);
+
+                for (int number = 1; number <= count; number++)
+                {
+                    float cy = labelY - (labelStep * (number - 1));
+                    graphics.DrawLine(leader, leaderX, cy, leaderX + 5F, cy);
+                    graphics.DrawString(number.ToString(), font, ink, leaderX + 7F, cy - 7F);
+                }
+            }
+
+            edge.Dispose();
         }
 
         private void ExportCsv()
