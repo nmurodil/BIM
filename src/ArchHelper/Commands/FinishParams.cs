@@ -59,6 +59,9 @@ namespace ArchHelper.Commands
         /// <summary>Pol jadvali: ruscha qatlamlar sastavi.</summary>
         public const string FloorComposition = "BIM Pol sastav";
 
+        /// <summary>Pol jadvali: pol qirqimi rasmi (Image turi).</summary>
+        public const string FloorDrawingImage = "BIM Pol chizma rasm";
+
         /// <summary>Pol jadvali: shu sastavdagi xonalarning jami yuzasi (m²).</summary>
         public const string FloorTotalArea = "BIM Pol maydon";
 
@@ -147,6 +150,14 @@ namespace ArchHelper.Commands
                 }
             }
 
+            // Chizma rasmi parametri ixtiyoriy: bo'lmasa, jadvalda matnli ustun qoladi.
+            Item imageItem = new Item(
+                FloorDrawingImage,
+                "6f2c1d0a-9b31-4a51-8d11-000000000106",
+                SpecTypeId.Reference.Image,
+                false);
+            items.Add(imageItem);
+
             Room? first = FirstRoom(doc);
             if (first is null)
             {
@@ -229,7 +240,11 @@ namespace ArchHelper.Commands
 
                     if (definition is null)
                     {
-                        failed.Add(item.Name);
+                        if (item != imageItem)
+                        {
+                            failed.Add(item.Name);
+                        }
+
                         continue;
                     }
 
@@ -243,7 +258,10 @@ namespace ArchHelper.Commands
                     if (!doc.ParameterBindings.Insert(definition, binding, GroupTypeId.Data)
                         && !doc.ParameterBindings.ReInsert(definition, binding, GroupTypeId.Data))
                     {
-                        failed.Add(item.Name);
+                        if (item != imageItem)
+                        {
+                            failed.Add(item.Name);
+                        }
                     }
                 }
 
@@ -311,6 +329,17 @@ namespace ArchHelper.Commands
                 map[item.Key] = item;
             }
 
+            // Chizma rasmlari: har bir qatlam soni uchun bitta rasm turi.
+            Dictionary<int, ElementId> images = new Dictionary<int, ElementId>();
+            try
+            {
+                images = FloorDrawingImageTypes.Ensure(doc, table.Select(item => item.LayerCount));
+            }
+            catch (Exception)
+            {
+                // Rasm yasalmadi: rasm parametri bo'sh qoladi.
+            }
+
             foreach (FinishRow row in rows)
             {
                 if (doc.GetElement(new ElementId(row.RoomIdValue)) is not Room room)
@@ -332,6 +361,11 @@ namespace ArchHelper.Commands
                 SetText(room, FloorSymbol, item.Symbol);
                 SetText(room, FloorDrawing, item.Drawing);
                 SetText(room, FloorComposition, item.Composition);
+
+                if (images.TryGetValue(item.LayerCount, out ElementId? imageId))
+                {
+                    SetImage(room, FloorDrawingImage, imageId);
+                }
 
                 double area = row.RoomIdValue == item.TotalRoomId ? item.Area : 0;
                 SetNumber(room, FloorTotalArea, area * FeetPerMeter * FeetPerMeter);
@@ -572,6 +606,29 @@ namespace ArchHelper.Commands
             catch (Exception)
             {
                 // Qiymat yozilmadi.
+            }
+        }
+
+        private static void SetImage(Element element, string name, ElementId value)
+        {
+            try
+            {
+                Parameter? parameter = element.LookupParameter(name);
+                if (parameter is null || parameter.IsReadOnly || parameter.StorageType != StorageType.ElementId)
+                {
+                    return;
+                }
+
+                if (parameter.AsElementId() == value)
+                {
+                    return;
+                }
+
+                parameter.Set(value);
+            }
+            catch (Exception)
+            {
+                // Rasm yozilmadi.
             }
         }
 

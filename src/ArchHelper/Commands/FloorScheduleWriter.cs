@@ -22,15 +22,6 @@ namespace ArchHelper.Commands
             "BIM jadvallari - Pol",
         };
 
-        private static readonly string[] Parameters =
-        {
-            FinishParams.FloorRooms,
-            FinishParams.FloorSymbol,
-            FinishParams.FloorDrawing,
-            FinishParams.FloorComposition,
-            FinishParams.FloorTotalArea,
-        };
-
         private static readonly string[] Headings =
         {
             "Xonalar",
@@ -107,7 +98,8 @@ namespace ArchHelper.Commands
                 int kinds = FinishFloorTable.Build(rows).Count;
                 string text = "Revit jadvali tayyor: \"" + schedule.Name + "\"\n" +
                               kinds + " xil pol sastavi, " + rows.Count + " xona.\n" +
-                              "Project Browser > Schedules/Quantities (Jadvallar) ichida turadi.";
+                              "Project Browser > Schedules/Quantities (Jadvallar) ichida turadi.\n" +
+                              "Chizma rasmi jadval varag'ida (sheet) ko'rinadi.";
 
                 if (note.Length > 0)
                 {
@@ -141,16 +133,30 @@ namespace ArchHelper.Commands
                 throw new InvalidOperationException("xona topilmadi.");
             }
 
-            ElementId[] ids = Parameters
+            // Chizma ustuni: rasm parametri bo'lsa rasm, bo'lmasa qatlam raqamlari matni.
+            string drawingParameter = room.LookupParameter(FinishParams.FloorDrawingImage) is null
+                ? FinishParams.FloorDrawing
+                : FinishParams.FloorDrawingImage;
+
+            string[] parameters =
+            {
+                FinishParams.FloorRooms,
+                FinishParams.FloorSymbol,
+                drawingParameter,
+                FinishParams.FloorComposition,
+                FinishParams.FloorTotalArea,
+            };
+
+            ElementId[] ids = parameters
                 .Select(name => room.LookupParameter(name)?.Id ?? ElementId.InvalidElementId)
                 .ToArray();
 
             List<string> missing = new List<string>();
-            for (int index = 0; index < Parameters.Length; index++)
+            for (int index = 0; index < parameters.Length; index++)
             {
                 if (ids[index] == ElementId.InvalidElementId)
                 {
-                    missing.Add(Parameters[index]);
+                    missing.Add(parameters[index]);
                 }
             }
 
@@ -188,12 +194,25 @@ namespace ArchHelper.Commands
 
             List<ScheduleField> fields = new List<ScheduleField>();
 
-            for (int index = 0; index < Parameters.Length; index++)
+            for (int index = 0; index < parameters.Length; index++)
             {
                 ScheduleField field = definition.AddField(ScheduleFieldType.Instance, ids[index]);
                 field.ColumnHeading = Headings[index];
 
-                if (index == Parameters.Length - 1)
+                if (index == 2 && drawingParameter == FinishParams.FloorDrawingImage)
+                {
+                    try
+                    {
+                        field.SheetColumnWidth = 0.55;
+                        field.GridColumnWidth = 0.55;
+                    }
+                    catch (Exception)
+                    {
+                        // Ustun kengligi sozlanmadi.
+                    }
+                }
+
+                if (index == parameters.Length - 1)
                 {
                     try
                     {
@@ -292,12 +311,12 @@ namespace ArchHelper.Commands
             try
             {
                 ScheduleDefinition definition = schedule.Definition;
-                if (definition.IsItemized || definition.GetFieldCount() != Parameters.Length)
+                if (definition.IsItemized || definition.GetFieldCount() != Headings.Length)
                 {
                     return false;
                 }
 
-                for (int index = 0; index < Parameters.Length; index++)
+                for (int index = 0; index < Headings.Length; index++)
                 {
                     ScheduleField field = definition.GetField(index);
                     if (field.ParameterId != ids[index] || field.ColumnHeading != Headings[index])

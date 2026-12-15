@@ -173,7 +173,8 @@ namespace ArchHelper.Commands
 
             parts.Add("Существующий пол, состав");
 
-            return string.Join(" ", parts.Select((part, index) => (index + 1).ToString() + ". " + part + "."));
+            // Har bir qatlam alohida qatorda turadi: o'qish oson bo'ladi.
+            return string.Join("\r\n", parts.Select((part, index) => (index + 1).ToString() + ". " + part + "."));
         }
     }
 }

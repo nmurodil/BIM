@@ -255,12 +255,15 @@ Ustunlar:
 - `Xonalar` — shu sastavdagi xonalar raqamlari: `3, 4, 5, ...`
 - `Satx` — shartli belgi, birinchi harflar: `R` (linoleum), `KGr` (keramogranit),
   `K` (keramik plitka), `L` (laminat), `P` (parket), `N` (nalivnoy pol).
-- `Chizma` — oynada pol qatlamlari qirqimi chiziladi: pastda mavjud pol, tepada
-  pardoz qatlamlari, o'ng yonda raqamli strelka (`1, 2, 3, ...`). Revit jadvalida
-  shu ustunga qatlamlar raqamlari matn bo'lib yoziladi (jadval katagida chizma
-  bo'lmaydi).
-- `Pol sastavi` — ruscha qatlamlar ro'yxati, ustki qatlamdan boshlanadi:
-  `1. Покрытие – ... – 3 мм. 2. ... 6. Существующий пол, состав.`
+- `Chizma` — pol qatlamlari qirqimi: pastda mavjud pol, tepada pardoz
+  qatlamlari, markazda raqamli strelka (`1, 2, 3, ...`). Oynada chizma chiziladi.
+  Revit jadvalida shu ustunga rasm qo'yiladi (`BIM Pol chizma rasm` parametri):
+  rasm jadvalni varaqqa (sheet) qo'yganda ko'rinadi. Revit jadval ko'rinishining
+  o'zida rasm o'rniga fayl nomi turadi. Rasm parametri bog'lanmasa, ustunga
+  qatlamlar raqamlari matn bo'lib yoziladi.
+- `Pol sastavi` — ruscha qatlamlar ro'yxati, ustki qatlamdan boshlanadi. Har bir
+  qatlam yangi qatorda turadi:
+  `1. Покрытие – ... – 3 мм.` / `2. ...` / ... / `6. Существующий пол, состав.`
 - `Maydon, m²` — shu sastavdagi barcha xonalarning jami pol yuzasi.
 
 Oynada `CSV ga saqlash` ham bor. Pol qiymatlari xona parametrlariga yoziladi
