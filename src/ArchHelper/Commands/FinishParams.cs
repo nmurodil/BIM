@@ -100,11 +100,11 @@ namespace ArchHelper.Commands
             new Item(WallZone, "6f2c1d0a-9b31-4a51-8d11-000000000008", SpecTypeId.Length, false),
             new Item(CeilingKind, "6f2c1d0a-9b31-4a51-8d11-000000000009", SpecTypeId.String.Text, true),
             new Item(CeilingArea, "6f2c1d0a-9b31-4a51-8d11-000000000010", SpecTypeId.Area, false),
-            new Item(FloorRooms, "6f2c1d0a-9b31-4a51-8d11-000000000011", SpecTypeId.String.Text, true),
-            new Item(FloorSymbol, "6f2c1d0a-9b31-4a51-8d11-000000000012", SpecTypeId.String.Text, true),
-            new Item(FloorDrawing, "6f2c1d0a-9b31-4a51-8d11-000000000013", SpecTypeId.String.Text, true),
-            new Item(FloorComposition, "6f2c1d0a-9b31-4a51-8d11-000000000014", SpecTypeId.String.Text, true),
-            new Item(FloorTotalArea, "6f2c1d0a-9b31-4a51-8d11-000000000015", SpecTypeId.Area, false),
+            new Item(FloorRooms, "6f2c1d0a-9b31-4a51-8d11-000000000101", SpecTypeId.String.Text, true),
+            new Item(FloorSymbol, "6f2c1d0a-9b31-4a51-8d11-000000000102", SpecTypeId.String.Text, true),
+            new Item(FloorDrawing, "6f2c1d0a-9b31-4a51-8d11-000000000103", SpecTypeId.String.Text, true),
+            new Item(FloorComposition, "6f2c1d0a-9b31-4a51-8d11-000000000104", SpecTypeId.String.Text, true),
+            new Item(FloorTotalArea, "6f2c1d0a-9b31-4a51-8d11-000000000105", SpecTypeId.Area, false),
         };
 
         /// <summary>Parametrlar xona kategoriyasiga bog'langanmi.</summary>
@@ -220,22 +220,37 @@ namespace ArchHelper.Commands
 
                 categories.Insert(rooms);
 
+                List<string> failed = new List<string>();
+
                 foreach (Item item in items)
                 {
                     Definition? definition = Find(group, item.Name)
                                              ?? CreateDefinition(group, item);
 
-                    if (definition is null || doc.ParameterBindings.Contains(definition))
+                    if (definition is null)
+                    {
+                        failed.Add(item.Name);
+                        continue;
+                    }
+
+                    if (doc.ParameterBindings.Contains(definition))
                     {
                         continue;
                     }
 
                     InstanceBinding binding = app.Create.NewInstanceBinding(categories);
 
-                    if (!doc.ParameterBindings.Insert(definition, binding, GroupTypeId.Data))
+                    if (!doc.ParameterBindings.Insert(definition, binding, GroupTypeId.Data)
+                        && !doc.ParameterBindings.ReInsert(definition, binding, GroupTypeId.Data))
                     {
-                        doc.ParameterBindings.ReInsert(definition, binding, GroupTypeId.Data);
+                        failed.Add(item.Name);
                     }
+                }
+
+                if (failed.Count > 0)
+                {
+                    note = "parametr yaratilmadi: " + string.Join(", ", failed);
+                    return false;
                 }
 
                 return true;
