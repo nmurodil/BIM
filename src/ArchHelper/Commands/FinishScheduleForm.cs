@@ -472,16 +472,17 @@ namespace ArchHelper.Commands
 
             text.AppendLine("Ichki pardozlash ishlari");
 
-            // 1-satr: yuza turi (Shift, Devor, Pol) birlashgan sarlavha kabi.
+            // 1-satr: yuza turi (Shift, Devor, Pol) va Plintus/Otkos guruh sarlavhasi.
             text.Append(JoinCsv(new[] { "№", "Xona" }));
             text.Append(";");
-            text.AppendLine(GroupRow(columns));
+            text.Append(GroupRow(columns));
+            text.AppendLine(";Plintus, m;Otkos, m");
 
             // 2-satr: har bir ustunning pardoz sastavi.
             text.Append(JoinCsv(new[] { string.Empty, string.Empty }));
             text.Append(";");
             text.Append(JoinCsv(columns.Select(column => column.Finish)));
-            text.AppendLine(";Plintus, m;Otkos, m");
+            text.AppendLine(";;");
 
             Dictionary<FinishMatrixColumn, double> totals =
                 columns.ToDictionary(column => column, column => 0d);
@@ -534,7 +535,7 @@ namespace ArchHelper.Commands
                     other.Surface == column.Surface &&
                     columns.IndexOf(other) < columns.IndexOf(column));
 
-                cells.Add(first ? column.Heading.Substring(0, column.Heading.IndexOf(':')) : string.Empty);
+                cells.Add(first ? column.Group : string.Empty);
             }
 
             return JoinCsv(cells);

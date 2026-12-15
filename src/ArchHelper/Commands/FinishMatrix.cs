@@ -16,8 +16,11 @@ namespace ArchHelper.Commands
         /// <summary>Xona parametri nomi, masalan "BIM Pol 01".</summary>
         public string Parameter { get; set; } = string.Empty;
 
-        /// <summary>Jadvaldagi ustun sarlavhasi.</summary>
+        /// <summary>Jadvaldagi ustun sarlavhasi (faqat pardoz sastavi).</summary>
         public string Heading { get; set; } = string.Empty;
+
+        /// <summary>Guruh sarlavhasi: "Shift, m²", "Devor, m²" yoki "Pol, m²".</summary>
+        public string Group { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -104,7 +107,8 @@ namespace ArchHelper.Commands
                     Surface = surface,
                     Finish = finishes[index],
                     Parameter = "BIM " + code + " " + (index + 1).ToString("00"),
-                    Heading = label + ": " + finishes[index],
+                    Heading = finishes[index],
+                    Group = label,
                 });
             }
         }

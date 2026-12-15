@@ -224,8 +224,10 @@ sarlavhasida, oxirida `Jami` qatori.
 - `Bekor qilish` — hech narsa yaratilmaydi, oyna yopiladi.
 
 Jadval ustunlari: `№`, `Xona`, keyin **har bir xil pardoz sastavi uchun alohida
-ustun** (masalan `Shift, m²: Штукатурка ЦПС, Грунтовка, ...`, `Devor, m²: ...`,
-`Pol, m²: ...`), oxirida `Plintus, m` va `Otkos, m`. Xona qatorida maydon faqat
+ustun** (sarlavhada faqat sastav turadi), oxirida `Plintus, m` va `Otkos, m`.
+Bir xil turdagi ustunlar ustida bitta birlashgan guruh sarlavhasi turadi:
+`Shift, m²`, `Devor, m²`, `Pol, m²` (masalan shift pardozining 2 xil sastavi
+bo'lsa, `Shift, m²` sarlavhasi ostida 2 ustun turadi). Xona qatorida maydon faqat
 shu xonada bo'lgan sastav ustunida turadi, boshqa ustunlarda `0` bo'ladi. Shu
 sababli turli pardozlar bitta katakka qo'shilib ketmaydi. Oxirida `Jami` qatori
 har bir ustun bo'yicha umumiy yuzani yig'adi.

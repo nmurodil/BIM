@@ -354,11 +354,12 @@ namespace ArchHelper.Commands
             }
         }
 
-        /// <summary>Jadvalga qo'shiladigan ustunlar: sarlavha va parametr id raqami.
-        /// Tartib: №, Xona, Shift sastavlari, Devor sastavlari, Pol sastavlari, Plintus, Otkos.</summary>
-        public static List<(string Header, ElementId Id)> Columns(Document doc, IReadOnlyList<FinishRow> rows)
+        /// <summary>Jadvalga qo'shiladigan ustunlar: sarlavha, parametr id raqami va guruh sarlavhasi.
+        /// Tartib: №, Xona, Shift sastavlari, Devor sastavlari, Pol sastavlari, Plintus, Otkos.
+        /// Guruh sarlavhasi bo'sh bo'lsa, ustun guruhga kirmaydi.</summary>
+        public static List<(string Header, ElementId Id, string Group)> Columns(Document doc, IReadOnlyList<FinishRow> rows)
         {
-            List<(string Header, ElementId Id)> columns = new List<(string Header, ElementId Id)>();
+            List<(string Header, ElementId Id, string Group)> columns = new List<(string Header, ElementId Id, string Group)>();
             Room? room = FirstRoom(doc);
 
             ElementId Number(BuiltInParameter builtIn, string name)
@@ -377,21 +378,21 @@ namespace ArchHelper.Commands
 
             if (roomNumber != ElementId.InvalidElementId)
             {
-                columns.Add(("№", roomNumber));
+                columns.Add(("№", roomNumber, string.Empty));
             }
 
             if (roomName != ElementId.InvalidElementId)
             {
-                columns.Add(("Xona", roomName));
+                columns.Add(("Xona", roomName, string.Empty));
             }
 
             foreach (FinishMatrixColumn column in FinishMatrix.Columns(rows))
             {
-                columns.Add((column.Heading, Id(room, column.Parameter)));
+                columns.Add((column.Heading, Id(room, column.Parameter), column.Group));
             }
 
-            columns.Add(("Plintus, m", Id(room, Plintus)));
-            columns.Add(("Otkos, m", Id(room, Otkos)));
+            columns.Add(("Plintus, m", Id(room, Plintus), string.Empty));
+            columns.Add(("Otkos, m", Id(room, Otkos), string.Empty));
 
             columns.RemoveAll(column => column.Id == ElementId.InvalidElementId);
             return columns;

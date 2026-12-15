@@ -66,7 +66,7 @@ namespace ArchHelper.Commands
         /// <summary>Jadval bormi: ustunlari to'liq bo'lsa o'shani qaytaradi, aks holda yangidan yasaydi.</summary>
         private static ViewSchedule Prepare(Document doc, IReadOnlyList<FinishRow> rows)
         {
-            List<(string Header, ElementId Id)> columns = FinishParams.Columns(doc, rows);
+            List<(string Header, ElementId Id, string Group)> columns = FinishParams.Columns(doc, rows);
             ViewSchedule? existing = Find(doc);
 
             if (existing is not null && Ready(existing, columns))
@@ -95,8 +95,10 @@ namespace ArchHelper.Commands
             definition.ShowHeaders = true;
 
             ScheduleField? first = null;
+            List<(string Group, int Index)> grouped = new List<(string Group, int Index)>();
+            int fieldIndex = 0;
 
-            foreach ((string header, ElementId id) in columns)
+            foreach ((string header, ElementId id, string group) in columns)
             {
                 try
                 {
@@ -109,6 +111,13 @@ namespace ArchHelper.Commands
                     {
                         field.DisplayType = ScheduleFieldDisplayType.Totals;
                     }
+
+                    if (group.Length > 0)
+                    {
+                        grouped.Add((group, fieldIndex));
+                    }
+
+                    fieldIndex++;
                 }
                 catch (Exception)
                 {
@@ -138,7 +147,51 @@ namespace ArchHelper.Commands
                 // "Jami" satri qo'shilmadi.
             }
 
+            GroupHeaders(doc, schedule, grouped);
             return schedule;
+        }
+
+        /// <summary>Bir xil turdagi ustunlar ustiga guruh sarlavhasini qo'yadi:
+        /// "Shift, m²" bir necha sastav ustuni ustida bitta birlashgan katak bo'lib turadi.</summary>
+        private static void GroupHeaders(Document doc, ViewSchedule schedule, List<(string Group, int Index)> grouped)
+        {
+            try
+            {
+                doc.Regenerate();
+            }
+            catch (Exception)
+            {
+                // Regenerate o'tmasa ham guruhlashga urinamiz.
+            }
+
+            int start = 0;
+            while (start < grouped.Count)
+            {
+                int end = start;
+                while (end + 1 < grouped.Count &&
+                       grouped[end + 1].Group == grouped[start].Group &&
+                       grouped[end + 1].Index == grouped[end].Index + 1)
+                {
+                    end++;
+                }
+
+                int left = grouped[start].Index;
+                int right = grouped[end].Index;
+
+                try
+                {
+                    if (schedule.CanGroupHeaders(0, left, 0, right))
+                    {
+                        schedule.GroupHeaders(0, left, 0, right, grouped[start].Group);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Guruh sarlavhasi qo'yilmadi, ustunlar baribir qoladi.
+                }
+
+                start = end + 1;
+            }
         }
 
         /// <summary>Jadval qayta yasalishi kerakmi: yo'q yoki ustunlari hozirgi sastavlarga mos emas.</summary>
@@ -182,7 +235,7 @@ namespace ArchHelper.Commands
                 .FirstOrDefault(item => item.Name == ScheduleName);
         }
 
-        private static bool Ready(ViewSchedule schedule, IReadOnlyList<(string Header, ElementId Id)> columns)
+        private static bool Ready(ViewSchedule schedule, IReadOnlyList<(string Header, ElementId Id, string Group)> columns)
         {
             try
             {
