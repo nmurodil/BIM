@@ -17,6 +17,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
 | `List qo'shish` | Oxirgi listdan nusxa olib yangi list yasaydi: faqat nomi va raqami boshqa bo'ladi |
 | `Pardozlash` | Har xona uchun pardozni tanlaydi: chapda xonalar va filtr, o'ngda xona turi shabloni, devor (pastki/yuqori zona), pol va shift. Qatlamlar qalinligi, sarfi va GOST/SP me'yori bilan ko'rinadi |
+| `AI Render` | Binoni matnda tasvirlaydi (nimalar bor, qanday ko'rinishi kerak) va bepul AI xizmati o'sha ko'rinishda rasm chizadi. Rasmni JPG yoki PNG bo'lib saqlash mumkin |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Pol jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -249,6 +250,28 @@ kabi parametrlar yaratiladi (nom o'zgarmaydi, qiymat sastavga mos yoziladi).
 Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Потолок`,
 `Стены` va `Пол` kataklariga qo'lda yozasiz. Yozilgan matn `BIM Devor` va
 `BIM Pol` parametrlariga saqlanadi va keyingi ochilishda ham ko'rinadi.
+
+## AI Render
+
+`Arxitektura` > `AI Render` oynasida binoni matnda tasvirlaysiz: qavatlar,
+xonalar, materiallar, mebel, hovli, yorug'lik va uslub. AI shu tavsif bo'yicha
+rasm chizadi.
+
+- `Tavsif` — nimalar bor va qanday ko'rinishi kerakligi.
+- `Tayyor uslub` — ro'yxatdan uslub tanlanadi va `Qo'shish` bilan tavsifga
+  qo'shiladi (masalan "kechki yoritish" yoki "zamonaviy eksteryer").
+- `O'lcham` — rasm nisbati: kvadrat, yotiq, tik yoki keng.
+- `Render qilish` — rasm chiqadi, oynada ko'rinadi.
+- `Saqlash` — rasm JPG yoki PNG fayl bo'lib saqlanadi (Desktop oynasi
+  ochiladi).
+
+Xizmat: [Pollinations](https://pollinations.ai) (`image.pollinations.ai`),
+**bepul va API kalit shart emas**. Kalitsiz rejimda 45 soniyada 1 rasm chiqadi,
+shuning uchun server "Retry after Ns" desa plugin o'zi kutib qayta so'raydi.
+Cheklov yetmasa `API kalit (ixtiyoriy)` maydoniga
+[enter.pollinations.ai](https://enter.pollinations.ai/keys) dan kalit yoziladi;
+kalit `%APPDATA%\Autodesk\BIM\ai-render.json` faylida saqlanadi.
+(kalitsiz rejimda rasmdagi kichik pollinations belgisi qoladi).
 
 ## Pol jadvali
 

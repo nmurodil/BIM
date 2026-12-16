@@ -64,6 +64,12 @@ namespace ArchHelper
             return ToSource(Paint(size, PaintRefresh));
         }
 
+        /// <summary>AI Render: rasm ramkasi, tog'lar va yulduqcha.</summary>
+        public static ImageSource AiRender(int size)
+        {
+            return ToSource(Paint(size, PaintAiRender));
+        }
+
         /// <summary>Qavatlarni sozlash: ustma-ust qavatlar va oraliq o'lchovi.</summary>
         public static ImageSource Levels(int size)
         {
@@ -309,6 +315,68 @@ namespace ArchHelper
                     new PointF(16 * unit, 1 * unit),
                     new PointF(27 * unit, 8 * unit),
                     new PointF(16 * unit, 13 * unit),
+                });
+            }
+        }
+
+        private static void PaintAiRender(Graphics graphics, int size)
+        {
+            float unit = size / 32F;
+            RectangleF body = Round(4 * unit, 8 * unit, 24 * unit, 20 * unit);
+
+            using (SolidBrush sky = new SolidBrush(DColor.FromArgb(205, 226, 245)))
+            using (Pen frame = new Pen(DColor.FromArgb(120, 135, 155), Math.Max(1F, unit)))
+            {
+                graphics.FillRectangle(sky, body);
+                graphics.DrawRectangle(frame, body.X, body.Y, body.Width, body.Height);
+            }
+
+            // Tog'lar va quyosh ramka ichida.
+            GraphicsState state = graphics.Save();
+            graphics.SetClip(body);
+
+            using (SolidBrush sun = new SolidBrush(DColor.FromArgb(248, 190, 80)))
+            {
+                graphics.FillEllipse(sun, Round(19 * unit, 11 * unit, 5 * unit, 5 * unit));
+            }
+
+            using (SolidBrush far = new SolidBrush(DColor.FromArgb(120, 160, 205)))
+            using (SolidBrush near = new SolidBrush(DColor.FromArgb(79, 140, 110)))
+            {
+                graphics.FillPolygon(far, new[]
+                {
+                    new PointF(6 * unit, 28 * unit),
+                    new PointF(15 * unit, 15 * unit),
+                    new PointF(24 * unit, 28 * unit),
+                });
+                graphics.FillPolygon(near, new[]
+                {
+                    new PointF(12 * unit, 28 * unit),
+                    new PointF(21 * unit, 18 * unit),
+                    new PointF(30 * unit, 28 * unit),
+                });
+            }
+
+            graphics.Restore(state);
+
+            using (Pen frame = new Pen(DColor.FromArgb(120, 135, 155), Math.Max(1F, unit)))
+            {
+                graphics.DrawRectangle(frame, body.X, body.Y, body.Width, body.Height);
+            }
+
+            // Yulduqcha: AI belgisi.
+            using (SolidBrush star = new SolidBrush(DColor.FromArgb(240, 173, 78)))
+            {
+                graphics.FillPolygon(star, new[]
+                {
+                    new PointF(25 * unit, 1 * unit),
+                    new PointF(27 * unit, 5.5F * unit),
+                    new PointF(31 * unit, 7 * unit),
+                    new PointF(27 * unit, 8.5F * unit),
+                    new PointF(25 * unit, 13 * unit),
+                    new PointF(23 * unit, 8.5F * unit),
+                    new PointF(19 * unit, 7 * unit),
+                    new PointF(23 * unit, 5.5F * unit),
                 });
             }
         }

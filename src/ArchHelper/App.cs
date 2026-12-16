@@ -157,6 +157,23 @@ namespace ArchHelper
             };
             tables.AddItem(design);
 
+            PushButtonData aiRender = new PushButtonData(
+                "ArchHelperAiRender",
+                "AI Render",
+                assemblyPath,
+                "ArchHelper.Commands.AiRenderCommand")
+            {
+                ToolTip = "Binoni matnda tasvirlaydi va AI o'sha ko'rinishda rasm chizadi. Bepul, API kalit shart emas.",
+                LongDescription = "Tavsifga nimalar borligini va qanday ko'rinishini yozing: qavatlar, materiallar, " +
+                    "mebel, hovli, yoritish, uslub.\n" +
+                    "Tayyor uslub ro'yxatidan tanlab tavsifga qo'shish mumkin.\n" +
+                    "Rasm oynada chiqadi; \"Saqlash\" bilan JPG yoki PNG bo'lib yoziladi.\n" +
+                    "Bepul xizmat: kalitsiz 45 soniyada 1 rasm. API kalit ixtiyoriy.",
+                Image = RibbonIcons.AiRender(16),
+                LargeImage = RibbonIcons.AiRender(32),
+            };
+            tables.AddItem(aiRender);
+
             PulldownButtonData tablesData = new PulldownButtonData("ArchHelperTables", "Jadvallar")
             {
                 ToolTip = "Jadval yaratish: ichki pardozlash, pol, eshik va derazalar, listlar.",
