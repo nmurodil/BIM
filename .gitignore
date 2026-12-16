@@ -5,6 +5,9 @@ publish/
 dist/
 installer/ArchHelper.Setup/bin/
 
+# AI Render kaliti (maxfiy, build vaqtida DLL ichiga qo'shiladi)
+src/ArchHelper/ai-key.txt
+
 # Test harnesses (vaqtinchalik)
 .scratch/
 .test/

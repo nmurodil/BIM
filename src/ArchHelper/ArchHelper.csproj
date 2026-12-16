@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <None Update="ArchHelper.addin" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="ai-key.txt" LogicalName="ai-key.txt" Condition="Exists('ai-key.txt')" />
   </ItemGroup>
 
   <!-- Har safar build bo'lganda DLL va manifest Revit Addins papkasiga ko'chiriladi -->

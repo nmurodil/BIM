@@ -17,7 +17,7 @@ Autodesk Revit uchun arxitektura yordamchi plugini.
 | `Tartiblash` | Listlar raqamini tartib bilan qayta yozadi: "00" (betlik) listdan keyingi listlar tanlangan raqamdan boshlanadi |
 | `List qo'shish` | Oxirgi listdan nusxa olib yangi list yasaydi: faqat nomi va raqami boshqa bo'ladi |
 | `Pardozlash` | Har xona uchun pardozni tanlaydi: chapda xonalar va filtr, o'ngda xona turi shabloni, devor (pastki/yuqori zona), pol va shift. Qatlamlar qalinligi, sarfi va GOST/SP me'yori bilan ko'rinadi |
-| `AI Render` | Binoni matnda tasvirlaydi (nimalar bor, qanday ko'rinishi kerak) va bepul AI xizmati o'sha ko'rinishda rasm chizadi. Rasmni JPG yoki PNG bo'lib saqlash mumkin |
+| `AI Render` | KS_Plugin AI Render kabi oyna: faol ko'rinishni AI orqali render qiladi (Interior / Exterior / Floor Plan) va natijani yangi Drafting View ga qo'yadi |
 | `Jadvallar` | Ro'yxatdan jadval turini tanlaydi: `Ichki pardozlash jadvali`, `Pol jadvali`, `Eshik va derazalar jadvali` yoki `Listlar jadvali`. Tanlangan jadval Revit jadvali (schedule) bo'lib yasaladi |
 
 Har tugmada nomiga mos rasm bor: `Kutubxona` — tokchadagi kitoblar,
@@ -253,25 +253,31 @@ Pardoz materiali (Отделка) modelda berilmagan bo'lsa, uni oynada `Пот�
 
 ## AI Render
 
-`Arxitektura` > `AI Render` oynasida binoni matnda tasvirlaysiz: qavatlar,
-xonalar, materiallar, mebel, hovli, yorug'lik va uslub. AI shu tavsif bo'yicha
-rasm chizadi.
+`Arxitektura` > `AI Render` oynasi KS_Plugin AI Render bilan bir xil ko'rinishda.
+Faol ko'rinish (reja, fasod yoki 3D) AI orqali render qilinadi va natija yangi
+`AI Render - <ko'rinish nomi> (<vaqt>)` drafting view ga rasm bo'lib qo'yiladi.
 
-- `Tavsif` — nimalar bor va qanday ko'rinishi kerakligi.
-- `Tayyor uslub` — ro'yxatdan uslub tanlanadi va `Qo'shish` bilan tavsifga
-  qo'shiladi (masalan "kechki yoritish" yoki "zamonaviy eksteryer").
-- `O'lcham` — rasm nisbati: kvadrat, yotiq, tik yoki keng.
-- `Render qilish` — rasm chiqadi, oynada ko'rinadi.
-- `Saqlash` — rasm JPG yoki PNG fayl bo'lib saqlanadi (Desktop oynasi
-  ochiladi).
+Oynada:
 
-Xizmat: [Pollinations](https://pollinations.ai) (`image.pollinations.ai`),
-**bepul va API kalit shart emas**. Kalitsiz rejimda 45 soniyada 1 rasm chiqadi,
-shuning uchun server "Retry after Ns" desa plugin o'zi kutib qayta so'raydi.
-Cheklov yetmasa `API kalit (ixtiyoriy)` maydoniga
-[enter.pollinations.ai](https://enter.pollinations.ai/keys) dan kalit yoziladi;
-kalit `%APPDATA%\Autodesk\BIM\ai-render.json` faylida saqlanadi.
-(kalitsiz rejimda rasmdagi kichik pollinations belgisi qoladi).
+- `Prompt` — istalgan tilda uslub, material, rang va tafsilotlar tavsifi.
+- `AI Engine` — `Fast` yoki `Ultra`.
+- `Render Style` — `photoreal`, `cgi_render`, `freehand_sketch`, `clay_model`,
+  `illustration`, `watercolor`, `cad`, `raw`.
+- `Geometry Mode` — `precise` yoki `creative`.
+- `Interior` — xona turi, interyer uslubi (izohi bilan), yoritish, kayfiyat,
+  mebel bilan to'ldirish darajasi.
+- `Exterior` — kamera burchagi, joy turi, kun vaqti, ob-havo.
+- `Floor Plan` — reja rejimi, chizma uslubi, rang rejimi, 3D ko'rinish turi,
+  devor uslubi.
+- Pastdagi katta tugma joriy bo'limga qarab `Render INTERIOR`,
+  `Render EXTERIOR / FACADE` yoki `Render FLOOR PLAN` bo'ladi.
+
+Render bosilganda faol ko'rinish PNG qilib olinadi va rasm tavsifi bilan birga
+Google Gemini kalitiga yuboriladi. Kalit build vaqtida plugin ichiga qo'shiladi
+(maxfiy `src/ArchHelper/ai-key.txt` faylidan, u git ga tushmaydi). Kalitda rasm
+limiti bo'lmasa (Gemini bepul rejimida rasm chiqmaydi), plugin o'zi bepul
+Pollinations xizmatidan rasm so'raydi. Prompt o'zbek yoki rus tilida bo'lsa,
+Gemini matn modeli uni ingliz tiliga o'giradi.
 
 ## Pol jadvali
 

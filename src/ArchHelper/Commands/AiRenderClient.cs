@@ -1,9 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -19,20 +19,39 @@ namespace ArchHelper.Commands
 
         public string? Error { get; set; }
 
+        /// <summary>Rasmni qaysi xizmat chizgani: Gemini yoki Pollinations.</summary>
+        public string? Engine { get; set; }
+
+        /// <summary>Asosiy xizmat ishlamaganda uning sababi.</summary>
+        public string? Note { get; set; }
+
         public bool Ok => Bytes is not null && Bytes.Length > 0;
     }
 
     /// <summary>
-    /// Bepul AI rasm xizmati: Pollinations (kalitsiz ishlaydi).
-    /// Matn (prompt) dan rasm yasaydi. Kalitsiz rejimda 45 soniyada 1 rasm chiqadi,
-    /// shuning uchun server "Retry after Ns" desa, kutib qayta so'raydi.
+    /// AI Render klienti.
+    /// 1) Google Gemini kaliti bilan rasm yasashga urinadi (foal ko'rinish rasmi bilan).
+    /// 2) Gemini rasm chiqarmasa (bepul rejimda rasm limiti 0), bepul Pollinations
+    ///    xizmatidan matn bo'yicha rasm so'raydi.
     /// </summary>
     public static class AiRenderClient
     {
+        // Google AI Studio kaliti: build vaqtida ai-key.txt resursidan olinadi
+        // (git ga tushmaydi), zaxira: %APPDATA%\Autodesk\BIM\ai-render.json yoki BIM_GEMINI_KEY.
+        private static string? _geminiKey;
+
+        private static string GeminiKey => _geminiKey ??= LoadGeminiKey();
+
+        private const string GeminiImageModel = "gemini-3.1-flash-image";
+
+        private const string GeminiTextModel = "gemini-3.5-flash-lite";
+
+        private const string GeminiBase = "https://generativelanguage.googleapis.com/v1beta/models/";
+
         private static readonly HttpClient Http = CreateClient();
 
         private static readonly Regex RetryPattern =
-            new Regex(@"Retry after\s+(\d+)\s*s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            new Regex(@"(?:Retry after|retry in)\s+(\d+)\s*s?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static HttpClient CreateClient()
         {
@@ -41,39 +60,325 @@ namespace ArchHelper.Commands
             return client;
         }
 
-        /// <summary>Matndan rasm yasaydi. Rasm baytlari JPEG yoki PNG bo'ladi.</summary>
-        public static async Task<AiRenderResult> RenderAsync(string prompt, int width, int height, int seed,
-            string? key, CancellationToken cancel)
+        /// <summary>Render qiladi: avval Gemini, keyin bepul xizmat.</summary>
+        public static async Task<AiRenderResult> RenderAsync(string prompt, byte[]? viewPng, CancellationToken cancel)
         {
             string text = (prompt ?? string.Empty).Trim();
             if (text.Length == 0)
             {
-                return new AiRenderResult { Error = "Tavsif bo'sh. Binoni nimalardan iboratligini yozing." };
+                return new AiRenderResult { Error = "Prompt is empty." };
             }
 
-            string apiKey = (key ?? string.Empty).Trim();
-
-            string address = "https://image.pollinations.ai/prompt/" + Uri.EscapeDataString(text) +
-                "?width=" + width.ToString(CultureInfo.InvariantCulture) +
-                "&height=" + height.ToString(CultureInfo.InvariantCulture) +
-                "&seed=" + seed.ToString(CultureInfo.InvariantCulture) +
-                "&nologo=true";
-
-            if (apiKey.Length > 0)
+            AiRenderResult gemini = await TryGeminiImageAsync(text, viewPng, cancel).ConfigureAwait(false);
+            if (gemini.Ok)
             {
-                address += "&key=" + Uri.EscapeDataString(apiKey);
+                return gemini;
             }
 
-            for (int attempt = 0; attempt < 4; attempt++)
+            AiRenderResult free = await PollinationsAsync(text, cancel).ConfigureAwait(false);
+            if (free.Ok)
+            {
+                free.Note = gemini.Error;
+                return free;
+            }
+
+            return new AiRenderResult
+            {
+                Error = "Gemini: " + gemini.Error + "\r\nFree service: " + free.Error,
+            };
+        }
+
+        /// <summary>
+        /// Foydalanuvchi yozgan matn (o'zbek, rus va hokazo) ingliz tiliga o'giriladi.
+        /// Gemini matn modeli ishlatiladi; xato bo'lsa matn o'z holida qaytadi.
+        /// </summary>
+        public static async Task<string> TranslateToEnglishAsync(string text, CancellationToken cancel)
+        {
+            string trimmed = (text ?? string.Empty).Trim();
+            if (trimmed.Length == 0 || IsAscii(trimmed))
+            {
+                return trimmed;
+            }
+
+            using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            timeout.CancelAfter(TimeSpan.FromSeconds(25));
+
+            try
+            {
+                string request = "Translate this architectural render description to English. " +
+                    "Return only the English text, without quotes or comments.\n\n" + trimmed;
+
+                var payload = new
+                {
+                    contents = new object[]
+                    {
+                        new
+                        {
+                            role = "user",
+                            parts = new object[] { new { text = request } },
+                        },
+                    },
+                };
+
+                string json = JsonSerializer.Serialize(payload);
+                using HttpRequestMessage message = new HttpRequestMessage(
+                    HttpMethod.Post, GeminiBase + GeminiTextModel + ":generateContent");
+                if (GeminiKey.Length == 0)
+                {
+                    return trimmed;
+                }
+
+                message.Headers.TryAddWithoutValidation("x-goog-api-key", GeminiKey);
+                message.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                using HttpResponseMessage response = await Http
+                    .SendAsync(message, HttpCompletionOption.ResponseContentRead, timeout.Token)
+                    .ConfigureAwait(false);
+                byte[] body = await response.Content.ReadAsByteArrayAsync(timeout.Token).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return trimmed;
+                }
+
+                string translated = ReadGeminiText(body).Trim();
+                return translated.Length > 0 ? translated : trimmed;
+            }
+            catch (OperationCanceledException)
+            {
+                if (cancel.IsCancellationRequested)
+                {
+                    throw;
+                }
+
+                return trimmed;
+            }
+            catch (Exception)
+            {
+                return trimmed;
+            }
+        }
+
+        // ------------------------------------------------------------------ Gemini
+
+        private static async Task<AiRenderResult> TryGeminiImageAsync(string prompt, byte[]? viewPng,
+            CancellationToken cancel)
+        {
+            try
+            {
+                List<object> parts = new List<object>();
+                if (viewPng is not null && viewPng.Length > 0)
+                {
+                    parts.Add(new
+                    {
+                        text = "Using the attached Revit view as the exact reference for geometry, camera angle, " +
+                               "composition and layout, create: " + prompt,
+                    });
+                    parts.Add(new
+                    {
+                        inlineData = new
+                        {
+                            mimeType = "image/png",
+                            data = Convert.ToBase64String(viewPng),
+                        },
+                    });
+                }
+                else
+                {
+                    parts.Add(new { text = prompt });
+                }
+
+                var payload = new
+                {
+                    contents = new object[]
+                    {
+                        new { role = "user", parts },
+                    },
+                    generationConfig = new
+                    {
+                        responseModalities = new[] { "IMAGE" },
+                    },
+                };
+
+                if (GeminiKey.Length == 0)
+                {
+                    return new AiRenderResult { Error = "Gemini API key is not set." };
+                }
+
+                string json = JsonSerializer.Serialize(payload);
+                using HttpRequestMessage request = new HttpRequestMessage(
+                    HttpMethod.Post, GeminiBase + GeminiImageModel + ":generateContent");
+                request.Headers.TryAddWithoutValidation("x-goog-api-key", GeminiKey);
+                request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                using HttpResponseMessage response = await Http
+                    .SendAsync(request, HttpCompletionOption.ResponseContentRead, cancel)
+                    .ConfigureAwait(false);
+                byte[] body = await response.Content.ReadAsByteArrayAsync(cancel).ConfigureAwait(false);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    byte[]? image = ExtractGeminiImage(body);
+                    if (image is not null && image.Length > 100)
+                    {
+                        return new AiRenderResult { Bytes = image, Engine = "Gemini" };
+                    }
+
+                    string said = ReadGeminiText(body);
+                    return new AiRenderResult
+                    {
+                        Error = "Gemini did not return an image." +
+                                (said.Length > 0 ? " " + Shorten(said, 160) : string.Empty),
+                    };
+                }
+
+                string detail = ReadError(body);
+                if (response.StatusCode == (HttpStatusCode)429 &&
+                    detail.Contains("limit: 0", StringComparison.Ordinal))
+                {
+                    return new AiRenderResult
+                    {
+                        Error = "The Gemini key is on the free tier: image generation needs billing.",
+                    };
+                }
+
+                return new AiRenderResult
+                {
+                    Error = "HTTP " + ((int)response.StatusCode) +
+                            (detail.Length > 0 ? " " + Shorten(detail, 200) : string.Empty),
+                };
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                return new AiRenderResult { Error = ex.Message };
+            }
+        }
+
+        private static byte[]? ExtractGeminiImage(byte[] body)
+        {
+            try
+            {
+                using JsonDocument json = JsonDocument.Parse(body);
+                if (!json.RootElement.TryGetProperty("candidates", out JsonElement candidates) ||
+                    candidates.ValueKind != JsonValueKind.Array)
+                {
+                    return null;
+                }
+
+                foreach (JsonElement candidate in candidates.EnumerateArray())
+                {
+                    if (!candidate.TryGetProperty("content", out JsonElement content) ||
+                        !content.TryGetProperty("parts", out JsonElement parts) ||
+                        parts.ValueKind != JsonValueKind.Array)
+                    {
+                        continue;
+                    }
+
+                    foreach (JsonElement part in parts.EnumerateArray())
+                    {
+                        JsonElement inline;
+                        if (!part.TryGetProperty("inlineData", out inline) &&
+                            !part.TryGetProperty("inline_data", out inline))
+                        {
+                            continue;
+                        }
+
+                        if (inline.ValueKind == JsonValueKind.Object &&
+                            inline.TryGetProperty("data", out JsonElement data) &&
+                            data.ValueKind == JsonValueKind.String)
+                        {
+                            string? text = data.GetString();
+                            if (!string.IsNullOrEmpty(text))
+                            {
+                                try
+                                {
+                                    return Convert.FromBase64String(text);
+                                }
+                                catch (FormatException)
+                                {
+                                    // Keyingi qismga o'tamiz.
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // Buzilgan javob.
+            }
+
+            return null;
+        }
+
+        private static string ReadGeminiText(byte[] body)
+        {
+            StringBuilder text = new StringBuilder();
+
+            try
+            {
+                using JsonDocument json = JsonDocument.Parse(body);
+                if (!json.RootElement.TryGetProperty("candidates", out JsonElement candidates) ||
+                    candidates.ValueKind != JsonValueKind.Array)
+                {
+                    return string.Empty;
+                }
+
+                foreach (JsonElement candidate in candidates.EnumerateArray())
+                {
+                    if (!candidate.TryGetProperty("content", out JsonElement content) ||
+                        !content.TryGetProperty("parts", out JsonElement parts) ||
+                        parts.ValueKind != JsonValueKind.Array)
+                    {
+                        continue;
+                    }
+
+                    foreach (JsonElement part in parts.EnumerateArray())
+                    {
+                        if (part.TryGetProperty("text", out JsonElement value) &&
+                            value.ValueKind == JsonValueKind.String)
+                        {
+                            string? piece = value.GetString();
+                            if (!string.IsNullOrEmpty(piece))
+                            {
+                                if (text.Length > 0)
+                                {
+                                    text.Append(' ');
+                                }
+
+                                text.Append(piece.Trim());
+                            }
+                        }
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                return string.Empty;
+            }
+
+            return text.ToString();
+        }
+
+        // ------------------------------------------------------------------ Pollinations
+
+        /// <summary>Bepul xizmat: matndan rasm. Kalitsiz rejimda cheklov bo'lsa kutib qayta so'raydi.</summary>
+        private static async Task<AiRenderResult> PollinationsAsync(string prompt, CancellationToken cancel)
+        {
+            string shortPrompt = prompt.Length > 1200 ? prompt.Substring(0, 1200) : prompt;
+            int seed = Math.Abs(Environment.TickCount % 1000000);
+
+            string address = "https://image.pollinations.ai/prompt/" + Uri.EscapeDataString(shortPrompt) +
+                "?width=1280&height=720&seed=" + seed.ToString(CultureInfo.InvariantCulture) + "&nologo=true";
+
+            for (int attempt = 0; attempt < 5; attempt++)
             {
                 cancel.ThrowIfCancellationRequested();
 
                 using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, address);
-                if (apiKey.Length > 0)
-                {
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-                }
-
                 using HttpResponseMessage response = await Http
                     .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel)
                     .ConfigureAwait(false);
@@ -84,46 +389,99 @@ namespace ArchHelper.Commands
                 if (response.IsSuccessStatusCode && type is not null &&
                     type.StartsWith("image/", StringComparison.OrdinalIgnoreCase) && body.Length > 100)
                 {
-                    return new AiRenderResult { Bytes = body };
+                    return new AiRenderResult { Bytes = body, Engine = "Pollinations" };
                 }
 
                 string detail = ReadError(body);
                 int wait = RetrySeconds(detail);
 
-                bool busy = response.StatusCode == HttpStatusCode.PaymentRequired ||
-                            response.StatusCode == HttpStatusCode.TooManyRequests ||
-                            response.StatusCode == HttpStatusCode.ServiceUnavailable;
-
-                if (busy)
+                if (attempt == 4)
                 {
-                    if (attempt == 3)
+                    return new AiRenderResult
                     {
-                        return new AiRenderResult
-                        {
-                            Error = "Server band. " + (wait > 0
-                                ? "Taxminan " + wait + " soniyadan keyin qayta urinib ko'ring."
-                                : "Biroz kutib qayta urinib ko'ring."),
-                        };
-                    }
-
-                    if (wait <= 0)
-                    {
-                        wait = 15 + (attempt * 10);
-                    }
-
-                    // Juda uzoq kutish foydalanuvchini kuttirib qo'yadi.
-                    wait = Math.Min(wait, 75);
-                    await Task.Delay(TimeSpan.FromSeconds(wait), cancel).ConfigureAwait(false);
-                    continue;
+                        Error = detail.Length > 0
+                            ? Shorten(detail, 200)
+                            : "HTTP " + ((int)response.StatusCode),
+                    };
                 }
 
-                return new AiRenderResult
+                if (wait <= 0)
                 {
-                    Error = detail.Length > 0 ? detail : "Xato: HTTP " + ((int)response.StatusCode),
-                };
+                    wait = 10 + (attempt * 10);
+                }
+
+                wait = Math.Min(wait, 60);
+                await Task.Delay(TimeSpan.FromSeconds(wait), cancel).ConfigureAwait(false);
             }
 
-            return new AiRenderResult { Error = "Rasm chiqmadi. Keyinroq qayta urinib ko'ring." };
+            return new AiRenderResult { Error = "No image received." };
+        }
+
+        // ------------------------------------------------------------------ yordamchi
+
+        private static string LoadGeminiKey()
+        {
+            try
+            {
+                using Stream? stream = typeof(AiRenderClient).Assembly.GetManifestResourceStream("ai-key.txt");
+                if (stream is not null)
+                {
+                    using StreamReader reader = new StreamReader(stream);
+                    string key = reader.ReadToEnd().Trim();
+                    if (key.Length > 0)
+                    {
+                        return key;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Resurs o'qilmadi: keyingi manbaga o'tamiz.
+            }
+
+            try
+            {
+                string path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "Autodesk", "BIM", "ai-render.json");
+                if (File.Exists(path))
+                {
+                    using JsonDocument json = JsonDocument.Parse(File.ReadAllText(path));
+                    if (json.RootElement.TryGetProperty("key", out JsonElement key))
+                    {
+                        string value = (key.GetString() ?? string.Empty).Trim();
+                        if (value.Length > 0)
+                        {
+                            return value;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Buzilgan fayl.
+            }
+
+            return (Environment.GetEnvironmentVariable("BIM_GEMINI_KEY") ?? string.Empty).Trim();
+        }
+
+        private static bool IsAscii(string text)
+        {
+            foreach (char c in text)
+            {
+                if (c > 127)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static string Shorten(string text, int max)
+        {
+            string clean = (text ?? string.Empty).Replace("\r", " ").Replace("\n", " ").Trim();
+            return clean.Length > max ? clean.Substring(0, max) + "..." : clean;
         }
 
         /// <summary>Server xato javobidan odam o'qiydigan matnni oladi.</summary>
@@ -176,53 +534,6 @@ namespace ArchHelper.Commands
             }
 
             return 0;
-        }
-    }
-
-    /// <summary>AI Render sozlamalari (ixtiyoriy API kalit) JSON faylda saqlanadi.</summary>
-    public static class AiRenderSettings
-    {
-        private static readonly string FolderPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Autodesk", "BIM");
-
-        private static readonly string FilePath = Path.Combine(FolderPath, "ai-render.json");
-
-        public static string LoadKey()
-        {
-            try
-            {
-                if (!File.Exists(FilePath))
-                {
-                    return string.Empty;
-                }
-
-                using JsonDocument json = JsonDocument.Parse(File.ReadAllText(FilePath));
-                if (json.RootElement.TryGetProperty("key", out JsonElement key))
-                {
-                    return key.GetString() ?? string.Empty;
-                }
-            }
-            catch (Exception)
-            {
-                // Buzilgan fayl: kalit yo'q deb hisoblaymiz.
-            }
-
-            return string.Empty;
-        }
-
-        public static void SaveKey(string key)
-        {
-            try
-            {
-                Directory.CreateDirectory(FolderPath);
-                string text = JsonSerializer.Serialize(new { key = (key ?? string.Empty).Trim() },
-                    new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(FilePath, text);
-            }
-            catch (Exception)
-            {
-                // Saqlanmasa ham render ishlayveradi.
-            }
         }
     }
 }
