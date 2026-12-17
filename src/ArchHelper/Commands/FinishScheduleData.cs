@@ -101,6 +101,9 @@ namespace ArchHelper.Commands
                 List<string> doorMarks = new List<string>();
                 List<string> windowMarks = new List<string>();
 
+                // Har bir teshik xonada faqat bir marta hisoblanadi.
+                HashSet<ElementId> seenOpenings = new HashSet<ElementId>();
+
                 foreach (ElementId wallId in shape.Walls)
                 {
                     if (!openings.TryGetValue(wallId, out List<OpeningInfo>? list))
@@ -110,6 +113,11 @@ namespace ArchHelper.Commands
 
                     foreach (OpeningInfo opening in list)
                     {
+                        if (!seenOpenings.Add(opening.Id))
+                        {
+                            continue;
+                        }
+
                         holes += opening.Area;
                         AddWallOpening(opening, baseZ, heightMeters, wallOpenings);
                         otkos += (2 * opening.Height) + opening.Width;
