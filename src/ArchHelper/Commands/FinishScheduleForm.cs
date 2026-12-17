@@ -9,6 +9,16 @@ using System.Windows.Forms;
 
 namespace ArchHelper.Commands
 {
+    /// <summary>Devor teshigi (eshik/deraza): poldan pastki va yuqori chegarasi, m.</summary>
+    public class WallOpeningRect
+    {
+        public double Width { get; set; }
+
+        public double Bottom { get; set; }
+
+        public double Top { get; set; }
+    }
+
     /// <summary>Bitta xona satri.</summary>
     public class FinishRow
     {
@@ -44,6 +54,12 @@ namespace ArchHelper.Commands
 
         /// <summary>Devor maydoni, m².</summary>
         public double WallArea { get; set; }
+
+        /// <summary>Devor perimetri, m.</summary>
+        public double WallPerimeter { get; set; }
+
+        /// <summary>Xona devorlaridagi teshiklar chegaralari.</summary>
+        public List<WallOpeningRect> WallOpenings { get; set; } = new List<WallOpeningRect>();
 
         /// <summary>Pol maydoni, m²: xona yuzasi + eshik osti yuzasi.</summary>
         public double FloorArea { get; set; }

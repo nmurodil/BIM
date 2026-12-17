@@ -92,6 +92,10 @@ namespace ArchHelper.Commands
                 double plintus = perimeter;
                 double otkos = 0;
                 double threshold = 0;
+                double heightMeters = height * 0.3048;
+                double perimeterMeters = perimeter * 0.3048;
+                double baseZ = room.Level?.Elevation ?? 0;
+                List<WallOpeningRect> wallOpenings = new List<WallOpeningRect>();
 
                 // Markalarni foydalanuvchi o'zi qo'yadi; plugin ularni o'qiydi.
                 List<string> doorMarks = new List<string>();
@@ -107,6 +111,7 @@ namespace ArchHelper.Commands
                     foreach (OpeningInfo opening in list)
                     {
                         holes += opening.Area;
+                        AddWallOpening(opening, baseZ, heightMeters, wallOpenings);
                         otkos += (2 * opening.Height) + opening.Width;
 
                         if (!string.IsNullOrEmpty(opening.Mark))
@@ -135,18 +140,31 @@ namespace ArchHelper.Commands
                 double ceilingArea = room.Area * SquareFeetToSquareMeters;
                 double floorArea = ceilingArea + (threshold * SquareFeetToSquareMeters);
 
-                // Devor zona bo'lsa: pastki va yuqori qism maydoni balandlik nisbatida bo'linadi.
+                // Devor ikki zona bo'lsa: har bir teshik qaysi balandlikda turishiga qarab
+                // pastki (masalan, plitka) va yuqori (masalan, emulsiya) yuzadan ayiriladi.
                 string wallUpper = ReadFinish(room, UpperNames);
                 double zone = ReadMeters(room, ZoneName);
                 double wallLowerArea = wallArea;
                 double wallUpperArea = 0;
-                double heightMeters = height * 0.3048;
 
                 if (wallUpper.Length > 0 && zone > 0.01 && heightMeters > 0.01)
                 {
                     double lowerHeight = Math.Min(zone, heightMeters);
-                    wallLowerArea = wallArea * lowerHeight / heightMeters;
-                    wallUpperArea = wallArea - wallLowerArea;
+                    double lowerGross = perimeterMeters * lowerHeight;
+                    double upperGross = perimeterMeters * Math.Max(0, heightMeters - lowerHeight);
+                    double lowerHoles = 0;
+                    double upperHoles = 0;
+
+                    foreach (WallOpeningRect opening in wallOpenings)
+                    {
+                        double lowerPart = opening.Width * Math.Max(0, Math.Min(opening.Top, lowerHeight) - opening.Bottom);
+                        lowerHoles += lowerPart;
+                        upperHoles += opening.Width * (opening.Top - opening.Bottom) - lowerPart;
+                    }
+
+                    wallLowerArea = Math.Max(0, lowerGross - lowerHoles);
+                    wallUpperArea = Math.Max(0, upperGross - upperHoles);
+                    wallArea = wallLowerArea + wallUpperArea;
                 }
 
                 rows.Add(new FinishRow
@@ -164,6 +182,8 @@ namespace ArchHelper.Commands
                     WallUpperArea = wallUpperArea,
                     CeilingArea = ceilingArea,
                     WallArea = wallArea,
+                    WallPerimeter = perimeterMeters,
+                    WallOpenings = wallOpenings,
                     FloorArea = floorArea,
                     ThresholdArea = threshold * SquareFeetToSquareMeters,
                     Height = height * 0.3048,
@@ -492,9 +512,59 @@ namespace ArchHelper.Commands
             return ElementId.InvalidElementId;
         }
 
+        /// <summary>Teshikning poldan pastki va yuqori chegarasini (m) topib, xona ro'yxatiga qo'shadi.</summary>
+        private static void AddWallOpening(OpeningInfo opening, double baseZ, double heightMeters, List<WallOpeningRect> list)
+        {
+            double width = opening.Width * 0.3048;
+            if (width <= 0.001)
+            {
+                return;
+            }
+
+            double bottom;
+            double top;
+            if (opening.HasLevels)
+            {
+                bottom = (opening.BottomZ - baseZ) * 0.3048;
+                top = (opening.TopZ - baseZ) * 0.3048;
+            }
+            else
+            {
+                // Balandlik olinmasa: eshik poldan boshlanadi, deraza devor o'rtasida deb olinadi.
+                bottom = opening.IsDoor ? 0 : (heightMeters - opening.Height * 0.3048) / 2;
+                top = bottom + opening.Height * 0.3048;
+            }
+
+            double low = Math.Max(0, Math.Min(bottom, heightMeters));
+            double high = Math.Max(low, Math.Min(top, heightMeters));
+            if (high - low <= 0.001)
+            {
+                return;
+            }
+
+            list.Add(new WallOpeningRect { Width = width, Bottom = low, Top = high });
+        }
+
         private static OpeningInfo OpeningSize(Document doc, Element element, bool isDoor)
         {
             Element? type = doc.GetElement(element.GetTypeId());
+            OpeningInfo info = new OpeningInfo { IsDoor = isDoor };
+
+            BoundingBoxXYZ? box = null;
+            try
+            {
+                box = element.get_BoundingBox(null);
+                if (box is not null && box.Max.Z - box.Min.Z > 0.01)
+                {
+                    info.BottomZ = box.Min.Z;
+                    info.TopZ = box.Max.Z;
+                    info.HasLevels = true;
+                }
+            }
+            catch (Exception)
+            {
+                // Balandlik olinmadi.
+            }
 
             double width = Length(element, type, "Width", "Ширина", new[]
             {
@@ -512,18 +582,20 @@ namespace ArchHelper.Commands
 
             if (width > 0 && height > 0)
             {
-                return new OpeningInfo { Width = width, Height = height, IsDoor = isDoor };
+                info.Width = width;
+                info.Height = height;
+                return info;
             }
 
             try
             {
-                BoundingBoxXYZ? box = element.get_BoundingBox(null);
                 if (box is not null)
                 {
                     double dx = Math.Abs(box.Max.X - box.Min.X);
                     double dy = Math.Abs(box.Max.Y - box.Min.Y);
                     double dz = Math.Abs(box.Max.Z - box.Min.Z);
-                    return new OpeningInfo { Width = Math.Min(dx, dy), Height = dz, IsDoor = isDoor };
+                    info.Width = Math.Min(dx, dy);
+                    info.Height = dz;
                 }
             }
             catch (Exception)
@@ -531,7 +603,7 @@ namespace ArchHelper.Commands
                 // O'lcham olinmadi.
             }
 
-            return new OpeningInfo { IsDoor = isDoor };
+            return info;
         }
 
         private static double Length(Element element, Element? type, string english, string russian, BuiltInParameter[] builtIns)
@@ -617,6 +689,15 @@ namespace ArchHelper.Commands
             public string Mark { get; set; }
 
             public double Height { get; set; }
+
+            /// <summary>Teshik pastki chegarasi, loyiha koordinatasida (fut).</summary>
+            public double BottomZ { get; set; }
+
+            /// <summary>Teshik yuqori chegarasi, loyiha koordinatasida (fut).</summary>
+            public double TopZ { get; set; }
+
+            /// <summary>Balandlik chegaralari topildimi.</summary>
+            public bool HasLevels { get; set; }
 
             public bool IsDoor { get; set; }
 

@@ -24,6 +24,12 @@ namespace ArchHelper.Commands
         /// <summary>Devor yuzasi, m².</summary>
         public double WallArea { get; set; }
 
+        /// <summary>Devor perimetri, m.</summary>
+        public double WallPerimeter { get; set; }
+
+        /// <summary>Xona devorlaridagi teshiklar chegaralari.</summary>
+        public List<WallOpeningRect> WallOpenings { get; set; } = new List<WallOpeningRect>();
+
         /// <summary>Pol yuzasi, m²: xona yuzasi + eshik osti.</summary>
         public double FloorArea { get; set; }
 
@@ -66,7 +72,20 @@ namespace ArchHelper.Commands
                     return WallArea;
                 }
 
-                return WallArea * (ZoneHeight / height);
+                if (WallPerimeter <= 0.001)
+                {
+                    return WallArea * (ZoneHeight / height);
+                }
+
+                double zone = ZoneHeight;
+                double holes = 0;
+                foreach (WallOpeningRect opening in WallOpenings)
+                {
+                    double overlap = Math.Max(0, Math.Min(opening.Top, zone) - opening.Bottom);
+                    holes += opening.Width * overlap;
+                }
+
+                return Math.Max(0, (WallPerimeter * zone) - holes);
             }
         }
 

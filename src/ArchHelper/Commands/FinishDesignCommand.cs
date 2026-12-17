@@ -106,6 +106,8 @@ namespace ArchHelper.Commands
                     Name = row.Name,
                     Level = row.Level,
                     WallArea = row.WallArea,
+                    WallPerimeter = row.WallPerimeter,
+                    WallOpenings = row.WallOpenings,
                     FloorArea = row.FloorArea,
                     CeilingArea = row.CeilingArea,
                     ThresholdArea = row.ThresholdArea,
