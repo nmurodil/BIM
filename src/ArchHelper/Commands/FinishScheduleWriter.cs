@@ -24,14 +24,39 @@ namespace ArchHelper.Commands
         /// <summary>Xona qiymatlarini yozadi va Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc, IReadOnlyList<FinishRow> rows)
         {
+            string note = string.Empty;
+
+            // Yangi parametrlar alohida tranzaksiyada yaratiladi va bog'lanadi:
+            // keyingi tranzaksiyada ular xonalarda ko'rinadi.
+            try
+            {
+                using (Transaction setup = new Transaction(doc, "BIM ichki pardozlash parametrlari"))
+                {
+                    setup.Start();
+                    FinishParams.Ensure(doc, rows, out note);
+                    setup.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                return "Jadval yaratilmadi: " + ex.Message;
+            }
+
+            try
+            {
+                doc.Regenerate();
+            }
+            catch (Exception)
+            {
+                // Regenerate o'tmasa ham davom etamiz.
+            }
+
             using Transaction transaction = new Transaction(doc, "BIM ichki pardozlash jadvali");
 
             try
             {
                 transaction.Start();
 
-                string note;
-                FinishParams.Ensure(doc, rows, out note);
                 FinishParams.Write(doc, rows);
 
                 // Eski jadval har qanday holatda o'chiriladi.

@@ -62,7 +62,7 @@ namespace ArchHelper.Commands
         }
 
         /// <summary>Yangi sastav qo'shadi yoki shu nomli eski sastavni almashtiradi.</summary>
-        public static void Save(FinishData data)
+        public static bool Save(FinishData data)
         {
             data.Name = (data.Name ?? string.Empty).Trim();
             data.Layers = (data.Layers ?? new List<LayerData>())
@@ -75,26 +75,28 @@ namespace ArchHelper.Commands
                 string.Equals(item.Name, data.Name, StringComparison.CurrentCultureIgnoreCase));
 
             _items.Add(data);
-            Write();
+            return Write();
         }
 
-        public static void Remove(FinishData data)
+        public static bool Remove(FinishData data)
         {
             _items.Remove(data);
-            Write();
+            return Write();
         }
 
-        private static void Write()
+        private static bool Write()
         {
             try
             {
                 string path = FilePath();
                 Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
                 File.WriteAllText(path, JsonSerializer.Serialize(new FileData { Items = _items }, Options));
+                return true;
             }
             catch (Exception)
             {
                 // Saqlanmasa ham katalog o'zgarishsiz qoladi.
+                return false;
             }
         }
 

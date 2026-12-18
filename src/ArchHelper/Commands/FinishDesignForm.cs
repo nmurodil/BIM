@@ -298,7 +298,7 @@ namespace ArchHelper.Commands
             _zone.Location = new Point(210, 58);
             _zone.Width = 90;
             _zone.Minimum = 0;
-            _zone.Maximum = 10;
+            _zone.Maximum = 100;
             _zone.DecimalPlaces = 2;
             _zone.Increment = 0.1M;
             _zone.ValueChanged += (sender, args) => Changed();
@@ -468,8 +468,6 @@ namespace ArchHelper.Commands
         /// <summary>Qo'lda sastav kiritish oynasi: devor, pol, shift uchun.</summary>
         private void OpenCustom()
         {
-            Changed();
-
             using (FinishCustomForm dialog = new FinishCustomForm())
             {
                 dialog.ShowDialog(this);
@@ -731,7 +729,7 @@ namespace ArchHelper.Commands
                 FileName = "Pardozlash.csv",
             };
 
-            if (dialog.ShowDialog() != DialogResult.OK)
+            if (dialog.ShowDialog(this) != DialogResult.OK)
             {
                 return;
             }

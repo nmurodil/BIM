@@ -272,7 +272,7 @@ namespace ArchHelper.Commands
         public static readonly Preset[] Presets =
         {
             new Preset("Sanuzel (1.5 m plitka)",
-                new[] { "sanuzel", "vann", "van", "hojat", "tuvalet", "dush", "санузел", "ванн", "туалет", "душ" },
+                new[] { "sanuzel", "vann", "van", "hojat", "tuvalet", "dush", "bath", "shower", "wc", "санузел", "ванн", "туалет", "душ" },
                 1.5, "Keramik plitka", "Yuviladigan boyoq", "Keramik plitka", "PVX panel"),
 
             new Preset("Oshxona (0.6 m fartuk)",

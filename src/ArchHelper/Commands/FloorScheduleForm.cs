@@ -212,7 +212,7 @@ namespace ArchHelper.Commands
                     row.Rooms,
                     row.Symbol,
                     string.Empty,
-                    row.Composition,
+                    row.Composition ?? string.Empty,
                     Number(row.Area));
 
                 _grid.Rows[index].Tag = row;
@@ -273,8 +273,15 @@ namespace ArchHelper.Commands
                 }));
             }
 
-            File.WriteAllText(dialog.FileName, text.ToString(), new UTF8Encoding(true));
-            MessageBox.Show(this, "CSV saqlandi: " + dialog.FileName, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                File.WriteAllText(dialog.FileName, text.ToString(), new UTF8Encoding(true));
+                MessageBox.Show(this, "CSV saqlandi: " + dialog.FileName, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "CSV yozilmadi: " + ex.Message, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private static string JoinCsv(IEnumerable<string> cells)

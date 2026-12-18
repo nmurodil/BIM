@@ -33,7 +33,9 @@ namespace ArchHelper.Commands
         internal SheetAddForm(IReadOnlyList<SheetNumberRow> rows, string nextNumber)
         {
             _rows = rows.ToList();
-            _template = _rows.Count > 0 ? _rows[_rows.Count - 1] : null;
+            // Betlik ("00") namuna bo'lmaydi.
+            _template = _rows.LastOrDefault(row =>
+                !string.Equals((row.Number ?? string.Empty).Trim(), SheetNumbering.KeepNumber, StringComparison.OrdinalIgnoreCase));
 
             Text = "BIM - List qo'shish";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -235,7 +237,6 @@ namespace ArchHelper.Commands
         private void Check()
         {
             string error = string.Empty;
-            string section = _template?.Section ?? string.Empty;
 
             if (SheetName.Length == 0)
             {
@@ -245,9 +246,7 @@ namespace ArchHelper.Commands
             {
                 error = "List raqamini yozing.";
             }
-            else if (_rows.Any(row =>
-                         string.Equals(row.Number, SheetNumber, StringComparison.OrdinalIgnoreCase) &&
-                         string.Equals(row.Section ?? string.Empty, section, StringComparison.CurrentCultureIgnoreCase)))
+            else if (_rows.Any(row => string.Equals(row.Number, SheetNumber, StringComparison.OrdinalIgnoreCase)))
             {
                 error = "Bu raqam band: " + SheetNumber + ". Boshqa raqam yozing.";
             }

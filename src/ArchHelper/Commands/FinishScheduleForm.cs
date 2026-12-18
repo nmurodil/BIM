@@ -433,6 +433,9 @@ namespace ArchHelper.Commands
 
         private void CollectFromGrid()
         {
+            // Tahrir tugagan bo'lsin: hozir yozilgan qiymat o'qilsin.
+            _grid.EndEdit();
+
             foreach (DataGridViewRow gridRow in _grid.Rows)
             {
                 if (gridRow.Tag is not FinishRow row)
@@ -533,8 +536,15 @@ namespace ArchHelper.Commands
             totalCells.Add(Number(otkosTotal));
             text.AppendLine(JoinCsv(totalCells));
 
-            File.WriteAllText(dialog.FileName, text.ToString(), new UTF8Encoding(true));
-            MessageBox.Show(this, "CSV saqlandi: " + dialog.FileName, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                File.WriteAllText(dialog.FileName, text.ToString(), new UTF8Encoding(true));
+                MessageBox.Show(this, "CSV saqlandi: " + dialog.FileName, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "CSV yozilmadi: " + ex.Message, "BIM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         // ------------------------------------------------------------------ yordamchi
@@ -571,7 +581,18 @@ namespace ArchHelper.Commands
             foreach (FinishRow row in rows)
             {
                 Add(map, row.CeilingFinish, "Потолок", row.CeilingArea);
-                Add(map, row.WallFinish, "Стены", row.WallArea);
+
+                // Devor ikki zonaga bo'linsa, har zona o'z sastaviga yoziladi.
+                if (row.WallUpperArea > 0.001)
+                {
+                    Add(map, row.WallFinish, "Стены", row.WallLowerArea);
+                    Add(map, row.WallUpperFinish, "Стены", row.WallUpperArea);
+                }
+                else
+                {
+                    Add(map, row.WallFinish, "Стены", row.WallArea);
+                }
+
                 Add(map, row.FloorFinish, "Пол", row.FloorArea);
             }
 

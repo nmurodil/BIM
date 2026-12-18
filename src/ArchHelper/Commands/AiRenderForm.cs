@@ -572,6 +572,10 @@ namespace ArchHelper.Commands
 
             sb.Append("Render style: ").Append(Selected(_cmbStyle, "photoreal")).Append(". ");
             sb.Append("Geometry: ").Append(Selected(_cmbGeometry, "precise")).Append(". ");
+            if (string.Equals(Selected(_cmbEngine, "Fast"), "Ultra", StringComparison.OrdinalIgnoreCase))
+            {
+                sb.Append("Ultra quality: maximum detail, realistic materials and lighting. ");
+            }
 
             string text = (userPrompt ?? string.Empty).Trim();
             if (text.Length > 0)
@@ -684,17 +688,13 @@ namespace ArchHelper.Commands
                 string viewName = NextViewName();
 
                 ViewDrafting drafting;
-                using (Transaction prepare = new Transaction(_doc, "Prepare AI View"))
-                {
-                    prepare.Start();
-                    drafting = ViewDrafting.Create(_doc, familyType.Id);
-                    drafting.Name = viewName;
-                    prepare.Commit();
-                }
-
-                using (Transaction inject = new Transaction(_doc, "Inject Render Image"))
+                using (Transaction inject = new Transaction(_doc, "AI Render"))
                 {
                     inject.Start();
+
+                    drafting = ViewDrafting.Create(_doc, familyType.Id);
+                    drafting.Name = viewName;
+
                     ImageTypeOptions imageOptions = new ImageTypeOptions(path, false, ImageTypeSource.Import);
                     ImageType imageType = ImageType.Create(_doc, imageOptions);
                     ImagePlacementOptions placement = new ImagePlacementOptions
@@ -702,10 +702,19 @@ namespace ArchHelper.Commands
                         PlacementPoint = BoxPlacement.Center,
                     };
                     ImageInstance.Create(_doc, drafting, imageType.Id, placement);
+
                     inject.Commit();
                 }
 
-                _ui.ActiveView = drafting;
+                try
+                {
+                    _ui.ActiveView = drafting;
+                }
+                catch (Exception)
+                {
+                    // Ko'rinish yaratildi, faqat aktiv qilinmadi.
+                }
+
                 ResultViewName = viewName;
                 return true;
             }

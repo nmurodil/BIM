@@ -78,7 +78,8 @@ namespace ArchHelper.Commands
         {
             return new FilteredElementCollector(doc)
                 .OfClass(typeof(ViewSheet))
-                .GetElementCount();
+                .Cast<ViewSheet>()
+                .Count(sheet => !sheet.IsPlaceholder);
         }
 
         private static ViewSchedule? Find(Document doc)
@@ -86,7 +87,7 @@ namespace ArchHelper.Commands
             return new FilteredElementCollector(doc)
                 .OfClass(typeof(ViewSchedule))
                 .Cast<ViewSchedule>()
-                .FirstOrDefault(item => item.Name == ScheduleName);
+                .FirstOrDefault(item => string.Equals(item.Name, ScheduleName, StringComparison.OrdinalIgnoreCase));
         }
 
         private static int FieldCount(ViewSchedule schedule)

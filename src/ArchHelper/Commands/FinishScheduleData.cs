@@ -40,7 +40,7 @@ namespace ArchHelper.Commands
                 .WhereElementIsNotElementType()
                 .OfType<Room>()
                 .Where(room => room.Area > 0)
-                .OrderBy(room => RoomNumber(room), StringComparer.CurrentCulture)
+                .OrderBy(room => RoomNumber(room), NaturalStringComparer.Instance)
                 .ToList();
 
             Dictionary<ElementId, List<OpeningInfo>> openings = CollectOpenings(doc);
@@ -118,7 +118,20 @@ namespace ArchHelper.Commands
                             continue;
                         }
 
-                        holes += opening.Area;
+                        // Teshik maydoni xona balandligi bilan chegaralanadi.
+                        double holeTop = height;
+                        double holeBottom = 0;
+                        if (opening.HasLevels)
+                        {
+                            holeTop = Math.Max(0, Math.Min(height, opening.TopZ - baseZ));
+                            holeBottom = Math.Max(0, Math.Min(height, opening.BottomZ - baseZ));
+                        }
+                        else
+                        {
+                            holeTop = Math.Min(height, opening.Height);
+                        }
+
+                        holes += opening.Width * Math.Max(0, holeTop - holeBottom);
                         AddWallOpening(opening, baseZ, heightMeters, wallOpenings);
                         otkos += (2 * opening.Height) + opening.Width;
 
@@ -319,13 +332,21 @@ namespace ArchHelper.Commands
             if (upper is not null)
             {
                 double offset = 0;
-                foreach (string name in new[] { "Смещение верхней границы", "Limit Offset", "Upper Limit Offset" })
+                Parameter? limit = room.get_Parameter(BuiltInParameter.ROOM_UPPER_OFFSET);
+                if (limit is not null && limit.StorageType == StorageType.Double)
                 {
-                    Parameter? limit = room.LookupParameter(name);
-                    if (limit is not null && limit.StorageType == StorageType.Double)
+                    offset = limit.AsDouble();
+                }
+                else
+                {
+                    foreach (string name in new[] { "Смещение верхней границы", "Limit Offset", "Upper Limit Offset" })
                     {
-                        offset = limit.AsDouble();
-                        break;
+                        Parameter? candidate = room.LookupParameter(name);
+                        if (candidate is not null && candidate.StorageType == StorageType.Double)
+                        {
+                            offset = candidate.AsDouble();
+                            break;
+                        }
                     }
                 }
 

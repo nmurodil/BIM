@@ -108,9 +108,9 @@ namespace ArchHelper.Commands
             HashSet<string> usedNames = ExistingLevelNames(doc);
             List<ViewPlan> views = new List<ViewPlan>();
 
+            using Transaction transaction = new Transaction(doc, "BIM qavat rejalari");
             try
             {
-                using Transaction transaction = new Transaction(doc, "BIM qavat rejalari");
                 transaction.Start();
 
                 foreach (LevelRow row in rows)
@@ -130,9 +130,9 @@ namespace ArchHelper.Commands
             }
             catch (Exception ex)
             {
-                foreach (LevelRow row in rows)
+                if (transaction.HasStarted())
                 {
-                    FindLevel(doc, row);
+                    transaction.RollBack();
                 }
 
                 return "Qavat faollashtirilmadi: " + ex.Message;

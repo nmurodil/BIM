@@ -231,7 +231,7 @@ namespace ArchHelper.Commands
                 ? doc.GetElement(new ElementId(templateSheetId)) as ViewSheet
                 : null;
 
-            if (template is not null && string.Equals(template.SheetNumber, sheetNumber, StringComparison.OrdinalIgnoreCase))
+            if (Sheets(doc).Any(sheet => string.Equals(sheet.SheetNumber, sheetNumber, StringComparison.OrdinalIgnoreCase)))
             {
                 return "Bu raqam band: " + sheetNumber + ". Boshqa raqam yozing.";
             }

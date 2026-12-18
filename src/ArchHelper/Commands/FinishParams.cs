@@ -353,6 +353,7 @@ namespace ArchHelper.Commands
                     SetText(room, FloorSymbol, string.Empty);
                     SetText(room, FloorDrawing, string.Empty);
                     SetText(room, FloorComposition, string.Empty);
+                    SetImage(room, FloorDrawingImage, ElementId.InvalidElementId);
                     SetNumber(room, FloorTotalArea, 0);
                     continue;
                 }
@@ -444,6 +445,26 @@ namespace ArchHelper.Commands
             return chain.Length > 0 ? chain : name;
         }
 
+        /// <summary>Parametrlarni alohida tranzaksiyada yaratib bog'laydi.</summary>
+        public static bool EnsureCommitted(Document doc, IReadOnlyList<FinishRow>? rows, out string note)
+        {
+            note = string.Empty;
+
+            try
+            {
+                using Transaction transaction = new Transaction(doc, "BIM parametrlari");
+                transaction.Start();
+                bool ok = Ensure(doc, rows, out note);
+                transaction.Commit();
+                return ok;
+            }
+            catch (Exception ex)
+            {
+                note = "Parametr yaratilmadi: " + ex.Message;
+                return false;
+            }
+        }
+
         /// <summary>"Pardozlash" oynasidagi qiymatlarni xona parametrlariga yozadi.</summary>
         public static void WriteDesign(Document doc, IReadOnlyList<FinishDesignRow> rows)
         {
@@ -456,9 +477,10 @@ namespace ArchHelper.Commands
 
                 // Jadvalda faqat material nomi emas, balki qatlamlar zanjiri turadi:
                 // masalan "Suvoq, Grunt, Shpaklyovka, Emulsiya".
+                bool split = row.ZoneHeight > 0.01 && row.ZoneHeight < row.Height - 0.01;
                 SetText(room, WallKind, Chain(FinishCatalog.Walls, row.WallBottom));
                 SetText(room, WallUpper,
-                    row.ZoneHeight > 0 ? Chain(FinishCatalog.Walls, row.WallUpper) : string.Empty);
+                    split ? Chain(FinishCatalog.Walls, row.WallUpper) : string.Empty);
                 SetNumber(room, WallZone, row.ZoneHeight * FeetPerMeter);
                 SetText(room, FloorKind, Chain(FinishCatalog.Floors, row.Floor));
                 SetText(room, CeilingKind, Chain(FinishCatalog.Ceilings, row.Ceiling));

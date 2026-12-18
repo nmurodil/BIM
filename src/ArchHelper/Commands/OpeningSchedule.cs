@@ -248,7 +248,8 @@ namespace ArchHelper.Commands
                 }
 
                 // Material faqat bo'sh bo'lsa yoziladi: qo'lda yozilgan matn qoladi.
-                if (ReadText(target, Material).Length == 0)
+                string existingMaterial = ReadText(target, Material);
+                if (existingMaterial.Length == 0 || existingMaterial == "—")
                 {
                     SetText(target, Material, MaterialName(doc, element));
                 }
@@ -816,15 +817,29 @@ namespace ArchHelper.Commands
         /// <summary>Qiymatlarni yozadi va bitta Revit jadvalini yaratadi.</summary>
         public static string Create(Document doc, IEnumerable<OpeningRow>? rows = null)
         {
+            string note = string.Empty;
+            try
+            {
+                using (Transaction setup = new Transaction(doc, "BIM eshik va deraza parametrlari"))
+                {
+                    setup.Start();
+                    OpeningParams.Ensure(doc, out note);
+                    setup.Commit();
+                }
+
+                doc.Regenerate();
+            }
+            catch (Exception ex)
+            {
+                return "Jadval yaratilmadi: " + ex.Message;
+            }
+
             using Transaction transaction = new Transaction(doc, "BIM eshik va deraza jadvali");
 
             try
             {
                 transaction.Start();
 
-                string note;
-                OpeningParams.Ensure(doc, out note);
-                doc.Regenerate();
                 ApplyMaterial(doc, rows);
                 int areas = OpeningParams.Write(doc);
 
@@ -868,7 +883,7 @@ namespace ArchHelper.Commands
             foreach (OpeningRow row in rows)
             {
                 string material = row.Material.Trim();
-                if (material.Length == 0 || row.TypeIdValue <= 0)
+                if (material.Length == 0 || material == "—" || row.TypeIdValue <= 0)
                 {
                     continue;
                 }

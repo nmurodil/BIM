@@ -250,7 +250,13 @@ namespace ArchHelper.Commands
                 return;
             }
 
-            CustomFinishStore.Remove(data);
+            if (!CustomFinishStore.Remove(data))
+            {
+                MessageBox.Show(this, "Sastav o'chirilmadi: " + CustomFinishStore.FilePath(),
+                    "BIM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             FinishCatalog.ReloadCustom();
             ReloadSaved();
             _grid.Rows.Clear();
@@ -295,12 +301,19 @@ namespace ArchHelper.Commands
 
             string surface = (_surface.SelectedItem as SurfaceItem)?.Key ?? CustomFinishStore.Floor;
 
-            CustomFinishStore.Save(new CustomFinishStore.FinishData
+            bool saved = CustomFinishStore.Save(new CustomFinishStore.FinishData
             {
                 Surface = surface,
                 Name = name,
                 Layers = layers,
             });
+
+            if (!saved)
+            {
+                MessageBox.Show(this, "Sastav faylga yozilmadi: " + CustomFinishStore.FilePath(),
+                    "BIM", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             FinishCatalog.ReloadCustom();
             ReloadSaved();

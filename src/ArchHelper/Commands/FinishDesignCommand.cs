@@ -55,13 +55,14 @@ namespace ArchHelper.Commands
                 return Result.Cancelled;
             }
 
+            string ensureNote;
+            FinishParams.EnsureCommitted(doc, null, out ensureNote);
+
             try
             {
                 using Transaction transaction = new Transaction(doc, "BIM pardozlash");
                 transaction.Start();
 
-                string note;
-                FinishParams.Ensure(doc, out note);
                 FinishParams.WriteDesign(doc, changed);
 
                 transaction.Commit();
@@ -73,6 +74,10 @@ namespace ArchHelper.Commands
             }
 
             string text = FinishScheduleWriter.Create(doc, FinishScheduleData.Collect(doc));
+            if (ensureNote.Length > 0)
+            {
+                text += "\n" + ensureNote;
+            }
 
             TaskDialog.Show("BIM - Pardozlash",
                 changed.Count + " xona pardozlandi.\n\n" + text);

@@ -80,7 +80,7 @@ namespace ArchHelper.Commands
 
             return map.Values
                 .OrderBy(item => item.Section == OpeningParams.DoorSection ? 0 : 1)
-                .ThenBy(item => item.Mark, StringComparer.CurrentCulture)
+                .ThenBy(item => item.Mark, NaturalStringComparer.Instance)
                 .ThenBy(item => item.Name, StringComparer.CurrentCulture)
                 .ToList();
         }
@@ -241,7 +241,7 @@ namespace ArchHelper.Commands
             AddColumn(_grid, "Section", "", 130);
             AddColumn(_grid, "Mark", "№", 70, true);
             AddColumn(_grid, "Material", "Material", 200, false, true);
-            AddColumn(_grid, "Name", "Nomlanishi", 200, false, true);
+            AddColumn(_grid, "Name", "Nomlanishi", 200);
             AddColumn(_grid, "Count", "Soni", 70, true);
             AddColumn(_grid, "UnitArea", "m² 1 dona", 90, true);
             AddColumn(_grid, "TotalArea", "Eslatma, m²", 100, true);

@@ -24,17 +24,30 @@ namespace ArchHelper.Commands
                 return Result.Cancelled;
             }
 
-            int openings;
-            int rooms;
+            int openings = 0;
+            int rooms = 0;
 
             try
             {
+                // Parametrlar alohida tranzaksiyada yaratiladi va bog'lanadi:
+                // keyingi tranzaksiyada ular elementlarda ko'rinadi.
+                List<FinishRow> initial = FinishScheduleData.Collect(doc);
+                using (Transaction setup = new Transaction(doc, "BIM parametrlar"))
+                {
+                    setup.Start();
+
+                    string openingNote;
+                    OpeningParams.Ensure(doc, out openingNote);
+
+                    string finishNote;
+                    FinishParams.Ensure(doc, initial, out finishNote);
+
+                    setup.Commit();
+                }
+
                 using Transaction transaction = new Transaction(doc, "BIM yangilash");
 
                 transaction.Start();
-
-                string openingNote;
-                OpeningParams.Ensure(doc, out openingNote);
 
                 doc.Regenerate();
 
@@ -45,8 +58,6 @@ namespace ArchHelper.Commands
                 List<FinishRow> rows = FinishScheduleData.Collect(doc);
                 rooms = rows.Count;
 
-                string finishNote;
-                FinishParams.Ensure(doc, rows, out finishNote);
                 FinishParams.Write(doc, rows);
 
                 transaction.Commit();
