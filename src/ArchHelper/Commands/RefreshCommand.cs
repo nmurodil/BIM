@@ -94,6 +94,12 @@ namespace ArchHelper.Commands
                 lines.Add("Ichki pardozlash jadvali joyida: qiymatlar yangilandi.");
             }
 
+            if (MeshScheduleWriter.Exists(doc))
+            {
+                lines.Add(string.Empty);
+                lines.Add(MeshScheduleWriter.Create(doc));
+            }
+
             TaskDialog.Show("BIM - Yangilash", string.Join(Environment.NewLine, lines));
             return Result.Succeeded;
         }

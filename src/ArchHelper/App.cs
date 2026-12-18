@@ -254,6 +254,21 @@ namespace ArchHelper
                 Image = RibbonIcons.Mark(16),
                 LargeImage = RibbonIcons.Mark(32),
             });
+
+            tablesButton.AddPushButton(new PushButtonData(
+                "ArchHelperMeshSchedule",
+                "To'r jadvali",
+                assemblyPath,
+                "ArchHelper.Commands.MeshScheduleCommand")
+            {
+                ToolTip = "Devorlarga qo'yiladigan to'r (setka) uchun spetsifikatsiya jadvalini yaratadi.",
+                LongDescription = "Loyihadagi devorlarni oladi: har 525 mm balandlikda to'r qatori hisoblanadi.\n" +
+                    "Eshik va deraza ochilishiga tushgan qatorlar kengligi bo'yicha ayiriladi.\n" +
+                    "To'r eni = devor qalinligi - 30 mm; bo'ylama Ø5 va ko'ndalang Ø3 sterjenlar, GOST 6727-80.\n" +
+                    "Natija Project Browser > Schedules/Quantities ichida \"To'r jadvali\" bo'lib turadi.",
+                Image = RibbonIcons.Sheets(16),
+                LargeImage = RibbonIcons.Sheets(32),
+            });
         }
     }
 }
